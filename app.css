@@ -191,6 +191,9 @@ main{padding-block:28px 56px}
 .directo-cifras b{font:700 clamp(26px,3.4vw,36px)/1.05 var(--f-sans);font-variation-settings:"wdth" 112;font-variant-numeric:tabular-nums}
 .directo-cifras span{font-size:13px;color:var(--muted)}
 .directo-aviso{margin-top:16px}
+.evol{display:block;max-width:760px;margin:8px auto 0;height:auto}
+.evol text{font:12px var(--f-sans);fill:var(--muted)}
+.evol .evol-et{font-weight:700}
 .share{display:grid;gap:10px;padding:14px 16px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--sheet)}
 .share-h{font:700 16px/1.3 var(--f-sans);letter-spacing:0;margin:0}
 .share-h:focus{outline:none}
