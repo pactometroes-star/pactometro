@@ -364,8 +364,8 @@ class Generador:
                 + cabecera('Noche electoral · domingo 29 de noviembre de 2026', 'Resultados del 29-N en directo',
                            'La noche del 29 de noviembre, a partir del cierre de los colegios, esta página mostrará el escrutinio provisional: los escaños de cada candidatura en el Congreso, '
                            'el porcentaje escrutado y qué pactos alcanzan la mayoría absoluta de 176. Se actualiza sola, sin recargar.'))
-        out.append(self.pagina('/29n/resultados/', 'directo', 'Resultados de las elecciones generales del 29-N en directo · pactómetro.es',
-                               'Resultados provisionales de las elecciones generales del 29 de noviembre de 2026 en directo: escaños en el Congreso, escrutinio y pactos posibles.',
+        out.append(self.pagina('/29n/resultados/', 'directo', 'Resultados elecciones generales 29N en directo: escaños, escrutinio y pactos · pactómetro.es',
+                               'Resultados de las elecciones generales del 29 de noviembre de 2026 en directo: escaños de PP, PSOE, Vox y Frente Amplio, escrutinio al minuto y qué pactos suman 176.',
                                cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados en directo', '/29n/resultados/')]))
         return out
 
