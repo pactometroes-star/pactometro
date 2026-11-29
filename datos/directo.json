@@ -1,16 +1,16 @@
 {
- "actualizado": "2026-11-29T20:38:00Z",
- "escrutado": 32.73,
+ "actualizado": "2026-11-29T20:44:00Z",
+ "escrutado": 39.62,
  "fuente": "Escrutinio provisional (datos facilitados al titular de pactómetro.es)",
  "partidos": [
   {
    "sig": "PP",
-   "esc": 132,
+   "esc": 133,
    "color": "#1d84ce"
   },
   {
    "sig": "PSOE",
-   "esc": 120,
+   "esc": 119,
    "color": "#e1001a"
   },
   {
@@ -19,14 +19,14 @@
    "color": "#6cc24a"
   },
   {
-   "sig": "Frente Amplio",
+   "sig": "ERC",
    "esc": 11,
-   "color": "#e5007e"
+   "color": "#ffb000"
   },
   {
-   "sig": "ERC",
+   "sig": "Frente Amplio",
    "esc": 10,
-   "color": "#ffb000"
+   "color": "#e5007e"
   },
   {
    "sig": "EH Bildu",
@@ -72,6 +72,101 @@
    "sig": "Podemos",
    "esc": 0,
    "color": "#7b2d8e"
+  }
+ ],
+ "historial": [
+  {
+   "h": "21:07",
+   "e": 5.41,
+   "esc": {
+    "PP": 121,
+    "PSOE": 114,
+    "Vox": 51,
+    "ERC": 11,
+    "Frente Amplio": 10,
+    "EH Bildu": 8,
+    "Junts": 5,
+    "Adelante Andalucía": 4,
+    "PNV": 3,
+    "Compromís": 3,
+    "BNG": 2,
+    "UPN": 1
+   }
+  },
+  {
+   "h": "21:23",
+   "e": 17.42,
+   "esc": {
+    "PP": 128,
+    "PSOE": 113,
+    "Vox": 47,
+    "Frente Amplio": 11,
+    "ERC": 10,
+    "EH Bildu": 7,
+    "Junts": 5,
+    "Adelante Andalucía": 4,
+    "PNV": 3,
+    "Compromís": 3,
+    "BNG": 2,
+    "UPN": 2
+   }
+  },
+  {
+   "h": "21:27",
+   "e": 20.26,
+   "esc": {
+    "PP": 128,
+    "PSOE": 114,
+    "Vox": 46,
+    "Frente Amplio": 11,
+    "ERC": 10,
+    "EH Bildu": 7,
+    "Junts": 5,
+    "Adelante Andalucía": 4,
+    "PNV": 3,
+    "Compromís": 3,
+    "BNG": 2,
+    "UPN": 2
+   }
+  },
+  {
+   "h": "21:38",
+   "e": 32.73,
+   "esc": {
+    "PP": 132,
+    "PSOE": 120,
+    "Vox": 49,
+    "Frente Amplio": 11,
+    "ERC": 10,
+    "EH Bildu": 7,
+    "Junts": 5,
+    "Adelante Andalucía": 4,
+    "PNV": 3,
+    "Compromís": 3,
+    "BNG": 2,
+    "UPN": 2,
+    "CC": 2
+   }
+  },
+  {
+   "h": "21:44",
+   "e": 39.62,
+   "esc": {
+    "PP": 133,
+    "PSOE": 119,
+    "Vox": 49,
+    "ERC": 11,
+    "Frente Amplio": 10,
+    "EH Bildu": 7,
+    "Junts": 5,
+    "Adelante Andalucía": 4,
+    "EAJ-PNV": 3,
+    "Compromís": 3,
+    "BNG": 2,
+    "UPN": 2,
+    "CC": 2,
+    "Podemos": 0
+   }
   }
  ]
 }

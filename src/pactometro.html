@@ -195,6 +195,9 @@ main{padding-block:28px 56px}
 .directo-cifras b{font:700 clamp(26px,3.4vw,36px)/1.05 var(--f-sans);font-variation-settings:"wdth" 112;font-variant-numeric:tabular-nums}
 .directo-cifras span{font-size:13px;color:var(--muted)}
 .directo-aviso{margin-top:16px}
+.evol{display:block;max-width:760px;margin:8px auto 0;height:auto}
+.evol text{font:12px var(--f-sans);fill:var(--muted)}
+.evol .evol-et{font-weight:700}
 .share{display:grid;gap:10px;padding:14px 16px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--sheet)}
 .share-h{font:700 16px/1.3 var(--f-sans);letter-spacing:0;margin:0}
 .share-h:focus{outline:none}
@@ -3648,7 +3651,27 @@ async function datosDirecto(){
   let D = null;
   if (src) D = await fetch(src, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!directoValido(D)) D = await fetch('/data/directo.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (directoValido(D) && !D.historial){ const J = await fetch('/data/directo.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null); if (J && Array.isArray(J.historial)) D.historial = J.historial; }
   return directoValido(D) ? D : null;
+}
+// Gráfico de la evolución del escrutinio: escaños de cada candidatura según avanza el % escrutado. SVG sin bibliotecas.
+function graficoEvolucion(H, colores){
+  if (!Array.isArray(H) || H.length < 2) return '';
+  const ult = H[H.length - 1], sigs = Object.keys(ult.esc).filter(k => ult.esc[k] > 0).sort((a, b) => ult.esc[b] - ult.esc[a]).slice(0, 6);
+  const W = 720, Hh = 340, ml = 44, mr = 118, mt = 16, mb = 44, xmax = Math.max(50, Math.ceil(ult.e / 10) * 10), ymax = Math.ceil(Math.max(...H.map(h => Math.max(...sigs.map(k => h.esc[k] || 0)))) / 20) * 20;
+  const X = e => ml + e / xmax * (W - ml - mr), Y = v => mt + (1 - v / ymax) * (Hh - mt - mb);
+  let g = '';
+  for (let v = 0; v <= ymax; v += 20) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${ml - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (let e = 0; e <= xmax; e += 10) g += `<text x="${X(e)}" y="${Hh - mb + 18}" text-anchor="middle">${e} %</text>`;
+  g += `<text x="${(ml + W - mr) / 2}" y="${Hh - 6}" text-anchor="middle">% escrutado</text>`;
+  const fin = sigs.map(k => ({k, y: Y(ult.esc[k])})).sort((a, b) => a.y - b.y); for (let i = 1; i < fin.length; i++) if (fin[i].y - fin[i - 1].y < 15) fin[i].y = fin[i - 1].y + 15;
+  sigs.forEach(k => { const c = colores[k] || '#8a8f98';
+    g += `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${H.map(h => X(h.e).toFixed(1) + ',' + Y(h.esc[k] || 0).toFixed(1)).join(' ')}"/>` + H.map(h => `<circle cx="${X(h.e).toFixed(1)}" cy="${Y(h.esc[k] || 0).toFixed(1)}" r="3" fill="${c}"/>`).join('');
+    const f = fin.find(x => x.k === k); g += `<text x="${W - mr + 8}" y="${f.y + 4}" style="fill:${c}" class="evol-et">${esc(k)} ${ult.esc[k]}</text>`; });
+  const filas = H.map(h => `<tr><th scope="row">${esc(h.h)}</th><td class="n">${fmtPct(h.e)}</td>${sigs.map(k => `<td class="n">${h.esc[k] || 0}</td>`).join('')}</tr>`).join('');
+  return `<h2 class="h3">Evolución del escrutinio</h2><p class="small muted">Escaños proyectados por candidatura a medida que avanza el escrutinio provisional.</p>
+    <svg class="evol" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Evolución de los escaños: ${esc(sigs.map(k => k + ' ' + ult.esc[k]).join(', '))}, con el ${fmtPct(ult.e)} escrutado." width="100%">${g}</svg>
+    <details class="more"><summary>Ver los datos en tabla</summary><div class="tablewrap"><table class="data"><caption class="vh">Escaños por candidatura en cada actualización</caption><thead><tr><th scope="col">Hora</th><th scope="col" class="n">Escrutado</th>${sigs.map(k => `<th scope="col" class="n">${esc(k)}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table></div></details>`;
 }
 async function viewDirecto(){
   pararDirecto();
@@ -3674,11 +3697,13 @@ async function viewDirecto(){
       <div class="directo-cifras"><div><b>${fmtPct(esc_)}</b><span>escrutado</span></div>${D.participacion ? `<div><b>${fmtPct(+D.participacion)}</b><span>participación</span></div>` : ''}<div><b>${asignados}</b><span>de 350 escaños asignados</span></div>${hora ? `<div><b>${hora}</b><span>última actualización</span></div>` : ''}</div>
       <p class="vh" id="directo-estado" aria-live="polite"></p></div>
       <div class="sheet pad" id="pacto-slot"></div>
+      <div class="sheet pad" id="evol-slot"></div>
       <p class="small muted">Fuente: ${esc(D.fuente || 'Ministerio del Interior, escrutinio provisional')}. Los resultados provisionales pueden cambiar con el escrutinio definitivo de las juntas electorales, que empieza el 4 de diciembre. La página se actualiza sola cada minuto.</p>`;
     app.querySelector('#pacto-slot').appendChild(Pactometro({total: 350, partidos, regla: 'congreso', preset, votosValidos: partidos.reduce((a, p) => a + (p.votos || 0), 0),
       alCambiar: m => { votosDirecto.clear(); m.forEach((v, k) => votosDirecto.set(k, v)); },
       exportar: {institucion: 'Congreso de los Diputados', eleccion: 'Elecciones generales del 29 de noviembre de 2026 · escrutinio provisional al ' + fmtPct(esc_), fecha: '2026-11-29', fuente: 'oficial', archivo: 'congreso-29n-provisional'},
       presetNota: 'Marca el voto de cada candidatura para probar mayorías: se mantiene aunque lleguen datos nuevos.'}));
+    { const col = {}; partidos.forEach(p => { col[p.sig] = p.color; }); const sl = app.querySelector('#evol-slot'); const html = graficoEvolucion(D.historial, col); if (html) sl.innerHTML = html; else sl.remove(); }
     const estado = app.querySelector('#directo-estado');
     if (escAnunciado !== esc_){ estado.textContent = `Escrutado el ${fmtPct(esc_)}.`; escAnunciado = esc_; }
   };
