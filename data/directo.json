@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-11-29T21:07:00Z",
- "escrutado": 65.12,
+ "actualizado": "2026-11-29T21:16:00Z",
+ "escrutado": 72.72,
  "fuente": "Escrutinio provisional (datos facilitados al titular de pactómetro.es)",
  "partidos": [
   {
@@ -197,6 +197,24 @@
   {
    "h": "22:07",
    "e": 65.12,
+   "esc": {
+    "PP": 136,
+    "PSOE": 117,
+    "Vox": 50,
+    "Frente Amplio": 13,
+    "ERC": 11,
+    "EH Bildu": 7,
+    "Junts": 5,
+    "Adelante Andalucía": 4,
+    "EAJ-PNV": 3,
+    "BNG": 2,
+    "CC": 2,
+    "Podemos": 0
+   }
+  },
+  {
+   "h": "22:16",
+   "e": 72.72,
    "esc": {
     "PP": 136,
     "PSOE": 117,
