@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-11-29T20:27:00Z",
- "escrutado": 20.26,
+ "actualizado": "2026-11-29T20:38:00Z",
+ "escrutado": 32.73,
  "fuente": "Escrutinio provisional (datos facilitados al titular de pactómetro.es)",
  "partidos": [
   {
    "sig": "PP",
-   "esc": 128,
+   "esc": 132,
    "color": "#1d84ce"
   },
   {
    "sig": "PSOE",
-   "esc": 114,
+   "esc": 120,
    "color": "#e1001a"
   },
   {
    "sig": "Vox",
-   "esc": 46,
+   "esc": 49,
    "color": "#6cc24a"
   },
   {
@@ -65,7 +65,7 @@
   },
   {
    "sig": "CC",
-   "esc": 0,
+   "esc": 2,
    "color": "#ffd200"
   },
   {
