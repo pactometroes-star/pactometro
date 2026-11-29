@@ -2380,12 +2380,29 @@ function ponerFaq(clave, sec){
   }).catch(e => console.error(e));
 }
 
+// Bloque de la portada con el escrutinio en directo (a partir del cierre de los colegios del 29-N).
+async function portadaDirecto(){
+  const slot = document.getElementById('h-directo'); if (!slot || ahoraReal().getTime() < DIRECTO_DESDE) return;
+  const D = await datosDirecto(); if (!D || !document.body.contains(slot)) return;
+  const ps = D.partidos.filter(p => +p.esc > 0).sort((a, b) => b.esc - a.esc), tot = ps.reduce((a, p) => a + p.esc, 0) || 350;
+  const hora = D.actualizado ? new Date(D.actualizado).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : '';
+  const col = {}; try { const G = await load('generales.json'); G.congreso['2023'].r.forEach(r => { col[norm(niceSig(r[0]))] = r[2]; }); } catch (e) {}
+  col[norm('Frente Amplio')] = '#e5007e';
+  const c = p => /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : (col[norm(niceSig(p.sig))] || '#8a8f98');
+  slot.innerHTML = `<section class="h-live" aria-labelledby="h-live-t"><div class="h-live-top"><span class="h-live-pill"><i></i>En directo</span><h2 id="h-live-t">Elecciones generales 29-N: resultados y escrutinio</h2></div>
+    <p class="h-live-sub">Escrutado el <b>${fmtPct(+D.escrutado || 0)}</b>${hora ? ` · actualizado a las ${hora}` : ''} · mayoría absoluta: 176 escaños</p>
+    <div class="h-live-bar" role="img" aria-label="${esc(ps.map(p => p.sig + ' ' + p.esc).join(', '))}">${ps.map(p => `<span style="flex:${p.esc};background:${c(p)}" title="${esc(p.sig)} ${p.esc}"></span>`).join('')}</div>
+    <ul class="h-live-list">${ps.slice(0, 6).map(p => `<li><i style="background:${c(p)}"></i><b>${esc(String(p.sig))}</b> ${p.esc}</li>`).join('')}</ul>
+    <div class="h-live-acts"><a class="btn lg btn-l" href="#directo">Ver los resultados en directo y probar pactos</a></div></section>`;
+  setTimeout(portadaDirecto, 60000);
+}
 async function viewInicio(){
-  document.title = 'Pactómetro: calculadora de pactos y mayorías de España';
+  document.title = 'Resultados elecciones generales 29N en directo: escrutinio y pactos · Pactómetro';
   app.className = 'home';
   app.innerHTML = `
   <section class="h-hero" aria-labelledby="h-titulo"><div class="wrap">
     ${avisoElecciones()}
+    <div id="h-directo" style="grid-column:1/-1"></div>
     <div class="h-intro">
       <h1 class="h-title" id="h-titulo">¿Quién puede gobernar?</h1>
       <p class="h-lede">Calculadora de pactos y mayorías: suma los escaños de los partidos y comprueba si llegan a la mayoría absoluta en el Congreso, los parlamentos autonómicos, las diputaciones, los cabildos y los más de 8.000 ayuntamientos de España, con los resultados oficiales desde 1977.</p>
@@ -2478,6 +2495,7 @@ async function viewInicio(){
     ganadoresCongreso(G, app.querySelector('#h-wins'), app.querySelector('#h-l1'));
     calendarioInicio(G, app.querySelector('#h-cal'));
   }).catch(aviso(app.querySelector('#h-hemi'), 'No se pudo cargar el Congreso.'));
+  portadaDirecto();
   load('autonomicas.json').then(A => autonomiasInicio(A, app.querySelector('#h-auto'))).catch(aviso(app.querySelector('#h-auto'), 'No se pudieron cargar los parlamentos.'));
   load('locales.json').then(L => localesInicio(L, app.querySelector('#h-pick'), app.querySelector('#h-l3'))).catch(aviso(app.querySelector('#h-pick'), 'No se pudo cargar la lista.'));
   Promise.all([load('municipios.json'), load('resumen.json')]).then(([M, R]) => ciudadesInicio(M, R, app.querySelector('#h-cities'), app.querySelector('#h-l4'))).catch(aviso(app.querySelector('#h-cities'), 'No se pudieron cargar los municipios.'));
