@@ -1,26 +1,26 @@
 {
- "actualizado": "2026-11-29T21:37:00Z",
- "escrutado": 85.44,
+ "actualizado": "2026-11-29T21:55:00Z",
+ "escrutado": 91.7,
  "fuente": "Escrutinio provisional (datos facilitados al titular de pactómetro.es)",
  "partidos": [
   {
    "sig": "PP",
-   "esc": 135,
+   "esc": 134,
    "color": "#1d84ce"
   },
   {
    "sig": "PSOE",
-   "esc": 117,
+   "esc": 115,
    "color": "#e1001a"
   },
   {
    "sig": "Vox",
-   "esc": 51,
+   "esc": 53,
    "color": "#6cc24a"
   },
   {
    "sig": "Frente Amplio",
-   "esc": 13,
+   "esc": 14,
    "color": "#e5007e"
   },
   {
@@ -238,6 +238,24 @@
     "PSOE": 117,
     "Vox": 51,
     "Frente Amplio": 13,
+    "ERC": 11,
+    "EH Bildu": 7,
+    "Junts": 5,
+    "Adelante Andalucía": 4,
+    "EAJ-PNV": 3,
+    "BNG": 2,
+    "CC": 2,
+    "Podemos": 0
+   }
+  },
+  {
+   "h": "22:55",
+   "e": 91.7,
+   "esc": {
+    "PP": 134,
+    "PSOE": 115,
+    "Vox": 53,
+    "Frente Amplio": 14,
     "ERC": 11,
     "EH Bildu": 7,
     "Junts": 5,
