@@ -181,3 +181,7 @@ Si la conexión automática con los datos del Ministerio está disponible, se po
 ## 13. Resultado de la encuesta 29-N (22-XI-2026)
 - Cierre automático el 22-XI a las 20:00 (ENC.cierre). Al cerrar, /encuesta/ muestra el resultado: imagen `img/encuesta-resultado-29n.png`, tabla y ficha técnica (`bloqueResultadoEnc`, constante `ENC_RES` en pactometro.html).
 - Método: `scripts/encuesta_final.py` (pesos por CCAA, mezcla con el CIS 3584, K=40, mínimo 30 respuestas por territorio, tope ±30 % sobre el 23-J para partidos territoriales, rangos bootstrap 300) y `scripts/encuesta_hemiciclo.py` (imagen). Datos: 281 respuestas (265 válidas), PDF exportado el 22-XI.
+
+## 14. CIS retirado de la web (30-XI-2026)
+- Se quitó todo lo del CIS (panel, tablas, base del simulador, tabla provincial, widget `?i=cis`, textos y FAQ). `data/cis.json` ya no se publica; copia en fuente-repo/datos/cis.json y scripts/cis3584/.
+- El simulador arranca con «Resultado del 29-N» (de directo.json). El widget `?i=cis` y `?i=congreso-simulador` enseñan ahora el resultado del 29-N. La demo de la portada (pactómetro) muestra el escrutinio del 29-N.

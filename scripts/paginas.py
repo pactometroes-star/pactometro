@@ -108,7 +108,7 @@ INICIO_LEDE = ('Calculadora de pactos y mayorías: suma los escaños de los part
                'los parlamentos autonómicos, las diputaciones, los cabildos y los más de 8.000 ayuntamientos de España, con los resultados oficiales desde 1977.')
 SIMULADOR_LEDE = ('Calculadora de pactos y mayorías para las elecciones generales del 29 de noviembre de 2026: reparte los 350 escaños del Congreso como creas '
                   'que quedarán y comprueba qué pactos alcanzan la mayoría absoluta (176) o la simple en la investidura. Puedes partir del resultado del 23-J, '
-                  'de la composición al disolverse las Cortes, de la última encuesta del CIS o de cero.')
+                  'de la composición al disolverse las Cortes o de cero.')
 DHONDT_LEDE = ('Escribe los votos de cada candidatura, los escaños en juego y la barrera electoral, y la calculadora reparte los escaños con la ley D\'Hondt, '
                'la que se usa en las elecciones al Congreso, las municipales y las autonómicas. Empieza con el ejemplo de la propia ley.')
 DHONDT_PASOS = ('<ol class="enlaces">'
@@ -470,7 +470,6 @@ class Generador:
                     + self.candidaturas_prov(p, nombre)
                     + seccion(f'Resultado del 23-J de 2023 en {nombre}', tabla(rows, N, caption=f'Elecciones generales de 2023 en {nombre}') + ult + cambio,
                               'Votos y diputados de cada candidatura en la provincia (Ministerio del Interior).')
-                    + '<div id="prov-cis"></div>'
                     + seccion(f'Ayuntamientos de {nombre}', lis, f'Los {len(lista)} municipios con datos: entra en cualquiera para ver su pleno y calcular quién puede gobernar.', 'sec-municipios')
                     + seccion('También en esta provincia', enlaces(links)))
             cand_p = (self.cand or {}).get('provincias', {}).get(p)
