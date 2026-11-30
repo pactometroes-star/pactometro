@@ -1,6 +1,6 @@
 /* pactómetro.es · widget para insertar en otras webs
    <iframe src="https://pactometro.es/widget/?i=mun-27028&si=PP,BNG" …></iframe>
-   i  = vista: congreso, congreso-1982, congreso-disolucion, congreso-simulador, cis, directo, auto-galicia(.2020-07-12),
+   i  = vista: congreso, congreso-1982, congreso-disolucion, congreso-simulador, directo, auto-galicia(.2020-07-12),
         dip-27 / cab-gran-canaria / con-mallorca / jjgg-bizkaia (.2023), mun-27028(.2019)
    si / abs = candidaturas que votan sí / se abstienen (separadas por comas)
    p  = escenario del simulador: sig~escaños~voto,…
@@ -34,7 +34,8 @@ function lista(k){
   return par.split('=').slice(1).join('=').split(',').filter(Boolean).map(x => { try { return decodeURIComponent(x.replace(/\+/g, ' ')); } catch(e){ return ''; } }).filter(Boolean);
 }
 const q = new URLSearchParams(location.search);
-const ruta = (q.get('i') || 'congreso').slice(0, 60);
+const ruta0 = (q.get('i') || 'congreso').slice(0, 60);
+const ruta = (ruta0 === 'cis' || (ruta0 === 'congreso-simulador' && !q.get('p'))) ? 'directo' : ruta0;   // el CIS ya no se muestra: esas vistas enseñan el resultado del 29-N
 const SI = new Set(lista('si').map(clave)), ABS = new Set(lista('abs').map(clave));
 
 // ---------------------------------------------------------------- seat layout (same as the site)
@@ -64,12 +65,6 @@ async function datos(){
     const col = {'frenteamplio': '#e5007e', 'salf': '#5b4b8a'}; if (G) G.congreso['2023'].r.concat(G.disolucion.r).forEach(r => { if (!col[clave(r[0])]) col[clave(r[0])] = r[2]; });
     return {titulo: 'Elecciones generales del 29-N · resultados provisionales', sub: `Escrutado el ${fmtPct(+D.escrutado || 0)}${D.actualizado ? ' · ' + new Date(D.actualizado).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : ''}`,
       total: 350, rows: D.partidos.map(p => [p.sig, p.nom || '', p.color || col[clave(p.sig)] || '#8a8f98', '', p.votos || null, +p.esc || 0]), enlace: '/29n/resultados/' + extra(), fuente: D.fuente || 'Ministerio del Interior (escrutinio provisional)', directo: true};
-  }
-  if (ruta === 'cis' || (ruta === 'congreso-simulador' && !q.get('p'))){
-    if (enVeda()) return {vacio: 'Del 24 al 28 de noviembre la ley prohíbe publicar encuestas electorales (art. 69.7 de la LOREG), y el día 29 hasta el cierre de los colegios.', enlace: '/congreso/simulador/', titulo: 'Simulador del 29-N'};
-    const C = await load('cis.json');
-    return {titulo: 'Congreso · encuesta preelectoral del CIS', sub: `Estudio ${C.estudio.numero}. Reparto central de pactómetro.es dentro de las horquillas de escaños del CIS, que no da cifras exactas.`,
-      total: 350, rows: C.partidos.filter(p => p.esc).map(p => [p.sig, p.nom, p.color, p.fam, null, p.esc]), enlace: '/congreso/simulador/' + extra(), fuente: 'CIS, estudio ' + C.estudio.numero + ' · reparto central de pactómetro.es'};
   }
   if (ruta === 'congreso-simulador'){
     const G = await load('generales.json');

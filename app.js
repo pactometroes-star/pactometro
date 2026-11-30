@@ -873,80 +873,8 @@ function avisoElecciones(conv, sinEncuesta){
 }
 
 /* ================================================================ vista: Congreso */
-/* Encuesta del CIS como punto de partida del simulador (data/cis.json, scripts/cis_proyeccion.py y scripts/cis3584/).
-   Art. 69.7 LOREG: durante los cinco días anteriores a la votación no se pueden publicar sondeos. Se oculta del 24 al 28 de noviembre
-   (hora peninsular) y el 29 hasta que cierren todos los colegios (20:00 en Canarias = 21:00 peninsular). */
-const VEDA_SONDEOS = ['2026-11-23T23:00:00Z', '2026-11-29T20:00:00Z'];
-const enVedaSondeos = (t = Date.now()) => t >= Date.parse(VEDA_SONDEOS[0]) && t < Date.parse(VEDA_SONDEOS[1]);
-const VEDA_ENC = `<div class="veda" role="note"><p><b>Del 24 al 28 de noviembre no se pueden publicar encuestas electorales</b> (art. 69.7 de la Ley Orgánica del Régimen Electoral General). Por eso el resultado de esta encuesta no se muestra ahora. Volverá a verse cuando cierren los colegios electorales el 29 de noviembre. Gracias a todas las personas que participasteis.</p></div>`;
-const VEDA_AVISO = `<div class="veda" role="note"><p><b>Del 24 al 28 de noviembre no se pueden publicar encuestas electorales</b> (art. 69.7 de la Ley Orgánica del Régimen Electoral General). Por eso el simulador no muestra ahora la encuesta del CIS y parte del resultado del 23-J. La encuesta vuelve cuando cierren los colegios electorales el 29 de noviembre.</p></div>`;
-const rangoCis = h => h[0] === h[1] ? String(h[0]) : h[0] + '–' + h[1];     // horquilla de escaños del CIS (percentiles 5-95)
-function cisPanel(C){
-  const E = C.estudio, F = C.ficha, P = C.proyeccion.provincias;
-  const dec = x => x === null || x === undefined ? '' : x.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 2});
-  const nueva = '<span class="vh"> (se abre en una pestaña nueva)</span>';
-  const enlace = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}${nueva}</a>`;
-  const sinEsc = '<span aria-hidden="true">–</span><span class="vh">sin escaños estimados</span>';
-  const fichaFilas = [
-    ['Organismo', 'Centro de Investigaciones Sociológicas (CIS), calle Montalbán 8, 28014 Madrid'],
-    ['Estudio', `n.º ${E.numero}, «${E.titulo}» (avance de resultados publicado el ${fecha(E.publicado)})`],
-    ['Ámbito', F.ambito], ['Universo', F.universo], ['Tamaño de la muestra', F.muestra], ['Afijación', F.afijacion],
-    ['Ponderación', F.ponderacion], ['Puntos de muestreo', F.puntos], ['Procedimiento de muestreo', F.procedimiento],
-    ['Modo de entrevista', F.modo], ['Error muestral', F.error], ['Trabajo de campo', F.fechas], ['Pregunta de intención de voto', F.pregunta]];
-  const est = C.partidos.map(p => `<tr><td><span class="sw" style="background:${p.color}"></span><b>${esc(p.cis)}</b></td><td class="n">${dec(p.directo)}</td><td class="n">±${dec(p.margen)}</td><td class="n"><b>${dec(p.est)}</b></td><td class="n">${p.h ? rangoCis(p.h) : sinEsc}</td><td class="n">${p.esc}</td></tr>`).join('')
-    + C.resto.map((r, i) => `<tr${i === 0 ? ' class="sep"' : ''}><td>${esc(r.n)}</td><td class="n">${dec(r.directo)}</td><td class="n">±${dec(r.margen)}</td><td class="n">${r.est === null ? '' : dec(r.est)}</td><td></td><td></td></tr>`).join('')
-    + `<tr class="sep"><td>Entrevistas (N)</td><td class="n">${fmtQ(C.n)}</td><td></td><td></td><td></td><td class="n"><b>350</b></td></tr>`;
-  const conH = C.partidos.filter(p => p.h);                 // candidaturas con horquilla de escaños en la tabla provincial del CIS
-  const provs = Object.keys(P).sort((a, b) => P[a].n.localeCompare(P[b].n, 'es'));
-  const celda = (k, p) => { const h = P[k].h[p.k]; return h ? `<td class="n">${P[k].r[p.k] || '<span aria-hidden="true">·</span><span class="vh">0</span>'}<span class="rg"><span class="vh">horquilla </span>${rangoCis(h)}</span></td>` : '<td class="n z"><span aria-hidden="true">·</span><span class="vh">0</span></td>'; };
-  const provTabla = `<div class="tablewrap"><table class="data"><caption class="vh">Escaños de partida por provincia y horquilla del CIS entre paréntesis</caption>
-    <thead><tr><th>Provincia</th><th class="n">Escaños</th>${conH.map(p => `<th class="n" title="${esc(p.cis)}">${esc(p.sig)}</th>`).join('')}</tr></thead>
-    <tbody>${provs.map(k => `<tr><td>${esc(P[k].n)}</td><td class="n"><b>${P[k].escanos}</b></td>${conH.map(p => celda(k, p)).join('')}</tr>`).join('')}
-    <tr class="sep"><td><b>Total</b></td><td class="n"><b>350</b></td>${conH.map(p => `<td class="n"><b>${p.esc}</b><span class="rg"><span class="vh">horquilla </span>${rangoCis(p.h)}</span></td>`).join('')}</tr></tbody></table></div>`;
-  return `<section class="sheet pad cis" aria-labelledby="cis-t">
-    <div class="cis-head">
-      <div>
-        <span class="eyebrow">Punto de partida del simulador</span>
-        <h2 class="h3" id="cis-t">Encuesta del CIS: ${esc(E.titulo)}</h2>
-        <p>El simulador arranca con la <b>estimación del Centro de Investigaciones Sociológicas (CIS)</b> para el 29-N: estudio n.º ${E.numero}, publicado el ${fecha(E.publicado)}, con trabajo de campo ${esc(F.fechas.charAt(0).toLowerCase() + F.fechas.slice(1))}, ${fmtQ(C.n)} entrevistas telefónicas y un error muestral de ${esc(F.error_corto)}.</p>
-        <p class="small">El CIS da los escaños como horquillas, no como cifras exactas. Los escaños de partida son un reparto central dentro de esas horquillas, calculado por pactómetro.es.</p>
-      </div>
-      <div class="cis-acc">
-        <a class="btn solid" href="${esc(E.url)}" target="_blank" rel="noopener">Ver el estudio en la web del CIS${nueva}<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        ${enlace(E.estimacion_pdf, 'Tabla de estimación de voto (PDF)').replace('<a ', '<a class="small" ')}
-      </div>
-    </div>
-    <details class="more"><summary>Cómo hizo el CIS el estudio</summary><div>
-      <h3>Ficha técnica</h3>
-      <dl class="cis-dl">${fichaFilas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-      <h3>De las respuestas a la estimación</h3>
-      <p>El <b>voto directo</b> es lo que contestan los entrevistados a la pregunta de intención de voto, en porcentaje sobre el total de entrevistados («sobre censo», en palabras del CIS). La <b>estimación de voto</b> es el porcentaje sobre el voto válido que calcula el CIS. ${esc(C.metodo_cis)}</p>
-      <div class="tablewrap"><table class="data"><caption class="vh">Estimación de voto y de escaños del CIS, estudio ${E.numero}</caption>
-        <thead><tr><th>Candidatura</th><th class="n">Voto directo<br>(% sobre censo)</th><th class="n">Margen de error<br>(IC 95 %)</th><th class="n">Estimación CIS<br>(% voto válido)</th><th class="n">Escaños<br>(horquilla del CIS)</th><th class="n">Escaños de partida<br>(pactómetro.es)</th></tr></thead>
-        <tbody>${est}</tbody></table></div>
-      <h3>Notas del CIS</h3>
-      <ul>${C.notas_cis.map(n => `<li>${esc(n)}</li>`).join('')}<li>El margen teórico de error del voto directo es un intervalo de confianza del 95 %.</li></ul>
-      <p>Documentos oficiales: ${enlace(E.url, 'avance de resultados')} · ${enlace(E.estimacion_pdf, 'estimación de voto (PDF)')} · ${enlace(E.frecuencias_pdf, 'frecuencias y ficha técnica (PDF)')} · ${enlace(E.excel, 'documentación completa (Excel)')}.</p>
-      <p class="small muted">Cita: Centro de Investigaciones Sociológicas, Estudio n.º ${E.numero}, «${esc(E.titulo)}». Avance de resultados, Madrid, ${fecha(E.publicado)}.</p>
-    </div></details>
-    <details class="more"><summary>Cómo elige pactómetro.es los escaños de partida</summary><div>
-      <p>El CIS publica, para cada provincia y para el total, una horquilla de escaños por candidatura, no un reparto concreto. El simulador necesita escaños enteros que sumen los de cada provincia, así que pactómetro.es elige este reparto:</p>
-      <ol>
-        <li>Cada candidatura queda dentro de su horquilla en cada provincia, y los escaños de cada provincia suman los que le corresponden según el Real Decreto 806/2026.</li>
-        <li>Cada candidatura queda también dentro de su horquilla nacional.</li>
-        <li>Entre todos los repartos que cumplen lo anterior, se elige el que menos se aleja del centro de las horquillas, las provinciales y las nacionales.</li>
-        <li>El CIS no estima escaños para SALF ni para CC-Municipalistas Primero Canarias, y su tabla provincial no tiene columna para UPN: pactómetro.es no les asigna escaños.</li>
-      </ol>
-      <p>Es una de las muchas combinaciones compatibles con las horquillas, no una predicción del CIS. Úsala como punto de partida y cambia los escaños como quieras.</p>
-      <h3>Escaños por provincia</h3>
-      <p class="small">En cada casilla, el reparto de partida y, debajo, la horquilla del CIS.</p>
-      ${provTabla}
-    </div></details>
-  </section>`;
-}
 const LEYENDA_ELECCION = k => k.includes('-') ? (k.endsWith('-04') ? 'abril de ' : 'noviembre de ') + k.slice(0, 4) : k;
-// Mismo texto que la página estática del simulador (scripts/paginas.py, SIMULADOR_LEDE)
-const SIMULADOR_LEDE = 'Calculadora de pactos y mayorías para las elecciones generales del 29 de noviembre de 2026: reparte los 350 escaños del Congreso como creas que quedarán y comprueba qué pactos alcanzan la mayoría absoluta (176) o la simple en la investidura. Puedes partir del resultado del 23-J, de la composición al disolverse las Cortes, de la última encuesta del CIS o de cero.';
+const SIMULADOR_LEDE = 'Calculadora de pactos y mayorías para las elecciones generales del 29 de noviembre de 2026: reparte los 350 escaños del Congreso como creas que quedarán y comprueba qué pactos alcanzan la mayoría absoluta (176) o la simple en la investidura. Puedes partir del resultado del 29-N, del 23-J, de la composición al disolverse las Cortes o de cero.';
 async function viewCongreso(modo, clave){
   const G = await load('generales.json');
   const conv = G.convocatoria;
@@ -963,17 +891,16 @@ async function viewCongreso(modo, clave){
     fuente = 'compilada';
   } else if (modo === 'simulador'){
     titulo = 'Simulador de pactos para el 29-N'; editable = true; simKey = 'pacto.sim.v2'; fuente = 'simulacion';
-    const veda = enVedaSondeos();
-    const C = veda ? null : await load('cis.json').catch(() => null);
+    let D = null; if (ahoraReal().getTime() >= DIRECTO_DESDE) D = await datosDirecto().catch(() => null);
     const from23 = base23.map(p => ({...p, votos: null})), fromDis = baseDis.map(p => ({...p, votos: null}));
-    const deCis = C ? C.partidos.map((p, i) => ({id: 'c' + i, sig: p.sig, nom: p.nom, color: p.color, fam: p.fam, votos: null, esc: p.esc, nota: 'CIS: ' + fmtPct(p.est) + ' del voto' + (p.h ? ' · ' + rangoCis(p.h) + ' escaños' : '')})) : null;
+    const famDe = {}; base23.concat(baseDis).forEach(p => { if (!famDe[norm(niceSig(p.sig))]) famDe[norm(niceSig(p.sig))] = p.fam; });
+    const de29 = D ? D.partidos.filter(p => +p.esc > 0).map((p, i) => ({id: 'n' + i, sig: String(p.sig), nom: String(p.nom || ''), color: /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '#8a8f98', fam: p.fam || famDe[norm(niceSig(p.sig))] || (norm(String(p.sig)) === 'frenteamplio' ? 'sumar' : 'local'), votos: null, esc: +p.esc, nota: '29-N'})).sort((a, b) => b.esc - a.esc) : null;
     simBases = [
-      deCis && {k: 'cis', label: 'Encuesta del CIS', partidos: deCis,
-        origen: C && `Reparto central de pactómetro.es dentro de las horquillas de escaños que publica el CIS en su estudio preelectoral n.º ${C.estudio.numero}, publicado el ${fecha(C.estudio.publicado)}.`},
+      de29 && de29.length && {k: 'r2026', label: 'Resultado del 29-N', partidos: de29, origen: `Escrutinio provisional de las elecciones generales del 29 de noviembre de 2026 (${fmtPct(+D.escrutado || 0)} escrutado).`},
       {k: 'r2023', label: 'Resultado del 23-J', partidos: from23, origen: 'Escaños que obtuvo cada candidatura en las elecciones generales del 23 de julio de 2023.'},
       {k: 'dis', label: 'Al disolverse las Cortes', partidos: fromDis, origen: 'Composición del Congreso al disolverse las Cortes, con los cambios de la legislatura.'}].filter(Boolean);
     const saved = store.get(simKey);
-    const ok = saved && Array.isArray(saved.partidos) && saved.partidos.length && !(veda && saved.base === 'cis');
+    const ok = saved && Array.isArray(saved.partidos) && saved.partidos.length && saved.base !== 'cis';
     const bSaved = ok ? simBases.find(b => b.k === saved.base) : null;
     const votoGuardado = (lista, n) => { const pr = {}; if (saved && Array.isArray(saved.voto) && saved.voto.length === n) lista.forEach((p, i) => { const v = saved.voto[i]; if (v === 'si' || v === 'abs') pr[p.id] = v; }); return pr; };
     if (bSaved && !saved.mod){             // untouched starting point: reload it, so updated data reach returning visitors
@@ -986,7 +913,7 @@ async function viewCongreso(modo, clave){
       partidos = simBases[0].partidos; preset = {}; simEstado = {base: simBases[0].k, mod: false};
     }
     presetNota = 'Cambia los escaños con − y + o escribiendo el número, añade candidaturas y marca el voto de cada una. ' + (prefsAceptadas() ? 'El escenario se guarda solo en este navegador.' : 'Tu escenario no se guardará al cerrar la página porque no has aceptado guardar preferencias (puedes cambiarlo en «Configurar cookies», al pie).');
-    cabecera = C ? cisPanel(C) : veda ? VEDA_AVISO : '';
+    cabecera = '';
   } else {
     const k = (modo === 'hist' && G.congreso[clave]) ? clave : '2023';
     data = G.congreso[k];
@@ -2232,7 +2159,6 @@ function legalAviso(){
     <p>El titular no garantiza que la web esté siempre disponible o libre de errores y no responde de los daños que puedan derivarse de su uso o de las decisiones tomadas a partir de su contenido, salvo en los casos en que la ley lo establezca.</p>
     <h2>Encuestas</h2>
     <p>La encuesta del 29-N de pactómetro.es es abierta: responde quien quiere, así que no es representativa ni una estimación de voto, y su resultado se publica solo como estimación orientativa. Cómo se tratan las respuestas se explica en la <a href="#privacidad">política de privacidad</a>.</p>
-    <p>Las encuestas de otros organismos, como el Centro de Investigaciones Sociológicas (CIS), se reproducen citando la fuente y con su ficha técnica, y no se muestran durante los cinco días anteriores a la votación ni el día de las elecciones hasta el cierre de los colegios (artículo 69 de la Ley Orgánica 5/1985, del Régimen Electoral General).</p>
     <h2>Propiedad intelectual</h2>
     <p>El diseño, el código, los textos y la recopilación y organización de los datos de pactómetro.es pertenecen a su titular. © 2026 Javier Pereiro Pérez. Todos los derechos reservados.</p>
     <p>Los resultados electorales oficiales son información del sector público, que se reutiliza citando su origen (Ley 37/2007, sobre reutilización de la información del sector público). Puedes reutilizar los datos que descargas en Excel citando pactómetro.es y la fuente oficial. Los datos de terceros se citan con su licencia en <a href="#fuentes">Fuentes y metodología</a>, y las tipografías Archivo e Ibarra Real Nova se usan con licencia SIL Open Font License 1.1.</p>
@@ -2331,7 +2257,7 @@ async function viewFuentes(){
       <li><b>Juntas Generales vascas y consells de Mallorca, Menorca y Eivissa (2023):</b> resultados recopilados de fuentes públicas. El Consell de Formentera es dato oficial (se elige en las municipales).</li>
       <li><b>Mapa electoral:</b> límites de municipios, provincias y comunidades del Equipamiento Geográfico de Referencia Nacional del <a href="https://www.ign.es/" target="_blank" rel="noopener">Instituto Geográfico Nacional</a> (© IGN, licencia CC BY 4.0), en la versión simplificada del proyecto <a href="https://github.com/martgnz/es-atlas" target="_blank" rel="noopener">es-atlas</a> de Martín González (licencia MIT), con Canarias desplazada junto a la península (proyección cónica conforme de d3-composite-projections). En cada lugar se colorea la candidatura con más escaños (y, si empatan, la más votada); el tono intenso indica que tiene más de la mitad. Las islas de Baleares y Canarias se dibujan uniendo sus municipios.</li>
       <li><b>Composición del Congreso al disolverse las Cortes (6-10-2026):</b> recopilada de fuentes públicas y prensa. No es un resultado electoral.</li>
-      <li><b>Simulador del 29-N, encuesta del CIS:</b> estimación de voto y horquillas de escaños del <a href="https://www.cis.es/es/w/avance-de-resultados-del-estudio-3584-preelectoral-elecciones-generales-2026-" target="_blank" rel="noopener">estudio preelectoral de las elecciones generales 2026</a> del Centro de Investigaciones Sociológicas (estudio n.º 3584; trabajo de campo del 7 al 30 de octubre de 2026; 45.074 entrevistas; publicado el 12 de noviembre de 2026). El CIS da los escaños como horquillas (percentiles 5 y 95 de sus simulaciones), no como cifras exactas: los escaños de partida son un reparto central de pactómetro.es dentro de las horquillas provinciales y nacionales, con los escaños por provincia del Real Decreto 806/2026. No se muestra durante los cinco días anteriores a la votación ni el 29 de noviembre hasta el cierre de los colegios (art. 69.7 LOREG).</li>
+      <li><b>Resultados del 29-N:</b> escrutinio provisional de las elecciones generales del 29 de noviembre de 2026, que pactómetro.es actualiza durante la noche electoral. Los resultados definitivos los publica el Ministerio del Interior.</li>
       <li><b>Encuesta 29-N:</b> encuesta abierta de pactómetro.es, del 13 de octubre al domingo 22 de noviembre de 2026 a las 20:00 (hora peninsular). Responde quien quiere, así que no es representativa ni una estimación de voto. Su resultado agregado se publicó tras el cierre y se ha retirado del 24 al 28 de noviembre para respetar la ley electoral.</li>
     </ul>
     <h2>Cómo se calcula</h2>
@@ -2380,29 +2306,12 @@ function ponerFaq(clave, sec){
   }).catch(e => console.error(e));
 }
 
-// Bloque de la portada con el escrutinio en directo (a partir del cierre de los colegios del 29-N).
-async function portadaDirecto(){
-  const slot = document.getElementById('h-directo'); if (!slot || ahoraReal().getTime() < DIRECTO_DESDE) return;
-  const D = await datosDirecto(); if (!D || !document.body.contains(slot)) return;
-  const ps = D.partidos.filter(p => +p.esc > 0).sort((a, b) => b.esc - a.esc), tot = ps.reduce((a, p) => a + p.esc, 0) || 350;
-  const hora = D.actualizado ? new Date(D.actualizado).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : '';
-  const col = {}; try { const G = await load('generales.json'); G.congreso['2023'].r.forEach(r => { col[norm(niceSig(r[0]))] = r[2]; }); } catch (e) {}
-  col[norm('Frente Amplio')] = '#e5007e';
-  const c = p => /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : (col[norm(niceSig(p.sig))] || '#8a8f98');
-  slot.innerHTML = `<section class="h-live" aria-labelledby="h-live-t"><div class="h-live-top"><span class="h-live-pill"><i></i>En directo</span><h2 id="h-live-t">Elecciones generales 29-N: resultados y escrutinio</h2></div>
-    <p class="h-live-sub">Escrutado el <b>${fmtPct(+D.escrutado || 0)}</b>${hora ? ` · actualizado a las ${hora}` : ''} · mayoría absoluta: 176 escaños</p>
-    <div class="h-live-bar" role="img" aria-label="${esc(ps.map(p => p.sig + ' ' + p.esc).join(', '))}">${ps.map(p => `<span style="flex:${p.esc};background:${c(p)}" title="${esc(p.sig)} ${p.esc}"></span>`).join('')}</div>
-    <ul class="h-live-list">${ps.slice(0, 6).map(p => `<li><i style="background:${c(p)}"></i><b>${esc(String(p.sig))}</b> ${p.esc}</li>`).join('')}</ul>
-    <div class="h-live-acts"><a class="btn lg btn-l" href="#directo">Ver los resultados en directo y probar pactos</a></div></section>`;
-  setTimeout(portadaDirecto, 60000);
-}
 async function viewInicio(){
   document.title = 'Resultados elecciones generales 29N en directo: escrutinio y pactos · Pactómetro';
   app.className = 'home';
   app.innerHTML = `
   <section class="h-hero" aria-labelledby="h-titulo"><div class="wrap">
     ${avisoElecciones()}
-    <div id="h-directo" style="grid-column:1/-1"></div>
     <div class="h-intro">
       <h1 class="h-title" id="h-titulo">¿Quién puede gobernar?</h1>
       <p class="h-lede">Calculadora de pactos y mayorías: suma los escaños de los partidos y comprueba si llegan a la mayoría absoluta en el Congreso, los parlamentos autonómicos, las diputaciones, los cabildos y los más de 8.000 ayuntamientos de España, con los resultados oficiales desde 1977.</p>
@@ -2489,34 +2398,35 @@ async function viewInicio(){
   iniciarCuenta();
   mapaInicio(app.querySelector('#h-mapa'));
   const aviso = (el, txt) => e => { console.error(e); if (el) el.innerHTML = `<p class="small muted">${txt} Recarga la página para intentarlo de nuevo.</p>`; };
-  // the demo shows the latest CIS poll until the 29-N results are loaded (hidden during the legal blackout, art. 69.7 LOREG)
-  Promise.all([load('generales.json'), enVedaSondeos() ? null : load('cis.json').catch(() => null)]).then(([G, C]) => {
+  // la demo de la portada muestra el resultado del 29-N en cuanto hay escrutinio
+  Promise.all([load('generales.json'), ahoraReal().getTime() >= DIRECTO_DESDE ? datosDirecto().catch(() => null) : null]).then(([G, C]) => {
     DemoCongreso(G, app.querySelector('.h-demo'), C);
     ganadoresCongreso(G, app.querySelector('#h-wins'), app.querySelector('#h-l1'));
     calendarioInicio(G, app.querySelector('#h-cal'));
   }).catch(aviso(app.querySelector('#h-hemi'), 'No se pudo cargar el Congreso.'));
-  portadaDirecto();
   load('autonomicas.json').then(A => autonomiasInicio(A, app.querySelector('#h-auto'))).catch(aviso(app.querySelector('#h-auto'), 'No se pudieron cargar los parlamentos.'));
   load('locales.json').then(L => localesInicio(L, app.querySelector('#h-pick'), app.querySelector('#h-l3'))).catch(aviso(app.querySelector('#h-pick'), 'No se pudo cargar la lista.'));
   Promise.all([load('municipios.json'), load('resumen.json')]).then(([M, R]) => ciudadesInicio(M, R, app.querySelector('#h-cities'), app.querySelector('#h-l4'))).catch(aviso(app.querySelector('#h-cities'), 'No se pudieron cargar los municipios.'));
 }
 
 // Hemiciclo del Congreso: los partidos elegidos se colocan a la izquierda con su color y el resto pasa a gris.
-// Muestra el reparto central de la última encuesta del CIS (C) mientras no haya resultados del 29-N; si no, la última elección general.
-function DemoCongreso(G, box, C){
+// Muestra el resultado del 29-N (D, escrutinio provisional) en cuanto lo hay; si no, la última elección general.
+function DemoCongreso(G, box, D){
   if (!box || !box.isConnected) return;
   const ult = Object.keys(G.congreso).sort((a, b) => G.congreso[a].fecha.localeCompare(G.congreso[b].fecha)).pop();   // newest general election
   const e = G.congreso[ult];
-  const cis = C && Array.isArray(C.partidos) && e.fecha < '2026-11-29';
+  const dir = D && Array.isArray(D.partidos) && D.partidos.some(p => +p.esc > 0);
   let total, P;
-  if (cis){
+  if (dir){
     total = 350;
-    P = C.partidos.filter(p => p.esc > 0).map((p, i) => ({id: 'p' + i, sig: niceSig(p.sig), nom: `${p.nom}: ${fmtPct(p.est)} en la estimación de voto del CIS${p.h ? ' · horquilla de ' + rangoCis(p.h) + ' escaños' : ''}`, color: p.color, esc: p.esc})).sort((a, b) => b.esc - a.esc);
-    box.querySelector('.h-demo-head span').textContent = 'Encuesta preelectoral del CIS · ' + fecha(C.estudio.publicado);
+    const col = {}; G.congreso['2023'].r.concat(G.disolucion.r).forEach(r => { if (!col[norm(niceSig(r[0]))]) col[norm(niceSig(r[0]))] = r[2]; }); col[norm('Frente Amplio')] = '#e5007e';
+    P = D.partidos.filter(p => +p.esc > 0).map((p, i) => ({id: 'p' + i, sig: niceSig(p.sig), nom: p.nom || '', color: /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : (col[norm(niceSig(p.sig))] || '#8a8f98'), esc: +p.esc})).sort((a, b) => b.esc - a.esc);
+    box.querySelector('#h-demo-t').textContent = 'Pactómetro del 29-N: resultados';
+    box.querySelector('.h-demo-head span').textContent = 'Escrutinio provisional al ' + fmtPct(+D.escrutado || 0);
     const src = box.querySelector('#h-demo-src'), lk = box.querySelector('#h-demo-link');
-    src.innerHTML = `Reparto central de pactómetro.es dentro de las horquillas de escaños del <a href="${esc(C.estudio.url)}" target="_blank" rel="noopener">estudio preelectoral del CIS<span class="vh"> (se abre en una pestaña nueva)</span></a> (n.º ${C.estudio.numero}). El CIS publica horquillas de escaños, no cifras exactas.`;
+    src.textContent = 'Escaños del escrutinio provisional de las elecciones generales del 29 de noviembre de 2026. Suma los de los partidos que quieras y comprueba si llegan a 176.';
     src.hidden = false;
-    lk.href = '#congreso-simulador'; lk.textContent = 'Abrir el simulador con la encuesta del CIS';
+    lk.href = '#directo'; lk.textContent = 'Ver los resultados del 29-N y probar pactos';
   } else {
     total = e.escanos || 350;
     P = e.r.filter(r => r[5] > 0).map((r, i) => ({id: 'p' + i, sig: niceSig(r[0]), nom: r[1] ? nice(r[1]) : '', color: r[2], esc: r[5]})).sort((a, b) => b.esc - a.esc);
@@ -2749,19 +2659,7 @@ function Buscador(form){
 
 /* ================================================================ vistas con contenido estático (provincias, programas, directo) */
 // The static page already carries the full text (scripts/paginas.py); the app only adds what changes or needs data.
-async function viewProvincia(p){
-  const slot = app.querySelector('#prov-cis');
-  if (!slot || enVedaSondeos()) return;
-  const C = await load('cis.json').catch(() => null);
-  const pr = C && C.proyeccion && C.proyeccion.provincias[p]; if (!pr) return;
-  const filas = C.partidos.filter(x => pr.h[x.k]).map(x => ({x, r: pr.r[x.k] || 0, h: pr.h[x.k]})).sort((a, b) => b.r - a.r || b.h[1] - a.h[1] || b.h[0] - a.h[0]);
-  slot.innerHTML = `<div class="section"><div class="section-head"><h2>Con la última encuesta del CIS</h2>
-    <p>Diputados que el CIS estima para ${esc(pr.n)} en su <a href="${esc(C.estudio.url)}" target="_blank" rel="noopener">estudio preelectoral n.º ${C.estudio.numero}<span class="vh"> (se abre en una pestaña nueva)</span></a>: una horquilla por candidatura (percentiles 5 y 95 de sus simulaciones, no un intervalo de confianza).
-    El <a href="#congreso-simulador">simulador</a> parte de un reparto central de pactómetro.es dentro de esas horquillas.</p></div>
-    <div class="tablewrap"><table class="data"><caption class="vh">Diputados por candidatura en ${esc(pr.n)} según el CIS</caption>
-      <thead><tr><th>Candidatura</th><th class="n">Horquilla del CIS</th><th class="n">Reparto de partida</th></tr></thead>
-      <tbody>${filas.map(f => `<tr><td><span class="sw" style="background:${f.x.color}"></span><b>${esc(f.x.sig)}</b></td><td class="n">${rangoCis(f.h)}</td><td class="n"><b>${f.r}</b></td></tr>`).join('')}</tbody></table></div></div>`;
-}
+async function viewProvincia(p){}
 async function viewProgramas(){}
 // Noche electoral: escrutinio provisional que se actualiza solo. Datos: la pestaña «Directo» de la hoja de Google
 // (Apps Script, ?directo=1) o, si no, /data/directo.json. Formato: {actualizado, escrutado, participacion, fuente,
@@ -2804,11 +2702,10 @@ async function viewDirecto(){
     app.insertAdjacentHTML('beforeend', `<div class="notice directo-aviso"><span class="date">29-N</span><p>Los resultados empezarán a aparecer aquí cuando cierren los colegios, a las 20:00 (hora peninsular) del domingo 29 de noviembre. Mientras tanto, puedes <a href="/congreso/simulador/">simular el resultado</a> o consultar el <a href="/29n/">calendario y cómo se reparten los escaños</a>.</p></div>`);
     return;
   }
-  const [G, C] = await Promise.all([load('generales.json').catch(() => null), load('cis.json').catch(() => null)]);
+  const G = await load('generales.json').catch(() => null);
   const color = {}, fam = {};
   const pon = (sig, c, f) => { const k = norm(niceSig(sig)); if (!color[k]){ color[k] = c; fam[k] = f; } };
   if (G) G.congreso['2023'].r.concat(G.disolucion.r).forEach(r => pon(r[0], r[2], r[3]));
-  if (C) C.partidos.forEach(x => pon(x.sig, x.color, x.fam));
   pon('Frente Amplio', '#e5007e', 'sumar'); pon('SALF', '#5b4b8a', 'local');
   let ultimo = null, escAnunciado = null;
   const dibujar = D => {
