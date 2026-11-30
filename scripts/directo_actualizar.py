@@ -8,7 +8,7 @@ t = datetime.datetime(2026, 11, 30 if h < 6 else 29, h, m) - datetime.timedelta(
 partidos = []
 for kv in sys.argv[3].split(','):
     n, e = kv.rsplit(':', 1); n = ALIAS.get(n.strip(), n.strip()); partidos.append({'sig': n, 'esc': int(e), 'color': COL.get(n, '#8a8f98')})
-D = {'actualizado': t.strftime('%Y-%m-%dT%H:%M:00Z'), 'escrutado': pct, 'fuente': 'Escrutinio provisional (datos facilitados al titular de pactómetro.es)', 'partidos': partidos}
+D = {'actualizado': t.strftime('%Y-%m-%dT%H:%M:00Z'), 'escrutado': pct, 'fuente': 'Escrutinio provisional prácticamente completo (datos facilitados al titular de pactómetro.es)', 'partidos': partidos}
 if len(sys.argv) > 4: D['participacion'] = float(sys.argv[4].replace(',', '.'))
 import os
 HP = '/home/claude/site/data/directo_historial.json'
