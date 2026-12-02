@@ -57,13 +57,14 @@ async function datos(){
   if (ruta === 'directo'){
     if (Date.now() < Date.parse('2026-11-29T19:00:00Z')) return {vacio: 'Los resultados del 29-N aparecerán aquí cuando cierren los colegios, a las 20:00 (hora peninsular) del domingo 29 de noviembre.', enlace: '/29n/resultados/', titulo: 'Resultados del 29-N en directo'};
     const fuente = CFG.directoURL || (CFG.encuestaURL ? CFG.encuestaURL + '?directo=1' : '');
-    let D = null;
-    if (fuente) D = await fetch(fuente, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+    let D = await fetch('/data/directo.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!(D && D.oficial)) D = null;   // con el resultado oficial ya no se lee la hoja de la noche electoral
+    if (!D && fuente) D = await fetch(fuente, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
     if (!D || !Array.isArray(D.partidos) || !D.partidos.length) D = await fetch('/data/directo.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
     if (!D || !Array.isArray(D.partidos) || !D.partidos.length) return {vacio: 'Los resultados del 29-N aparecerán aquí a partir del cierre de los colegios, el domingo 29 de noviembre.', enlace: '/29n/resultados/', titulo: 'Resultados del 29-N en directo'};
     const G = await load('generales.json').catch(() => null);
     const col = {'frenteamplio': '#e5007e', 'salf': '#5b4b8a'}; if (G) G.congreso['2023'].r.concat(G.disolucion.r).forEach(r => { if (!col[clave(r[0])]) col[clave(r[0])] = r[2]; });
-    return {titulo: 'Elecciones generales del 29-N · resultados provisionales', sub: `Escrutado el ${fmtPct(+D.escrutado || 0)}${D.actualizado ? ' · ' + new Date(D.actualizado).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : ''}`,
+    return {titulo: 'Elecciones generales del 29-N · resultados provisionales', sub: `Escrutado el ${(+D.escrutado >= 99.9 && +D.escrutado < 100) ? (+D.escrutado).toFixed(2).replace('.', ',') + ' %' : fmtPct(+D.escrutado || 0)}${D.actualizado ? ' · ' + new Date(D.actualizado).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : ''}`,
       total: 350, rows: D.partidos.map(p => [p.sig, p.nom || '', p.color || col[clave(p.sig)] || '#8a8f98', '', p.votos || null, +p.esc || 0]), enlace: '/29n/resultados/' + extra(), fuente: D.fuente || 'Ministerio del Interior (escrutinio provisional)', directo: true};
   }
   if (ruta === 'congreso-simulador'){
