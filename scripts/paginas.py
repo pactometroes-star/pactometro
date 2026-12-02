@@ -111,9 +111,7 @@ def minimas(rows, maj, n_max=18):
 # ---------------------------------------------------------------- texts shared with app.js (keep them the same there)
 INICIO_LEDE = ('Calculadora de pactos y mayorías: suma los escaños de los partidos y comprueba si llegan a la mayoría absoluta en el Congreso, '
                'los parlamentos autonómicos, las diputaciones, los cabildos y los más de 8.000 ayuntamientos de España, con los resultados oficiales desde 1977.')
-SIMULADOR_LEDE = ('Calculadora de pactos y mayorías para las elecciones generales del 29 de noviembre de 2026: reparte los 350 escaños del Congreso como creas '
-                  'que quedarán y comprueba qué pactos alcanzan la mayoría absoluta (176) o la simple en la investidura. Puedes partir del resultado del 23-J, '
-                  'de la composición al disolverse las Cortes o de cero.')
+SIMULADOR_LEDE = ('Calculadora de pactos y mayorías del Congreso salido de las elecciones generales del 29 de noviembre de 2026: cambia los escaños de los 350 diputados si quieres y comprueba qué pactos alcanzan la mayoría absoluta (176) o la simple en la investidura. Puedes partir del resultado del 29-N, del 23-J, de la composición al disolverse las Cortes o de cero.')
 DHONDT_LEDE = ('Escribe los votos de cada candidatura, los escaños en juego y la barrera electoral, y la calculadora reparte los escaños con la ley D\'Hondt, '
                'la que se usa en las elecciones al Congreso, las municipales y las autonómicas. Empieza con el ejemplo de la propia ley.')
 DHONDT_PASOS = ('<ol class="enlaces">'
@@ -222,7 +220,7 @@ class Generador:
         self._m29 = {}
         self.ULT = max(self.G['congreso'], key=lambda k: self.G['congreso'][k]['fecha'])   # última elección general (29-N de 2026)
         self.ESC_2026 = json.loads(re.search(r'const ESC_2026 = (\{.*?\});', js_src).group(1))
-        cal = re.search(r'const CAL_29N = (\[.*?\n\]);', js_src, re.S).group(1)
+        cal = re.search(r'const CAL_GOBIERNO = (\[.*?\n\]);', js_src, re.S).group(1)
         cal = re.sub(r'//[^\n]*', '', cal).replace('null', 'None')
         self.CAL = ast.literal_eval(cal)
         self.prov_n = self.M['provincias']
@@ -344,96 +342,77 @@ class Generador:
                                f"Composición del Congreso al disolverse las Cortes en octubre de 2026: {resumen_corto(rows, N)}. Prueba qué mayorías eran posibles.", cont,
                                [('Inicio', '/'), ('Congreso', '/congreso/'), ('Al disolverse las Cortes', '/congreso/disolucion/')]))
         cont = (migas_html([('Inicio', '/'), ('Congreso', '/congreso/'), ('Simulador 29-N', '/congreso/simulador/')])
-                + cabecera('Congreso de los Diputados · 350 escaños · mayoría absoluta 176', 'Simulador de pactos para el 29-N', SIMULADOR_LEDE)
+                + cabecera('Congreso de los Diputados · 350 escaños · mayoría absoluta 176', 'Simulador de pactos', SIMULADOR_LEDE)
                 + seccion('Cómo funciona la calculadora de pactos', '<ul class="enlaces"><li>Cambia los escaños de cada candidatura con − y + o escribiendo el número.</li><li>Marca el voto de cada una en la investidura: sí, abstención o no.</li>'
                           '<li>El pactómetro calcula si hay investidura en primera votación (176 síes) o en segunda (más síes que noes).</li><li>Comparte tu escenario con un enlace o una imagen.</li></ul>')
                 + self.seccion_faq('simulador'))
-        out.append(self.pagina('/congreso/simulador/', 'congreso-simulador', 'Simulador de pactos del 29-N: calcula mayorías en el Congreso · pactómetro.es',
+        out.append(self.pagina('/congreso/simulador/', 'congreso-simulador', 'Simulador de pactos: calcula mayorías en el Congreso del 29-N · pactómetro.es',
                                'Calculadora de pactos para las elecciones generales del 29-N: reparte los 350 escaños, prueba coaliciones y comprueba si suman los 176 de la '
                                'mayoría absoluta. Compártelo con un enlace.', cont,
                                [('Inicio', '/'), ('Congreso', '/congreso/'), ('Simulador 29-N', '/congreso/simulador/')],
-                               og='og-simulador.png', faq='simulador', app='Simulador de pactos del 29-N'))
+                               og='og-simulador.png', faq='simulador', app='Simulador de pactos'))
         return out
 
     # ------------------------------------------------ 29-N
     def p29n(self):
-        G, N = self.G, self.N
-        c = G['convocatoria']
-        e23 = G['congreso']['2023']['provincias']
-        filas = sorted(self.ESC_2026.items(), key=lambda kv: self.prov_n[kv[0]])
-        tb = ('<div class="tablewrap"><table class="data"><caption class="vh">Diputados por provincia en 2026 y en 2023</caption><thead><tr><th>Provincia</th><th class="n">2026</th><th class="n">2023</th></tr></thead><tbody>'
-              + ''.join(f'<tr><td><a href="{self.url_prov(p)}">{esc(self.prov_n[p])}</a></td><td class="n"><b>{n}</b></td><td class="n">{e23[p]["escanos"]}</td></tr>' for p, n in filas) + '</tbody></table></div>')
-        cal = '<ol class="enlaces">' + ''.join(f'<li><b>{fecha(i)}{(" – " + fecha(f)) if f else ""}</b>: {esc(q)}. {esc(d)}</li>' for i, f, q, d in self.CAL) + '</ol>'
+        """Elecciones del 29-N, ya celebradas: resultado, diputados y senadores electos y calendario hasta el nuevo Gobierno (/29n/),
+        y la página de resultados con el análisis del informe oficial (/29n/resultados/)."""
+        G, N, R = self.G, self.N, self.R29
+        e26 = G['congreso'][self.ULT]
+        rows26 = sorted(e26['r'], key=lambda r: (-r[5], -(r[4] or 0)))
+        out = []
+        cuando = lambda i, f: 'Sin fecha fija' if not i else fecha(i) + (f' – {fecha(f)}' if f else '')
+        cal = '<ol class="enlaces">' + ''.join(f'<li><b>{cuando(i, f)}</b>: {esc(q)}. {esc(d)}</li>' for i, f, q, d in self.CAL) + '</ol>'
+        res = seccion('Resultado', tabla([r for r in rows26 if r[5]], N, e26['votantes'] - e26['nulos'], caption='Resultado de las elecciones generales del 29-N')
+                      + enlaces([('Votos, participación, escaños más ajustados, comunidades y Senado', '/29n/resultados/', ''),
+                                 ('El nuevo Congreso en el pactómetro: qué pactos suman 176', '/congreso/', '')]),
+                      f"Resultados provisionales del Ministerio del Interior ({pct_escr(R['totalizado'])} escrutado)." if R else '', 'sec-resultado')
+        dip = (seccion('Diputados electos', self.electos_html(), 'Los primeros de cada lista, tantos como escaños obtuvo. ' + esc((R or {}).get('electos_nota', '')), 'sec-diputados')
+               if R and R.get('electos') else '')
+        sen = seccion('Senadores electos', self.senadores_html(),
+                      f"{R['senado']['electos']} senadores elegidos en las urnas: en el Senado se vota a personas y salen los más votados de cada provincia o isla.", 'sec-senadores') if R else ''
+        lede = (f"{esc(', '.join(N.sig(r[0]) + ' ' + str(r[5]) for r in rows26 if r[5]))}."
+                + (f" Participación del {pct(R['espana']['part'])}." if R else '')
+                + ' Las nuevas Cortes se constituyen el 23 de diciembre de 2026; después llegan las consultas del Rey y la investidura.')
         cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/')])
-                + cabecera('Elecciones generales · domingo 29 de noviembre de 2026', 'Elecciones generales del 29-N',
-                           f"Las Cortes se disolvieron por el Real Decreto 806/2026 (BOE del {fecha(c['decreto_boe'])}). La campaña va del {fecha(c['campana'][0])} al {fecha(c['campana'][1])} "
-                           f"y se vota el domingo 29 de noviembre de 9:00 a 20:00. Se eligen 350 diputados y {c['senadores_electos']} senadores; las nuevas Cortes se constituyen el {fecha(c['constitucion_cortes'])}.")
-                + (seccion('Resultado del 29-N', tabla(sorted([r for r in G['congreso'][self.ULT]['r'] if r[5]], key=lambda r: -r[5]), N,
-                                                         G['congreso'][self.ULT]['votantes'] - G['congreso'][self.ULT]['nulos'], caption='Resultado de las elecciones generales del 29-N')
-                                                   + enlaces([('Resultados completos: votos, participación, escaños más ajustados y Senado', '/29n/resultados/', ''),
-                                                              ('El nuevo Congreso y la calculadora de pactos', '/congreso/', '')]),
-                           f"Resultados provisionales del Ministerio del Interior ({pct_escr(self.R29['totalizado'])} escrutado).", 'sec-resultado') if self.R29 else '')
-                + seccion('Calendario electoral', cal)
-                + (self.seccion_candidaturas() if self.cand else '')
-                + '<div class="section" id="sec-prov"><div class="section-head"><h2>Diputados por provincia</h2><p>Madrid gana un escaño (38) y Cádiz pierde uno (8) respecto a 2023. Cada provincia reparte sus escaños con la ley D\'Hondt entre las candidaturas que superan el 3 % de los votos válidos.</p></div>' + tb + '</div>'
-                + seccion('Más sobre el 29-N', enlaces([('Programas electorales de los partidos', '/29n/programas/', ''), ('Simulador de pactos para el 29-N', '/congreso/simulador/', ''),
-                                                        ('Calculadora D\'Hondt', '/calculadora-dhondt/', ''), ('Encuesta de pactómetro.es', '/encuesta/', ''),
-                                                        ('Resultados en directo (noche electoral)', '/29n/resultados/', '')])))
-        out = [self.pagina('/29n/', '29n', ('Elecciones generales del 29-N: resultados, candidatos y escaños · pactómetro.es' if self.R29 else 'Elecciones generales del 29-N: candidatos, calendario y escaños · pactómetro.es'),
-                           'Elecciones generales del 29 de noviembre de 2026: candidatos de cada provincia, calendario electoral, diputados por provincia, cómo se reparten los escaños '
-                           '(ley D\'Hondt), tipos de voto y cómo votar.',
-                           cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/')])]
-        # calculadora D'Hondt (the interactive calculator is drawn by app.js; the page carries the explanation as text)
-        cont = (migas_html([('Inicio', '/'), ('Calculadora D\'Hondt', '/calculadora-dhondt/')])
-                + cabecera('Herramienta · reparto de escaños', 'Calculadora D\'Hondt', DHONDT_LEDE)
-                + seccion('Cómo funciona la ley D\'Hondt', DHONDT_PASOS)
-                + self.seccion_faq('dhondt')
-                + seccion('Para seguir', enlaces([('Simulador de pactos para el 29-N', '/congreso/simulador/', ''), ('Elecciones generales del 29-N', '/29n/', ''),
-                                                 ('Mapa electoral de España', '/mapa/', '')])))
-        out.append(self.pagina('/calculadora-dhondt/', 'dhondt', 'Calculadora D\'Hondt: reparto de escaños online · pactómetro.es',
-                               'Calculadora de la ley D\'Hondt: escribe los votos de cada candidatura y los escaños en juego y mira cómo se reparten, con la barrera '
-                               'del 3 % del Congreso o la del 5 % de las municipales.', cont, [('Inicio', '/'), ('Calculadora D\'Hondt', '/calculadora-dhondt/')],
-                               faq='dhondt', app='Calculadora D\'Hondt'))
-        # programas
-        if self.prog:
-            P = self.prog
-            ESTADO = {'pendiente': 'Pendiente de publicación', 'publicado': 'Programa publicado', 'compromisos': 'Compromisos publicados (no es el programa completo)'}
-            items = []
-            for x in P['partidos']:
-                est = ESTADO.get(x['estado'], x['estado'])
-                doc = f' · <a href="{esc(x["documento"])}" rel="noopener">{esc(x.get("documento_titulo") or "Documento oficial")}</a>' if x.get('documento') else ''
-                web = f' · <a href="{esc(x["web"])}" rel="noopener">web oficial</a>' if x.get('web') else ''
-                fch = f' ({fecha(x["fecha"])})' if x.get('fecha') else ''
-                nota = f'<br><span class="small muted">{esc(x["nota"])}</span>' if x.get('nota') else ''
-                items.append(f'<li><b>{esc(x["nombre"])}</b>: {esc(est)}{fch}{doc}{web}{nota}</li>')
-            cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Programas electorales', '/29n/programas/')])
-                    + cabecera('Elecciones generales del 29-N', 'Programas electorales del 29-N',
-                               f'Qué partidos han publicado ya su programa para las elecciones generales del 29 de noviembre, con el enlace a su web oficial. Revisado el {fecha(P["revisado"])}.')
-                    + seccion('Estado de los programas', '<ul class="enlaces">' + ''.join(items) + '</ul>', esc(P.get('nota') or '')))
-            out.append(self.pagina('/29n/programas/', 'programas', 'Programas electorales del 29-N: qué ha publicado cada partido · pactómetro.es',
-                                   'Programas electorales de las elecciones generales del 29 de noviembre de 2026: qué partidos los han publicado, cuándo y dónde leerlos en sus webs oficiales.',
-                                   cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Programas electorales', '/29n/programas/')]))
-        if self.R29:
-            e26 = G['congreso'][self.ULT]
-            rows26 = sorted(e26['r'], key=lambda r: (-r[5], -(r[4] or 0)))
-            res = resumen_corto(rows26, N, 20)
+                + cabecera('Elecciones generales · 29 de noviembre de 2026', 'Elecciones generales del 29-N: resultados y formación de gobierno', lede)
+                + res + dip + sen
+                + seccion('De las urnas al nuevo Gobierno', cal, 'Fechas oficiales y pasos que marca la Constitución hasta que haya presidente del Gobierno.', 'sec-calendario'))
+        out.append(self.pagina('/29n/', '29n', 'Elecciones generales del 29-N: resultados, diputados y senadores electos · pactómetro.es',
+                               f"Elecciones generales del 29 de noviembre de 2026: {resumen_corto(rows26, N)}. Diputados y senadores electos por provincia y calendario hasta la investidura y el nuevo Gobierno.",
+                               cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/')]))
+        if R:
+            res_c = resumen_corto(rows26, N, 20)
             cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados', '/29n/resultados/')])
                     + cabecera('Elecciones generales · 29 de noviembre de 2026 · resultados provisionales del Ministerio del Interior', 'Resultados de las elecciones generales del 29-N',
-                               f"Con el {pct_escr(self.R29['totalizado'])} escrutado: {esc(res)}. Participación del {pct(self.R29['espana']['part'])}. {frase_pactos(rows26, 350, N)}")
+                               f"Con el {pct_escr(R['totalizado'])} escrutado: {esc(res_c)}. Participación del {pct(R['espana']['part'])}. {frase_pactos(rows26, 350, N)}")
                     + self.analisis_29n())
             out.append(self.pagina('/29n/resultados/', 'directo', 'Resultados de las elecciones generales del 29-N: escaños, votos y participación · pactómetro.es',
-                                   f"Resultados de las elecciones generales del 29 de noviembre de 2026: {res}. Participación del {pct(self.R29['espana']['part'])}. "
+                                   f"Resultados de las elecciones generales del 29 de noviembre de 2026: {res_c}. Participación del {pct(R['espana']['part'])}. "
                                    'Votos, escaños más ajustados, comunidades, Senado y pactos que suman 176.',
                                    cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados', '/29n/resultados/')]))
-        else:
-            cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados en directo', '/29n/resultados/')])
-                    + cabecera('Noche electoral · domingo 29 de noviembre de 2026', 'Resultados del 29-N en directo',
-                               'La noche del 29 de noviembre, a partir del cierre de los colegios, esta página mostrará el escrutinio provisional: los escaños de cada candidatura en el Congreso, '
-                               'el porcentaje escrutado y qué pactos alcanzan la mayoría absoluta de 176. Se actualiza sola, sin recargar.'))
-            out.append(self.pagina('/29n/resultados/', 'directo', 'Resultados elecciones generales 29N en directo: escaños, escrutinio y pactos · pactómetro.es',
-                                   'Resultados de las elecciones generales del 29 de noviembre de 2026 en directo: escaños de PP, PSOE, Vox y Frente Amplio, escrutinio al minuto y qué pactos suman 176.',
-                                   cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados en directo', '/29n/resultados/')]))
         return out
+
+    def electos_html(self, prov=None):
+        """Diputados electos (29n.json, 'electos'): de una provincia o de todas, plegadas por provincia."""
+        R, N = self.R29 or {}, self.N
+        E = R.get('electos') or {}
+        lista = lambda c: ('<ul class="enlaces">' + ''.join(f'<li><span class="sw" style="background:{col}"></span><b>{esc(N.sig(sg))}</b> ({len(ns)}): {esc(", ".join(ns))}</li>'
+                                                         for sg, col, ns in E[c]) + '</ul>')
+        if prov: return lista(prov) if prov in E else ''
+        return ''.join(f'<details><summary><b>{esc(self.prov_n[c])}</b> · {sum(len(x[2]) for x in E[c])} diputados</summary>{lista(c)}'
+                       f'<p class="small"><a href="{self.url_prov(c)}">Resultado y senadores de {esc(self.prov_n[c])}</a></p></details>'
+                       for c in sorted(E, key=lambda c: slug(self.prov_n[c])))
+
+    def senadores_html(self):
+        """Senadores electos de cada circunscripción (provincias e islas), plegados."""
+        C = ((self.R29 or {}).get('senado') or {}).get('circ') or []
+        out = []
+        for c in sorted(C, key=lambda c: slug(c['n'])):
+            el = sorted((x for x in c['candidatos'] if x[4]), key=lambda x: -x[2])
+            out.append(f'<details><summary><b>{esc(c["n"])}</b> · {len(el)} {"senador" if len(el) == 1 else "senadores"}</summary><ul class="enlaces">'
+                       + ''.join(f'<li><b>{esc(x[0])}</b> · {esc(x[1])} · {fmt(x[2])} votos</li>' for x in el) + '</ul></details>')
+        return ''.join(out)
 
     def analisis_29n(self):
         """Secciones estáticas de la página de resultados con el informe oficial (data/29n.json)."""
@@ -560,7 +539,7 @@ class Generador:
             senado = ('2 senadores' if p in ('51', '52') else 'senadores por islas' if p in ('07', '35', '38') else '4 senadores')
             lista = sorted(munis.get(p, []), key=lambda r: slug(r[1]))
             lis = '<ul class="enlaces col3">' + ''.join(f'<li><a href="{self.url_mun(r[0])}">{esc(r[1])}</a></li>' for r in lista) + '</ul>'
-            links = [('Simulador para el 29-N', '/congreso/simulador/', ''), ('Calendario del 29-N', '/29n/', ''),
+            links = [('Simulador de pactos', '/congreso/simulador/', ''), ('Elecciones del 29-N: resultados, electos y calendario de gobierno', '/29n/', ''),
                      (f'Mapa de los ayuntamientos de {nombre}', f'/mapa/?nivel=ayuntamientos&amp;prov={p}', '')]
             if p in dip:
                 links.insert(0, (self.nombre_dip(p, dip[p]), f'/diputacion/{self.slug_prov[p]}/', ''))
@@ -609,8 +588,10 @@ class Generador:
                                 f"{n_sen} {'senador' if n_sen == 1 else 'senadores'}. En el Senado se vota a personas, no a listas: salen elegidos los candidatos más votados.", 'sec-senado')
             cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), (nombre, self.url_prov(p))])
                     + cabecera(f'Provincia · {esc(self.ccaa.get(ca, ""))}', f'{nombre}: elecciones generales y municipios', lede)
-                    + s29 + s_sen
-                    + self.candidaturas_prov(p, nombre)
+                    + s29
+                    + (seccion(f'Diputados electos por {nombre}', self.electos_html(p), 'Los primeros de cada lista, tantos como escaños obtuvo.', 'sec-diputados')
+                       if self.electos_html(p) else '')
+                    + s_sen
                     + seccion(f'Resultado del 23-J de 2023 en {nombre}', tabla(rows, N, caption=f'Elecciones generales de 2023 en {nombre}') + ult + (cambio if not pv26 else ''),
                               'Votos y diputados de cada candidatura en la provincia (Ministerio del Interior).')
                     + seccion(f'Ayuntamientos de {nombre}', lis, f'Los {len(lista)} municipios con datos: entra en cualquiera para ver su pleno, su resultado del 29-N y calcular quién puede gobernar.', 'sec-municipios')
@@ -619,7 +600,7 @@ class Generador:
             if pv26:
                 tit = f'Resultados de las elecciones generales del 29-N en {nombre} · pactómetro.es'
                 desc = (f"Resultados del 29-N en {nombre}: {resumen_corto(rows26, N)}."
-                        + (f" Participación del {pct(an['part'])}." if an.get('part') else '') + f" Último escaño, senadores electos, candidatos y ayuntamientos de {nombre}.")
+                        + (f" Participación del {pct(an['part'])}." if an.get('part') else '') + f" Diputados y senadores electos, último escaño y ayuntamientos de {nombre}.")
             else:
                 tit = (f'Candidatos al Congreso por {nombre} el 29-N y resultados del 23-J · pactómetro.es' if cand_p
                        else f'{nombre}: diputados el 29-N, resultados del 23-J y ayuntamientos · pactómetro.es')
@@ -899,9 +880,9 @@ class Generador:
         provs = sorted(self.prov_n.items(), key=lambda kv: kv[1])
         out = []
         cont = (cabecera('pactómetro.es', '¿Quién puede gobernar?', INICIO_LEDE)
-                + seccion('Elecciones generales del 29 de noviembre de 2026', enlaces([('Calendario y candidatos del 29-N', '/29n/', ''), ('Simulador de pactos para el 29-N', '/congreso/simulador/', ''),
-                                                                                     ('Calculadora D\'Hondt', '/calculadora-dhondt/', ''), ('Programas electorales', '/29n/programas/', ''),
-                                                                                     ('Encuesta de pactómetro.es', '/encuesta/', ''), ('Resultados en directo', '/29n/resultados/', '')]))
+                + seccion('Elecciones generales del 29 de noviembre de 2026', enlaces([('Resultados, diputados y senadores electos y calendario de gobierno', '/29n/', ''),
+                                                                                     ('Votos, participación y escaños más ajustados', '/29n/resultados/', ''),
+                                                                                     ('Simulador de pactos', '/congreso/simulador/', ''), ('Calculadora D\'Hondt', '/calculadora-dhondt/', '')]))
                 + seccion('Instituciones', enlaces([('Congreso de los Diputados', '/congreso/', ''), ('Parlamentos autonómicos', '/autonomias/', ''), ('Diputaciones, cabildos y consells', '/locales/', ''),
                                                      ('Ayuntamientos', '/ayuntamientos/', ''), ('Mapa electoral de España', '/mapa/', ''), ('Histórico electoral', '/historico/', ''), ('Comparar instituciones', '/comparar/', '')]))
                 + seccion('Tu provincia', enlaces([(n, self.url_prov(k), '') for k, n in provs], 'enlaces col3'), 'Resultados del 29-N, diputados, senadores electos, candidatos y todos sus ayuntamientos.')
@@ -912,12 +893,10 @@ class Generador:
              'Todas las elecciones generales, las investiduras y el Senado desde 1977, las autonómicas desde 1980 y los concejales de toda España desde 1979.'),
             ('/comparar/', 'comparar', 'Comparar instituciones y elecciones · pactómetro.es', 'Cruce de datos', 'Comparar',
              'Pon frente a frente hasta cuatro instituciones o elecciones (el Congreso, un parlamento, una diputación o cualquier ayuntamiento) y compara votos y escaños.'),
-            ('/encuesta/', 'encuesta', 'Encuesta de las elecciones generales del 29-N: ¿a quién piensas votar? · pactómetro.es', 'Encuesta de pactómetro.es', '¿A quién piensas votar el 29-N?',
-             'Encuesta abierta y anónima sobre las elecciones generales del 29 de noviembre de 2026: elige tu provincia y responde en un minuto a quién piensas votar. Necesita JavaScript.'),
             ('/fuentes/', 'fuentes', 'Fuentes y metodología · pactómetro.es', 'Metodología', 'Fuentes y metodología',
              'De dónde salen los datos de pactómetro.es (Ministerio del Interior, Congreso de los Diputados y fuentes públicas) y cómo se calculan las mayorías.'),
             ('/aviso-legal/', 'aviso-legal', 'Aviso legal · pactómetro.es', 'Información legal', 'Aviso legal', 'Titular, condiciones de uso y propiedad intelectual de pactómetro.es.'),
-            ('/privacidad/', 'privacidad', 'Política de privacidad · pactómetro.es', 'Información legal', 'Política de privacidad', 'Cómo trata pactómetro.es la información: la web no pide datos personales y la encuesta es anónima.'),
+            ('/privacidad/', 'privacidad', 'Política de privacidad · pactómetro.es', 'Información legal', 'Política de privacidad', 'Cómo trata pactómetro.es la información: la web no pide datos personales.'),
             ('/cookies/', 'cookies', 'Política de cookies · pactómetro.es', 'Información legal', 'Política de cookies', 'pactómetro.es no usa cookies. Qué guarda tu navegador y cómo borrarlo.'),
         ]
         for path, ruta, tit, eb, h1, desc in fijas:

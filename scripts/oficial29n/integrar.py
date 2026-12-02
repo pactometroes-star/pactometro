@@ -111,6 +111,28 @@ A = {'fuente': 'Ministerio del Interior. Informe de resultados provisionales del
                 'r23': [[r[0], r[4], r[5]] for r in E23['r']]},
      'ccaa': ccaa, 'provincias': provs,
      'senado': {'electos': SE['espana']['escanos'], 'totalizado': SE['espana']['totalizado'], 'r': sr, 'circ': circ}}
+# diputados electos: los primeros de cada lista (electos_congreso.json, sacado del BOE); solo provincias completas
+FE = '/home/claude/scripts/oficial29n/electos_congreso.json'
+if os.path.exists(FE):
+    EL = json.load(open(FE, encoding='utf-8'))
+    el, faltan, tipos = {}, [], set()
+    for c, v in (EL.get('provincias') or {}).items():
+        filas, ok = [], True
+        for l in v.get('listas', []):
+            ns = l.get('electos')
+            if not ns or len(ns) != l.get('escanos') or any(not (n or '').strip() for n in ns): ok = False; faltan.append(f"{c} {l.get('sigla_informe')}"); continue
+            f, k = fila(l['sigla_informe'], 0, l['escanos'], CAND.get(c, {}).get('listas', []))
+            filas.append([f[0], f[2], [nombre_propio(n) if n.strip().upper() == n.strip() else ' '.join(n.split()) for n in ns]])
+        if ok and filas and sum(len(x[2]) for x in filas) == prov[c]['escanos']:
+            el[c] = sorted(filas, key=lambda x: -len(x[2])); tipos.add(v.get('tipo'))
+        elif ok: faltan.append(f'{c} (no suman sus {prov[c]["escanos"]} escaños)')
+    if el:
+        A['electos'] = el
+        A['electos_nota'] = ('Según la proclamación oficial de electos.' if tipos == {'electos'} else
+                             'Según las candidaturas proclamadas publicadas en el BOE el 3 de noviembre de 2026; la proclamación oficial de los electos la hacen las juntas electorales tras el escrutinio general.'
+                             if tipos <= {'proclamadas', 'electos'} else
+                             'Según las candidaturas publicadas en el BOE; la proclamación oficial de los electos la hacen las juntas electorales tras el escrutinio general.')
+    print('diputados electos:', sum(len(x[2]) for v in el.values() for x in v), 'en', len(el), 'provincias; pendientes:', faltan[:20])
 json.dump(A, open(f'{DATA}/29n.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 # ---------------------------------------------------------------- municipios

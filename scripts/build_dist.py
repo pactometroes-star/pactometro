@@ -151,6 +151,16 @@ for pg in paginas:
     nuevo_lastmod[path] = [h, antes[1]] if antes and antes[0] in (h, h_csp) else [h, HOY.isoformat()]
 json.dump(nuevo_lastmod, open(LASTMOD, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
 
+# direcciones retiradas tras el 29-N (la encuesta y los programas de la campaña): llevan a su sustituta y no entran en el sitemap
+REDIRIGIR = {'/encuesta/': '/29n/resultados/', '/29n/programas/': '/29n/'}
+for viejo, nuevo in REDIRIGIR.items():
+    d = os.path.join(DIST, viejo.strip('/'))
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(
+        f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="{URL}{nuevo}">'
+        f'<meta http-equiv="refresh" content="0; url={nuevo}"><title>pactómetro.es</title></head>'
+        f'<body><p>Esta página ya no existe. <a href="{nuevo}">Ir a {URL}{nuevo}</a></p></body></html>\n')
+
 # widget for other websites (its own small page; no cookies, no notice, no tracking)
 if os.path.exists(WIDGET_SRC):
     os.makedirs(os.path.join(DIST, 'widget'), exist_ok=True)

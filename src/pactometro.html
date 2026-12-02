@@ -195,6 +195,15 @@ main{padding-block:28px 56px}
 .directo-cifras b{font:700 clamp(26px,3.4vw,36px)/1.05 var(--f-sans);font-variation-settings:"wdth" 112;font-variant-numeric:tabular-nums}
 .directo-cifras span{font-size:13px;color:var(--muted)}
 .directo-aviso{margin-top:16px}
+.e-gob{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.e-gob li{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r);padding:12px 16px}
+.e-gob li.now{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.e-gob-f{display:block;font:600 12px var(--f-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.e-gob li p{margin:4px 0 0}
+.e-det{border:1px solid var(--rule);border-radius:var(--r);background:var(--sheet);margin:0 0 8px;padding:10px 14px}
+.e-det summary{cursor:pointer}
+.e-electos{margin:10px 0 0;padding-left:18px}
+.e-electos li{margin:4px 0}
 .evol{display:block;max-width:760px;margin:8px auto 0;height:auto}
 .evol text{font:12px var(--f-sans);fill:var(--muted)}
 .evol .evol-et{font-weight:700}
@@ -853,7 +862,6 @@ table.data.mapa-tabla td:first-child{overflow-wrap:anywhere}
       <a href="/" data-nav="inicio" class="nav-home">Portada</a>
       <a href="/congreso/" data-nav="congreso">Congreso</a>
       <a href="/29n/" data-nav="29n">29-N</a>
-      <a href="/encuesta/" data-nav="encuesta" hidden>Encuesta</a>
       <a href="/mapa/" data-nav="mapa">Mapa</a>
       <a href="/autonomias/" data-nav="autonomias">Autonomías</a>
       <a href="/locales/" data-nav="locales">Diputaciones</a>
@@ -874,7 +882,7 @@ table.data.mapa-tabla td:first-child{overflow-wrap:anywhere}
     <p class="mark"><img src="/img/icono-64.png" alt="" width="20" height="20"><span><b>pactómetro.es</b> · © 2026 Javier Pereiro Pérez · Contacto: <a href="mailto:pactometroes@gmail.com">pactometroes@gmail.com</a> <a class="in-link" href="https://www.linkedin.com/in/javier-pereiro-p%C3%A9rez-159763213/" target="_blank" rel="noopener me" aria-label="Perfil de LinkedIn de Javier Pereiro Pérez (se abre en una pestaña nueva)">LinkedIn<svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></p>
     <p>Datos oficiales: Ministerio del Interior y Congreso de los Diputados · <a href="/fuentes/">Fuentes y metodología</a><span id="actualizado"></span></p>
     <nav class="foot-legal foot-tools" aria-label="Herramientas"><a href="/congreso/simulador/">Calculadora de pactos</a><a href="/calculadora-dhondt/">Calculadora D'Hondt</a><a href="/mapa/">Mapa electoral</a><a href="/29n/">Candidatos del 29-N</a><a href="/comparar/">Comparar elecciones</a></nav>
-    <nav class="foot-legal" aria-label="Enlaces del pie de página"><a href="/encuesta/">Encuesta del 29-N</a><a href="/aviso-legal/">Aviso legal</a><a href="/privacidad/">Privacidad</a><a href="/cookies/">Cookies</a><button class="linkbtn" type="button" data-ck-abrir>Configurar cookies</button></nav>
+    <nav class="foot-legal" aria-label="Enlaces del pie de página"><a href="/aviso-legal/">Aviso legal</a><a href="/privacidad/">Privacidad</a><a href="/cookies/">Cookies</a><button class="linkbtn" type="button" data-ck-abrir>Configurar cookies</button></nav>
   </div>
 </footer>
 
@@ -897,12 +905,12 @@ document.getElementById('saltar').insertAdjacentHTML('afterend', `<section class
   <div class="wrap ck-in">
     <div class="ck-txt">
       <h2 class="ck-h" id="ck-t" tabindex="-1">Cookies y datos en tu navegador</h2>
-      <p>pactómetro.es <b>no usa cookies</b>, ni analítica, ni publicidad. Guarda en tu navegador lo imprescindible para funcionar y, si lo aceptas, tus preferencias: el escenario del simulador y el aviso de la encuesta cerrado. Nada sale de tu dispositivo. <a href="#cookies">Política de cookies</a></p>
+      <p>pactómetro.es <b>no usa cookies</b>, ni analítica, ni publicidad. Guarda en tu navegador lo imprescindible para funcionar y, si lo aceptas, tus preferencias: el escenario del simulador. Nada sale de tu dispositivo. <a href="#cookies">Política de cookies</a></p>
     </div>
     <fieldset class="ck-cfg" id="ck-cfg" hidden>
       <legend class="vh">Elige qué puede guardar la web</legend>
-      <label class="ck-op"><input type="checkbox" checked disabled><span><b>Necesarios</b> · siempre activos. Recuerdan tu elección en este aviso y, si respondes la encuesta, que ya lo has hecho.</span></label>
-      <label class="ck-op"><input type="checkbox" id="ck-pref"><span><b>Preferencias</b> · opcionales. Guardan tu escenario del simulador y que has cerrado el aviso de la encuesta.</span></label>
+      <label class="ck-op"><input type="checkbox" checked disabled><span><b>Necesarios</b> · siempre activos. Recuerdan tu elección en este aviso.</span></label>
+      <label class="ck-op"><input type="checkbox" id="ck-pref"><span><b>Preferencias</b> · opcionales. Guardan tu escenario del simulador.</span></label>
     </fieldset>
     <div class="ck-acts">
       <button class="btn ck-b" type="button" data-ck="si">Aceptar</button>
@@ -1758,7 +1766,7 @@ function avisoElecciones(conv, sinEncuesta){
 /* ================================================================ vista: Congreso */
 const ULT_GEN = '2026';   // última elección general: /congreso/ (las anteriores en /congreso/AAAA/)
 const LEYENDA_ELECCION = k => k.includes('-') ? (k.endsWith('-04') ? 'abril de ' : 'noviembre de ') + k.slice(0, 4) : k;
-const SIMULADOR_LEDE = 'Calculadora de pactos y mayorías para las elecciones generales del 29 de noviembre de 2026: reparte los 350 escaños del Congreso como creas que quedarán y comprueba qué pactos alcanzan la mayoría absoluta (176) o la simple en la investidura. Puedes partir del resultado del 29-N, del 23-J, de la composición al disolverse las Cortes o de cero.';
+const SIMULADOR_LEDE = 'Calculadora de pactos y mayorías del Congreso salido de las elecciones generales del 29 de noviembre de 2026: cambia los escaños de los 350 diputados si quieres y comprueba qué pactos alcanzan la mayoría absoluta (176) o la simple en la investidura. Puedes partir del resultado del 29-N, del 23-J, de la composición al disolverse las Cortes o de cero.';
 async function viewCongreso(modo, clave){
   const G = await load('generales.json');
   const conv = G.convocatoria;
@@ -1823,7 +1831,7 @@ async function viewCongreso(modo, clave){
       <a class="tab" href="#congreso" aria-current="${modo === 'ult' || (modo === 'hist' && clave === ULT_GEN)}">29-N 2026</a>
       <a class="tab" href="#congreso-2023" aria-current="${modo === 'hist' && clave === '2023'}">23-J 2023</a>
       <a class="tab" href="#congreso-disolucion" aria-current="${modo === 'disolucion'}">Al disolverse las Cortes</a>
-      <a class="tab" href="#congreso-simulador" aria-current="${modo === 'simulador'}">Simulador 29-N</a>
+      <a class="tab" href="#congreso-simulador" aria-current="${modo === 'simulador'}">Simulador</a>
       <select class="select" id="sel-congreso" aria-label="Otras elecciones generales">
         <option value="">Otras elecciones…</option>
         ${keys.slice().reverse().map(k => `<option value="${k}" ${modo === 'hist' && clave === k ? 'selected' : ''}>${G.congreso[k].leg === 'Constituyente' ? 'Constituyentes' : G.congreso[k].leg + ' Legislatura'} · ${fechaCorta(G.congreso[k].fecha)}</option>`).join('')}
@@ -1861,25 +1869,14 @@ function provTable(provs){
 // Información oficial: Constitución (arts. 68-69), LOREG (arts. 85, 96, 162-166), Real Decreto 806/2026 de convocatoria
 // (BOE de 6-10-2026) y calendario de la Junta Electoral Central.
 const ESC_2026 = {"02":4,"03":12,"04":6,"01":4,"33":7,"05":3,"06":5,"07":8,"08":32,"48":8,"09":4,"10":4,"11":8,"39":5,"12":5,"13":5,"14":6,"15":8,"16":3,"20":6,"17":6,"18":7,"19":3,"21":5,"22":3,"23":5,"24":4,"25":4,"27":4,"28":38,"29":11,"30":10,"31":5,"32":4,"34":3,"35":8,"36":7,"26":4,"37":4,"38":7,"40":3,"41":12,"42":2,"43":6,"44":3,"45":6,"46":16,"47":5,"49":3,"50":7,"51":1,"52":1};   // anexo del Real Decreto 806/2026
-const CAL_29N = [   // [inicio, fin, qué, detalle] — calendario electoral de la Junta Electoral Central
-  ['2026-10-06', null, 'Convocatoria', 'El BOE publica el Real Decreto 806/2026, de disolución de las Cortes y convocatoria de elecciones.'],
-  ['2026-10-06', '2026-11-19', 'Voto por correo', 'Plazo para pedir el voto por correo (electores residentes en España).'],
-  ['2026-10-07', '2026-10-16', 'Coaliciones', 'Los partidos comunican a la Junta Electoral las coaliciones con las que se presentarán.'],
-  ['2026-10-12', '2026-10-19', 'Censo electoral', 'Consulta del censo en ayuntamientos y consulados, y plazo para reclamar inclusiones o exclusiones.'],
-  ['2026-10-21', '2026-10-26', 'Candidaturas', 'Presentación de las candidaturas ante las juntas electorales provinciales.'],
-  ['2026-10-24', '2026-10-30', 'Residentes en el extranjero', 'La Oficina del Censo Electoral envía la documentación para votar a los españoles inscritos como residentes en el extranjero (CERA).'],
-  ['2026-10-28', null, 'Candidaturas', 'El BOE publica las candidaturas presentadas.'],
-  ['2026-10-31', '2026-11-04', 'Mesas electorales', 'Sorteo de los presidentes, vocales y suplentes de las mesas electorales.'],
-  ['2026-11-02', null, 'Candidaturas', 'Las juntas electorales provinciales proclaman las candidaturas. El BOE las publica al día siguiente.'],
-  ['2026-11-09', '2026-11-22', 'Voto por correo', 'La Oficina del Censo Electoral envía la documentación a quienes pidieron votar por correo.'],
-  ['2026-11-10', '2026-11-25', 'Voto por correo', 'Plazo para enviar el voto por correo.'],
-  ['2026-11-13', '2026-11-27', 'Campaña electoral', 'Quince días de campaña: desde las 0:00 del viernes 13 hasta las 24:00 del viernes 27.'],
-  ['2026-11-21', '2026-11-26', 'Residentes en el extranjero', 'Quien reside en el extranjero puede depositar su voto en una urna de su consulado.'],
-  ['2026-11-24', '2026-11-28', 'Sondeos', 'Prohibido publicar, difundir o reproducir sondeos electorales.'],
-  ['2026-11-28', null, 'Jornada de reflexión', 'No se puede hacer campaña.'],
-  ['2026-11-29', null, 'Votación', 'Se vota de 9:00 a 20:00, hora local. Al cerrar, cada mesa cuenta sus votos en público.'],
-  ['2026-12-04', '2026-12-07', 'Escrutinio general', 'Las juntas electorales provinciales hacen el escrutinio oficial, con los votos llegados del extranjero, y después proclaman a los electos.'],
-  ['2026-12-23', null, 'Nuevas Cortes', 'Sesiones constitutivas del Congreso y del Senado, a las 10:00.'],
+const CAL_GOBIERNO = [   // [inicio, fin, qué, detalle]; sin fecha: pasos que dependen de la investidura (Constitución, arts. 99 a 101)
+  ['2026-11-29', null, 'Elecciones', 'Se eligieron los 350 diputados del Congreso y 209 senadores.'],
+  ['2026-12-04', '2026-12-07', 'Escrutinio general', 'Las juntas electorales provinciales hacen el escrutinio oficial, con los votos llegados del extranjero, y proclaman a los diputados y senadores electos.'],
+  ['2026-12-23', null, 'Constitución de las Cortes', 'Sesiones constitutivas del Congreso y del Senado, a las 10:00: los electos juran o prometen la Constitución y cada cámara elige su Mesa.'],
+  [null, null, 'Consultas del Rey', 'El Rey se reúne con los representantes de los grupos con escaños en el Congreso y propone un candidato a la Presidencia del Gobierno a través de la presidencia de la cámara (art. 99.1).'],
+  [null, null, 'Debate de investidura', 'El candidato expone su programa y pide la confianza del Congreso: en la primera votación necesita mayoría absoluta (176 síes); si no la logra, 48 horas después le basta la mayoría simple, más síes que noes (art. 99.3).'],
+  [null, null, 'Nuevo Gobierno', 'Si obtiene la confianza, el Rey lo nombra presidente del Gobierno, toma posesión y nombra a sus ministros (arts. 99.3 y 100). Hasta entonces sigue el Gobierno en funciones (art. 101).'],
+  [null, null, 'Si no hay investidura', 'Si dos meses después de la primera votación ningún candidato ha obtenido la confianza, el Rey disuelve las Cortes y se convocan nuevas elecciones (art. 99.5).'],
 ];
 const DH_EJEMPLO = [['A', 168000], ['B', 104000], ['C', 72000], ['D', 64000], ['E', 40000], ['F', 32000]];   // ejemplo del art. 163 LOREG
 // Reparto de escaños con la ley D'Hondt entre las candidaturas que superan la barrera (umbral, sobre los votos válidos):
@@ -1985,147 +1982,43 @@ function viewDhondt(){
   ponerFaq('dhondt', app.querySelector('#sec-faq'));
 }
 
+// Elecciones del 29-N, ya celebradas: resultado, diputados y senadores electos y calendario hasta el nuevo Gobierno.
+// Lo mismo que la página estática (scripts/paginas.py, p29n). Datos: generales.json y 29n.json.
+const calGobiernoHTML = () => {
+  const dia = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+  const ahora = ahoraReal().getTime();
+  return `<ol class="e-gob">${CAL_GOBIERNO.map(([i, f, q, d]) => {
+    const est = !i ? '' : ahora >= dia(f || i) + 864e5 ? 'past' : ahora >= dia(i) ? 'now' : '';
+    const cuando = !i ? 'Sin fecha fija' : fecha(i) + (f ? ' – ' + fecha(f) : '');
+    return `<li class="${est}"><span class="e-gob-f">${cuando}${est === 'past' ? ' · hecho' : est === 'now' ? ' · ahora' : ''}</span><b>${esc(q)}</b><p>${esc(d)}</p></li>`; }).join('')}</ol>`;
+};
+function electosHTML(A, prov){
+  const E = A && A.electos; if (!E) return '';
+  const nom = c => (A.provincias[c] || {}).n || c;
+  const lista = c => `<ul class="e-electos">${E[c].map(([sg, col, ns]) => `<li><span class="sw" style="background:${col}"></span><b>${esc(niceSig(sg))}</b> (${ns.length}): ${esc(ns.join(', '))}</li>`).join('')}</ul>`;
+  if (prov) return E[prov] ? lista(prov) : '';
+  return Object.keys(E).sort((a, b) => nom(a).localeCompare(nom(b), 'es')).map(c => `<details class="e-det"><summary><b>${esc(nom(c))}</b> · ${E[c].reduce((t, r) => t + r[2].length, 0)} ${E[c].reduce((t, r) => t + r[2].length, 0) === 1 ? 'diputado' : 'diputados'}</summary>${lista(c)}<p class="small"><a href="#prov-${c}">Resultado y senadores de ${esc(nom(c))}</a></p></details>`).join('');
+}
+function senadoresHTML(A){
+  const C = A && A.senado && A.senado.circ; if (!C) return '';
+  return C.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')).map(c => { const el = c.candidatos.filter(x => x[4]).sort((a, b) => b[2] - a[2]);
+    return `<details class="e-det"><summary><b>${esc(c.n)}</b> · ${el.length} ${el.length === 1 ? 'senador' : 'senadores'}</summary><ul class="e-electos">${el.map(x => `<li><b>${esc(x[0])}</b> · ${esc(x[1])} · ${miles(x[2])} votos</li>`).join('')}</ul></details>`; }).join('');
+}
 async function view29N(){
   setTitle('Elecciones del 29-N');
-  const [G, M] = await Promise.all([load('generales.json').catch(() => null), load('municipios.json').catch(() => null)]);
-  const conv = G && G.convocatoria;
-  const e23 = G && G.congreso['2023'];
-  // calendario
-  const dia = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
-  const fechaTxt = (a, b) => { if (!b) return fecha(a).replace(/ de 2026$/, ''); const [, ma, da] = a.split('-').map(Number), [, mb, db] = b.split('-').map(Number); return ma === mb ? `Del ${da} al ${db} de ${MESES[mb - 1]}` : `Del ${da} de ${MESES[ma - 1]} al ${db} de ${MESES[mb - 1]}`; };
-  const ahora = ahoraReal().getTime();
-  const proximo = CAL_29N.findIndex(r => ahora < dia(r[0]));
-  const cal = CAL_29N.map((r, i) => {
-    const ini = dia(r[0]), fin = dia(r[1] || r[0]) + 864e5;
-    const est = ahora >= fin ? 'past' : ahora >= ini ? 'now' : i === proximo ? 'next' : '';
-    const tag = est === 'now' ? (r[1] ? 'En curso' : 'Hoy') : est === 'next' ? 'Lo próximo' : '';
-    return `<li class="${est}"><time datetime="${r[0]}">${fechaTxt(r[0], r[1])}</time><b>${esc(r[2])}${tag ? ` <span class="e-tag">${tag}</span>` : ''}${est === 'past' ? '<span class="vh"> (ya pasó)</span>' : ''}</b><span>${esc(r[3])}</span></li>`;
-  }).join('');
-  // escaños por provincia
-  const provs = Object.entries(ESC_2026).map(([k, s]) => {
-    const n = (M && M.provincias[k]) || k, antes = e23 && e23.provincias && e23.provincias[k] ? e23.provincias[k].escanos : s;
-    return {k, n, s, d: s - antes};
-  }).sort((a, b) => b.s - a.s || a.n.localeCompare(b.n, 'es'));
-  const cambios = provs.filter(p => p.d);
-  // tipos de voto con los datos oficiales del 23-J
-  const rc = e23 ? recuentoDe(e23) : null;
-  const pc = (a, b) => fmtPct(100 * a / b);
-  app.innerHTML = `${bloqueEncuesta()}${avisoElecciones(conv, true)}
-  <div class="page-head"><span class="eyebrow">Elecciones generales · 29 de noviembre de 2026</span><h1>Cómo funcionan las elecciones del 29-N</h1>
-    <p class="lede">El calendario oficial, cómo se reparten los escaños del Congreso y del Senado y qué significa cada tipo de voto, según la Constitución, la Ley Orgánica del Régimen Electoral General (LOREG), el Real Decreto de convocatoria y la Junta Electoral Central.</p></div>
-  ${G && G.congreso[ULT_GEN] ? `<section class="section" id="sec-resultado" aria-labelledby="t-res"><div class="section-head"><h2 id="t-res">Resultado del 29-N</h2><p>Resultados provisionales del Ministerio del Interior (99,99 % escrutado). <a href="#directo">Votos, participación, escaños más ajustados y Senado</a>.</p></div>${resultsTable(ordenarFilas(G.congreso[ULT_GEN].r.filter(r => r[5])), {validos: G.congreso[ULT_GEN].votantes - G.congreso[ULT_GEN].nulos, unit: 'Escaños'})}</section>` : ''}
-  <nav class="tabs" aria-label="En esta página"><a class="tab" href="#sec-cal">Calendario</a><a class="tab" href="#sec-congreso">Escaños del Congreso</a><a class="tab" href="#sec-dhondt">Calculadora D'Hondt</a><a class="tab" href="#sec-cand">Quién se presenta</a><a class="tab" href="#sec-senado">Senado</a><a class="tab" href="#sec-votos">Tipos de voto</a><a class="tab" href="#sec-como">Cómo votar</a><a class="tab" href="#sec-fuentes">Fuentes</a></nav>
-  <div class="e-facts">
-    <div class="e-fact"><b>350</b><span>diputados del Congreso, elegidos en 52 circunscripciones: las 50 provincias, Ceuta y Melilla.</span></div>
-    <div class="e-fact"><b>176</b><span>escaños son la mayoría absoluta del Congreso, la que hace falta para investir en primera votación.</span></div>
-    <div class="e-fact"><b>209</b><span>senadores se eligen en las urnas. Los parlamentos autonómicos designan después a otros.</span></div>
-    <div class="e-fact"><b>4 años</b><span>dura la legislatura. Las nuevas Cortes se constituyen el 23 de diciembre.</span></div>
-  </div>
-
-  <section class="section" id="sec-cal" aria-labelledby="t-cal"><div class="section-head"><h2 id="t-cal">Calendario electoral</h2><p>Plazos oficiales de la Junta Electoral Central para las elecciones del 29 de noviembre.</p></div>
-    <ol class="e-cal">${cal}</ol></section>
-
-  <section class="section" id="sec-congreso" aria-labelledby="t-congreso"><div class="section-head"><h2 id="t-congreso">Cómo se reparten los escaños del Congreso</h2><p>El reparto se hace en dos pasos: primero se decide cuántos diputados elige cada provincia y, después, cómo se reparten entre las candidaturas según los votos de esa provincia.</p></div>
-    <ol class="e-steps">
-      <li><h3>Paso 1. Cuántos diputados elige cada provincia</h3>
-        <p>La Constitución fija la provincia como circunscripción (art. 68) y la LOREG reparte los 350 escaños así (art. 162):</p>
-        <ul class="e-list"><li>Cada provincia tiene un mínimo de <b>2 diputados</b>, y Ceuta y Melilla, <b>1 cada una</b>.</li><li>Los <b>248 restantes</b> se reparten según la población: se divide la población de las provincias entre 248, cada provincia recibe tantos diputados como veces contiene ese cociente y los que sobran van a las provincias con los decimales más altos.</li><li>El decreto de convocatoria fija el resultado. Para el 29-N es el anexo del <b>Real Decreto 806/2026</b>.</li></ul>
-        ${cambios.length ? `<p class="small">Respecto a 2023 cambian ${listaY(cambios.map(p => `${p.n} (${p.d > 0 ? 'gana' : 'pierde'} ${Math.abs(p.d)}: ${p.s} diputados)`))}.</p>` : ''}
-        <ul class="e-prov" aria-label="Diputados por circunscripción en 2026">${provs.map(p => `<li><a href="#prov-${p.k}"><span>${esc(p.n)}</span><b>${p.s}${p.d ? `<span class="chg">${p.d > 0 ? '+' : '−'}${Math.abs(p.d)}</span>` : ''}</b></a></li>`).join('')}</ul>
-      </li>
-      <li><h3>Paso 2. Quién se queda los escaños de cada provincia</h3>
-        <p>Dentro de cada provincia, los escaños se reparten con estas reglas (art. 163 LOREG):</p>
-        <ul class="e-list">
-          <li><b>Barrera del 3 %.</b> No entran en el reparto las candidaturas con menos del 3 % de los votos válidos de la provincia (incluidos los votos en blanco). La barrera se aplica en cada provincia, no en toda España.</li>
-          <li><b>Ley D'Hondt.</b> Los votos de cada candidatura se dividen entre 1, 2, 3… hasta el número de escaños de la provincia. Los escaños van a los cocientes más altos.</li>
-          <li><b>Empates.</b> Si dos cocientes coinciden, el escaño es para la candidatura con más votos en total; si también empatan en votos, se sortea.</li>
-          <li><b>Listas cerradas.</b> Cada candidatura recibe sus escaños en el orden de su lista: no se puede votar a personas sueltas.</li>
-          <li><b>Ceuta y Melilla.</b> Eligen un solo diputado, que es el candidato más votado.</li>
-        </ul>
-        <p>Este es el ejemplo que trae la propia ley: 480.000 votos válidos en una provincia que elige 8 diputados.</p>
-        <div id="dh-ej"></div>
-        <p class="small muted">En las provincias que eligen pocos diputados hace falta mucho más del 3 % para conseguir escaño. En la práctica, la barrera legal solo llega a dejar fuera a alguna candidatura en las circunscripciones más grandes, como Madrid y Barcelona.</p>
-      </li>
-    </ol></section>
-
-  <section class="section" id="sec-dhondt" aria-labelledby="t-dh"><div class="section-head"><h2 id="t-dh">Calculadora D'Hondt</h2><p>Escribe los votos de cada candidatura y los escaños en juego para ver cómo se reparten. Empieza con el ejemplo de la ley. También está en <a href="#dhondt">su propia página</a>, para guardarla o compartirla.</p></div>
-    ${htmlCalculadoraDhondt()}</section>
-
-  <section class="section" id="sec-cand" aria-labelledby="t-cand"><div class="section-head"><h2 id="t-cand">Quién se presenta</h2><p id="cand-nota">Coaliciones para el Congreso y pactos para el Senado.</p></div>
-    <div class="prose" id="cand-cuerpo"><p class="muted">Cargando…</p></div></section>
-
-  <section class="section" id="sec-senado" aria-labelledby="t-senado"><div class="section-head"><h2 id="t-senado">Cómo se elige el Senado</h2></div>
-    <div class="prose">
-      <p>El 29-N se eligen en las urnas <b>209 senadores</b> (art. 69 de la Constitución, art. 165 LOREG y art. 3 del Real Decreto 806/2026):</p>
-      <ul><li><b>4</b> en cada provincia, salvo en Illes Balears, Las Palmas y Santa Cruz de Tenerife, donde se vota por islas.</li><li><b>3</b> en Gran Canaria, Mallorca y Tenerife.</li><li><b>1</b> en Ibiza, Formentera, Menorca, Fuerteventura, La Gomera, El Hierro, Lanzarote y La Palma.</li><li><b>2</b> en Ceuta y otros <b>2</b> en Melilla.</li></ul>
-      <p>Aquí se vota a personas, no a listas cerradas: en una papeleta común con todos los candidatos se marcan con una cruz hasta <b>3 nombres</b> en las provincias, <b>2</b> en Gran Canaria, Mallorca, Tenerife, Ceuta y Melilla, y <b>1</b> en las demás islas. Ganan los más votados hasta cubrir los puestos (art. 166 LOREG). En las provincias, como cada elector marca 3 nombres para 4 puestos, lo habitual es que la candidatura más votada saque 3 senadores y la segunda, 1.</p>
-      <p>Además, cada parlamento autonómico designa un senador y otro más por cada millón de habitantes de su comunidad (art. 69.5 de la Constitución). Esos senadores se nombran después de las elecciones autonómicas, no el 29-N.</p>
-    </div></section>
-
-  <section class="section" id="sec-votos" aria-labelledby="t-votos"><div class="section-head"><h2 id="t-votos">Tipos de voto y qué significan</h2>${rc ? '<p>Con las cifras oficiales de las generales del 23 de julio de 2023 como ejemplo.</p>' : ''}</div>
-    ${rc ? `<ul class="e-tree" aria-label="Del censo a los votos a candidaturas, 23-J de 2023">
-      <li><b>Censo electoral</b> <span class="n">${fmt(rc.censo)}</span><span class="d">Todas las personas con derecho a votar.</span>
-        <ul>
-          <li><b>Votantes</b> <span class="n">${fmt(rc.votantes)} · ${pc(rc.votantes, rc.censo)} del censo</span><span class="d">Quienes votaron. Su porcentaje sobre el censo es la participación.</span>
-            <ul>
-              <li><b>Votos válidos</b> <span class="n">${fmt(rc.validos)}</span><span class="d">Los votos a candidaturas más los votos en blanco. Son la base de los porcentajes y de la barrera del 3 %.</span>
-                <ul>
-                  <li><b>Votos a candidaturas</b> <span class="n">${fmt(rc.cand)} · ${pc(rc.cand, rc.validos)} de los válidos</span><span class="d">Los únicos que dan escaños.</span></li>
-                  <li><b>Votos en blanco</b> <span class="n">${fmt(rc.blancos)} · ${pc(rc.blancos, rc.validos)} de los válidos</span><span class="d">Cuentan como válidos, así que suben la barrera del 3 %, pero no dan escaños a nadie.</span></li>
-                </ul></li>
-              <li><b>Votos nulos</b> <span class="n">${fmt(rc.nulos)} · ${pc(rc.nulos, rc.votantes)} de los votantes</span><span class="d">Cuentan como participación, pero no entran en ningún reparto ni en la barrera.</span></li>
-            </ul></li>
-          <li><b>Abstención</b> <span class="n">${fmt(rc.censo - rc.votantes)} · ${pc(rc.censo - rc.votantes, rc.censo)} del censo</span><span class="d">Quienes no votaron. No cuenta para nada en el reparto.</span></li>
-        </ul></li></ul>` : ''}
-    <div class="tablewrap"><table class="data e-cuenta"><caption class="vh">Qué cuenta cada tipo de voto</caption><thead><tr><th>Tipo</th><th>¿Cuenta para la barrera del 3 %?</th><th>¿Puede dar escaños?</th></tr></thead><tbody>
-      <tr><td><b>A una candidatura</b></td><td>Sí</td><td>Sí</td></tr>
-      <tr><td><b>En blanco</b></td><td>Sí: es un voto válido y sube la barrera</td><td>No</td></tr>
-      <tr><td><b>Nulo</b></td><td>No</td><td>No</td></tr>
-      <tr><td><b>Abstención</b></td><td>No</td><td>No</td></tr></tbody></table></div>
-    <div class="e-two">
-      <div><h3>Cuándo un voto es en blanco</h3><ul class="e-list"><li>Cuando el sobre está <b>vacío</b>, sin papeleta.</li><li>En el Senado, también cuando la papeleta <b>no tiene ninguna cruz</b>.</li><li>Ojo: un papel en blanco metido en el sobre no es voto en blanco sino <b>nulo</b>, porque no es una papeleta oficial (Junta Electoral Central).</li></ul></div>
-      <div><h3>Cuándo un voto es nulo</h3><ul class="e-list"><li>El sobre o la papeleta no son los oficiales.</li><li>La papeleta va sin sobre.</li><li>En el sobre hay papeletas de candidaturas distintas. Si son varias de la misma, cuenta como un solo voto válido.</li><li>La papeleta tiene nombres tachados, añadidos o cambiados de orden, o cualquier frase, dibujo o alteración hecha a propósito.</li><li>En el Senado, se marcan más nombres de los permitidos.</li></ul><p class="small muted">Art. 96 LOREG.</p></div>
-    </div></section>
-
-  <section class="section" id="sec-como" aria-labelledby="t-como"><div class="section-head"><h2 id="t-como">Formas de votar</h2></div>
-    <dl class="e-dl">
-      <div><dt>En tu colegio electoral</dt><dd>El domingo 29, de 9:00 a 20:00. Lleva el DNI, el pasaporte o el carné de conducir con fotografía (art. 85 LOREG). La papeleta y el sobre del Congreso son blancos; los del Senado, de color sepia.</dd></div>
-      <div><dt>Por correo</dt><dd>Se pide en cualquier oficina de Correos, o en su web con certificado digital, hasta el 19 de noviembre. La documentación llega a casa entre el 9 y el 22, y el voto hay que enviarlo hasta el 25.</dd></div>
-      <div><dt>Desde el extranjero</dt><dd>Los inscritos como residentes en el extranjero (CERA) reciben la documentación sin pedirla y pueden votar por correo o en una urna de su consulado entre el 21 y el 26 de noviembre.</dd></div>
-      <div><dt>Fuera de España por unos días</dt><dd>Quien vaya a estar temporalmente en el extranjero puede pedir el voto del 6 al 31 de octubre.</dd></div>
-      <div><dt>En braille</dt><dd>Las personas ciegas o con discapacidad visual pueden pedir hasta el 2 de noviembre la documentación en braille para votar de forma autónoma.</dd></div>
-    </dl></section>
-
-  <section class="section" id="sec-fuentes" aria-labelledby="t-fuentes"><div class="section-head"><h2 id="t-fuentes">Fuentes oficiales</h2></div>
-    <ul class="e-list">
-      <li><a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742" target="_blank" rel="noopener">Real Decreto 806/2026, de 5 de octubre, de disolución del Congreso de los Diputados y del Senado y de convocatoria de elecciones</a> (BOE de 6 de octubre de 2026): fecha, campaña, constitución de las Cortes, diputados por provincia y senadores.</li>
-      <li><a href="https://www.juntaelectoralcentral.es/cs/jec/documentos/eg2026_calendario.pdf" target="_blank" rel="noopener">Calendario electoral de las elecciones generales de 29 de noviembre de 2026</a> (Junta Electoral Central).</li>
-      <li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1985-11672" target="_blank" rel="noopener">Ley Orgánica 5/1985, del Régimen Electoral General</a> (texto consolidado en el BOE): arts. 85 (identificación), 96 (votos nulos y en blanco), 162 y 163 (Congreso), 165 y 166 (Senado).</li>
-      <li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229" target="_blank" rel="noopener">Constitución Española</a>: arts. 68 (Congreso) y 69 (Senado).</li>
-    </ul>
-    <p class="small muted">Resumen informativo de pactómetro.es, actualizado a ${ACTUALIZADO}. Para cualquier trámite valen siempre el BOE y las resoluciones de la Junta Electoral Central.</p></section>`;
-  iniciarCuenta();
-  app.querySelectorAll('.tabs a[href^="#sec-"]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); const t = app.querySelector(a.getAttribute('href')); t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); const h = t.querySelector('h2'); if (h){ h.tabIndex = -1; h.focus({preventScroll: true}); } }));
-  // ejemplo de la ley (fijo) y calculadora
-  ejemploDhondt(app.querySelector('#dh-ej'));
-  calculadoraDhondt(app);
-  // candidaturas y pactos (data/candidaturas.json)
-  load('candidaturas.json').then(C => {
-    const box = app.querySelector('#cand-cuerpo'); if (!box) return;
-    app.querySelector('#cand-nota').textContent = `${C.nota} Revisado el ${fecha(C.revisado)}.`;
-    const fuentes = f => (f || []).map(([t, u]) => EXT(esc(u), esc(t))).join(' · ');
-    const porProv = Object.entries(C.provincias || {}).map(([k, v]) => ({k, n: (M && M.provincias[k]) || k, c: v.listas.length}))
-      .sort((a, b) => a.n.localeCompare(b.n, 'es'));
-    box.innerHTML = `${porProv.length ? `<h3>Candidaturas al Congreso en cada provincia</h3>
-      <p>Entra en tu provincia para ver qué candidaturas se presentan y quién encabeza cada lista. ${C.boe ? EXT(esc(C.boe.url), `Ver en el BOE (${esc(C.boe.id)})`) : ''}</p>
-      <ul class="e-prov" aria-label="Número de candidaturas al Congreso en cada provincia">${porProv.map(p => `<li><a href="#prov-${p.k}"><span>${esc(p.n)}</span><b>${p.c}<span class="vh"> candidaturas</span></b></a></li>`).join('')}</ul>` : ''}
-      <h3>Coaliciones al Congreso</h3>
-      <ul class="e-list">${C.congreso.map(c => `<li><b>${esc(c.nombre)}</b>: ${esc(c.partidos)}. <span class="muted">${esc(c.donde)}.</span></li>`).join('')}</ul>
-      <p>${esc(C.solos)}</p>
-      <h3>Pactos para el Senado</h3>
-      <ul class="e-list">${C.senado.map(c => `<li><b>${esc(c.nombre)}</b>. ${esc(c.texto)} <span class="small muted">${fuentes(c.fuentes)}</span></li>`).join('')}</ul>
-      <p class="small muted">En la <a href="#encuesta">encuesta</a> solo aparecen, en cada provincia, las candidaturas que se presentan allí.</p>`;
-  }).catch(() => { const box = app.querySelector('#cand-cuerpo'); if (box) box.innerHTML = '<p class="muted">No se pudo cargar la lista de candidaturas. Recarga la página para intentarlo de nuevo.</p>'; });
+  const [G, A] = await Promise.all([load('generales.json'), load('29n.json').catch(() => null)]);
+  const e = G.congreso[ULT_GEN], filas = ordenarFilas(e.r.filter(r => r[5]));
+  app.className = 'wrap';
+  app.innerHTML = `<div class="page-head"><span class="eyebrow">Elecciones generales · 29 de noviembre de 2026</span><h1>Elecciones generales del 29-N: resultados y formación de gobierno</h1>
+    <p class="lede">${esc(filas.map(r => niceSig(r[0]) + ' ' + r[5]).join(', '))}. ${A ? `Participación del ${fmtPct(A.espana.part)}. ` : ''}Las nuevas Cortes se constituyen el 23 de diciembre de 2026; después llegan las consultas del Rey y la investidura.</p></div>
+  <nav class="tabs" aria-label="En esta página"><a class="tab" href="#sec-resultado">Resultado</a>${A && A.electos ? '<a class="tab" href="#sec-diputados">Diputados electos</a>' : ''}<a class="tab" href="#sec-senadores">Senadores electos</a><a class="tab" href="#sec-calendario">Calendario</a></nav>
+  <section class="section" id="sec-resultado" aria-labelledby="t-res"><div class="section-head"><h2 id="t-res">Resultado</h2><p>Resultados provisionales del Ministerio del Interior${A ? ` (${fmtEscr(A.totalizado)} escrutado)` : ''}. <a href="#directo">Votos, participación, escaños más ajustados y comunidades</a>.</p></div>
+    ${resultsTable(filas, {validos: e.votantes - e.nulos, unit: 'Escaños'})}
+    <p class="small"><a href="#congreso">El nuevo Congreso en el pactómetro: qué pactos suman 176</a></p></section>
+  ${A && A.electos ? `<section class="section" id="sec-diputados" aria-labelledby="t-dip"><div class="section-head"><h2 id="t-dip">Diputados electos</h2><p>Los primeros de cada lista, tantos como escaños obtuvo. ${esc(A.electos_nota || '')}</p></div>${electosHTML(A)}</section>` : ''}
+  <section class="section" id="sec-senadores" aria-labelledby="t-sen"><div class="section-head"><h2 id="t-sen">Senadores electos</h2><p>${A ? `${A.senado.electos} senadores elegidos en las urnas: en el Senado se vota a personas y salen los más votados de cada provincia o isla. Resultado provisional (${fmtEscr(A.senado.totalizado)} escrutado).` : ''}</p></div>${senadoresHTML(A)}</section>
+  <section class="section" id="sec-calendario" aria-labelledby="t-cal"><div class="section-head"><h2 id="t-cal">De las urnas al nuevo Gobierno</h2><p>Fechas oficiales y pasos que marca la Constitución hasta que haya presidente del Gobierno.</p></div>${calGobiernoHTML()}</section>`;
+  app.querySelectorAll('.tabs a[href^="#sec-"]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); const t = app.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }));
 }
 
 /* ================================================================ vista: autonomías */
@@ -2817,12 +2710,12 @@ const ENC_ORDEN = (() => { const a = ENC.partidos.slice(); for (let i = a.length
 // config.js only exists on the self-hosted site: with it the poll is live (or pending until its URL is set); without it, preview.
 const encModo = () => CFG.encuestaURL ? 'real' : ('encuestaURL' in CFG ? 'pendiente' : 'previa');
 const encEstado = () => { const t = ahoraReal(); return t < ENC.apertura ? 'antes' : t < ENC.cierre ? 'abierta' : 'cerrada'; };
-const encVisible = () => encModo() === 'previa' || (encModo() === 'real' && encEstado() !== 'antes');      // enlace del menú
+const encVisible = () => false;   // la encuesta del 29-N terminó: ya no se enseña (se quitó de la web tras las elecciones)
 const encVotable = () => encModo() === 'previa' || encEstado() === 'abierta';    // botones que invitan a votar
 function actualizarNavEncuesta(){ const a = document.querySelector('.nav a[data-nav="encuesta"]'); if (a) a.hidden = !encVisible(); }
 // Promoción de la encuesta: mientras se pueda responder y esta persona no haya respondido ya.
 const encYaRespondida = () => encModo() === 'real' && !!store.get(ENC.clave);
-const encPromo = () => encModo() !== 'pendiente' && encVotable() && !encYaRespondida();
+const encPromo = () => false;
 const PROMO_KEY = 'pacto.promo.oculta';
 function actualizarPromo(h){
   const el = document.getElementById('promo'); if (!el) return;
@@ -2837,7 +2730,8 @@ function bloqueResultadoEnc(){
     <p><b>El domingo 29 de noviembre, ve a votar.</b> Votes lo que votes, tu voto cuenta y es la forma de decidir cómo se reparte el Congreso. Gracias a todas las personas que participasteis en la encuesta.</p></section>`;
 }
 // Bloque destacado de la encuesta (página del 29-N)
-function bloqueEncuesta(){
+function bloqueEncuesta(){ return ''; }
+function bloqueEncuestaAntiguo(){
   if (encModo() === 'pendiente') return '';
   const estado = encModo() === 'previa' ? 'abierta' : encEstado();
   if (estado === 'cerrada') return '<section class="enc-promo" aria-label="Encuesta del 29-N"><p class="enc-promo-q">La encuesta del 29-N está cerrada</p><p>Se pudo responder hasta el domingo 22 de noviembre a las 20:00. Gracias a quienes participasteis.</p>' + '' + '</section>';
@@ -3056,15 +2950,13 @@ function legalAviso(){
     <p>El acceso a la web es libre, gratuito y sin registro. Al usarla te comprometes a hacerlo de forma lícita y, en particular, a no:</p>
     <ul>
       <li>dañar, sobrecargar o impedir el funcionamiento de la web, ni intentar acceder a sus partes no públicas;</li>
-      <li>enviar a la encuesta respuestas automatizadas, masivas o falsas, ni intentar manipular sus resultados;</li>
       <li>presentar los datos, las simulaciones o las capturas de la web como resultados oficiales.</li>
     </ul>
     <h2>Exactitud de los datos y responsabilidad</h2>
     <p>Los resultados electorales proceden de las fuentes oficiales que se indican en <a href="#fuentes">Fuentes y metodología</a> o, cuando no hay datos oficiales descargables, se han recopilado de fuentes públicas y llevan la marca «Recopilado». Se revisan con cuidado, pero pueden contener errores u omisiones.</p>
-    <p>Los cálculos de mayorías y pactos, el simulador y la proyección de escaños a partir de encuestas son herramientas orientativas: no son resultados oficiales ni predicciones. Para cualquier uso con efectos jurídicos, consulta las publicaciones oficiales (Boletín Oficial del Estado, boletines autonómicos y provinciales, y juntas electorales).</p>
+    <p>Los cálculos de mayorías y pactos y el simulador son herramientas orientativas: no son resultados oficiales ni predicciones. Para cualquier uso con efectos jurídicos, consulta las publicaciones oficiales (Boletín Oficial del Estado, boletines autonómicos y provinciales, y juntas electorales).</p>
     <p>El titular no garantiza que la web esté siempre disponible o libre de errores y no responde de los daños que puedan derivarse de su uso o de las decisiones tomadas a partir de su contenido, salvo en los casos en que la ley lo establezca.</p>
     <h2>Encuestas</h2>
-    <p>La encuesta del 29-N de pactómetro.es es abierta: responde quien quiere, así que no es representativa ni una estimación de voto, y su resultado se publica solo como estimación orientativa. Cómo se tratan las respuestas se explica en la <a href="#privacidad">política de privacidad</a>.</p>
     <h2>Propiedad intelectual</h2>
     <p>El diseño, el código, los textos y la recopilación y organización de los datos de pactómetro.es pertenecen a su titular. © 2026 Javier Pereiro Pérez. Todos los derechos reservados.</p>
     <p>Los resultados electorales oficiales son información del sector público, que se reutiliza citando su origen (Ley 37/2007, sobre reutilización de la información del sector público). Puedes reutilizar los datos que descargas en Excel citando pactómetro.es y la fuente oficial. Los datos de terceros se citan con su licencia en <a href="#fuentes">Fuentes y metodología</a>, y las tipografías Archivo e Ibarra Real Nova se usan con licencia SIL Open Font License 1.1.</p>
@@ -3082,7 +2974,7 @@ function legalPrivacidad(){
     <p>La web no carga contenidos de terceros: el código, los datos y las tipografías se sirven desde el propio pactómetro.es. Los botones para compartir (WhatsApp, Telegram, X, Bluesky, LinkedIn, correo) son enlaces normales: la web no carga nada de esas redes y solo te llevan a ellas si los pulsas. La imagen para compartir se genera en tu propio navegador.</p>
     <p>La noche electoral del 29 de noviembre, la página de resultados en directo y el widget consultan cada minuto una hoja de cálculo de Google del titular para mostrar el escrutinio. Al hacerlo, tu navegador se conecta con los servidores de Google LLC, que reciben tu dirección IP como en cualquier conexión; la consulta no lleva cookies ni ningún dato tuyo.</p>
     <p>El widget que otras webs pueden insertar no usa cookies ni guarda nada en el navegador de quien lo ve.</p>
-    <h2>2. La encuesta del 29-N</h2>
+    <h2>2. La encuesta del 29-N (cerrada el 22 de noviembre de 2026)</h2>
     <dl class="legal-dl">
       <dt>Qué datos se recogen</dt><dd>Tu provincia y tu intención de voto (obligatorias), tu voto en las generales del 23 de julio de 2023 (opcional) y la fecha y la hora de la respuesta, redondeada a la hora en punto. Nada más: ni nombre, ni correo, ni dirección IP, ni identificadores de tu dispositivo.</dd>
       <dt>Por qué con especial cuidado</dt><dd>La intención y el recuerdo de voto son opiniones políticas, una categoría especial de datos según el artículo 9 del Reglamento General de Protección de Datos (RGPD). La encuesta está pensada para que las respuestas no se puedan asociar a ninguna persona y, además, solo se envían si lo aceptas expresamente marcando la casilla del formulario.</dd>
@@ -3163,8 +3055,7 @@ async function viewFuentes(){
       <li><b>Juntas Generales vascas y consells de Mallorca, Menorca y Eivissa (2023):</b> resultados recopilados de fuentes públicas. El Consell de Formentera es dato oficial (se elige en las municipales).</li>
       <li><b>Mapa electoral:</b> límites de municipios, provincias y comunidades del Equipamiento Geográfico de Referencia Nacional del <a href="https://www.ign.es/" target="_blank" rel="noopener">Instituto Geográfico Nacional</a> (© IGN, licencia CC BY 4.0), en la versión simplificada del proyecto <a href="https://github.com/martgnz/es-atlas" target="_blank" rel="noopener">es-atlas</a> de Martín González (licencia MIT), con Canarias desplazada junto a la península (proyección cónica conforme de d3-composite-projections). En cada lugar se colorea la candidatura con más escaños (y, si empatan, la más votada); el tono intenso indica que tiene más de la mitad. Las islas de Baleares y Canarias se dibujan uniendo sus municipios.</li>
       <li><b>Composición del Congreso al disolverse las Cortes (6-10-2026):</b> recopilada de fuentes públicas y prensa. No es un resultado electoral.</li>
-      <li><b>Resultados del 29-N:</b> escrutinio provisional de las elecciones generales del 29 de noviembre de 2026, que pactómetro.es actualiza durante la noche electoral. Los resultados definitivos los publica el Ministerio del Interior.</li>
-      <li><b>Encuesta 29-N:</b> encuesta abierta de pactómetro.es, del 13 de octubre al domingo 22 de noviembre de 2026 a las 20:00 (hora peninsular). Responde quien quiere, así que no es representativa ni una estimación de voto. Su resultado agregado se publicó tras el cierre y se ha retirado del 24 al 28 de noviembre para respetar la ley electoral.</li>
+      <li><b>Elecciones generales del 29-N (2026):</b> informe de resultados provisionales del Congreso y del Senado del Ministerio del Interior (30-11-2026, 99,99 % escrutado), por provincia, comunidad, municipio y distrito, sin el voto de los residentes en el extranjero (CERA), que se suma en el escrutinio general. Senadores electos: los candidatos más votados de cada circunscripción en ese informe. Diputados electos: los primeros de cada lista proclamada (BOE), tantos como escaños obtuvo.</li>
     </ul>
     <h2>Cómo se calcula</h2>
     <ul>
@@ -3179,7 +3070,7 @@ async function viewFuentes(){
       <li>Los resultados reflejan lo que salió de las urnas. Cambios posteriores (tránsfugas, expulsiones, mociones de censura) no se recogen, salvo en la pestaña «Al disolverse las Cortes».</li>
     </ul>
     <h2>Información legal</h2>
-    <p>Quién está detrás de la web, cómo se tratan las respuestas de la encuesta y qué guarda tu navegador: <a href="#aviso-legal">aviso legal</a>, <a href="#privacidad">política de privacidad</a> y <a href="#cookies">política de cookies</a>. La web no usa cookies.</p>
+    <p>Quién está detrás de la web y qué guarda tu navegador: <a href="#aviso-legal">aviso legal</a>, <a href="#privacidad">política de privacidad</a> y <a href="#cookies">política de cookies</a>. La web no usa cookies.</p>
     <p class="small muted">Datos actualizados a ${ACTUALIZADO}.</p>
   </div>`;
 }
@@ -3653,14 +3544,14 @@ async function viewDirecto(){
       <p class="vh" id="directo-estado" aria-live="polite"></p></div>
       <div class="sheet pad" id="pacto-slot"></div>
       ${D.oficial ? '<div id="res-analisis"></div>' : ''}
-      <div class="sheet pad" id="evol-slot"></div>
+      ${D.oficial ? '' : '<div class="sheet pad" id="evol-slot"></div>'}
       <p class="small muted">Fuente: ${esc(D.fuente || 'Ministerio del Interior, escrutinio provisional')}. Los resultados provisionales pueden cambiar con el escrutinio definitivo de las juntas electorales, que empieza el 4 de diciembre${D.oficial ? ' y suma el voto de los residentes en el extranjero (CERA)' : '. La página se actualiza sola cada minuto'}.</p>`;
     app.querySelector('#pacto-slot').appendChild(Pactometro({total: 350, partidos, regla: 'congreso', preset, votosValidos: partidos.reduce((a, p) => a + (p.votos || 0), 0),
       alCambiar: m => { votosDirecto.clear(); m.forEach((v, k) => votosDirecto.set(k, v)); },
       exportar: {institucion: 'Congreso de los Diputados', eleccion: 'Elecciones generales del 29 de noviembre de 2026 · escrutinio provisional al ' + fmtEscr(esc_), fecha: '2026-11-29', fuente: 'oficial', archivo: 'congreso-29n-provisional'},
       presetNota: 'Marca el voto de cada candidatura para probar mayorías: se mantiene aunque lleguen datos nuevos.'}));
     if (D.oficial) Promise.all([load('29n.json'), load('generales.json')]).then(([A, G2]) => { const el = app.querySelector('#res-analisis'); if (el) el.innerHTML = analisis29N(A, G2); }).catch(() => {});
-    { const col = {}; partidos.forEach(p => { col[p.sig] = p.color; }); const sl = app.querySelector('#evol-slot'); const html = graficoEvolucion(D.historial, col); if (html) sl.innerHTML = html; else sl.remove(); }
+    { const col = {}; partidos.forEach(p => { col[p.sig] = p.color; }); const sl = app.querySelector('#evol-slot'); if (sl){ const html = graficoEvolucion(D.historial, col); if (html) sl.innerHTML = html; else sl.remove(); } }
     const estado = app.querySelector('#directo-estado');
     if (escAnunciado !== esc_){ estado.textContent = `Escrutado el ${fmtEscr(esc_)}.`; escAnunciado = esc_; }
   };
@@ -4244,8 +4135,8 @@ function indexarSlugs(M){
 const cargarSlugs = () => MUN_SLUG ? Promise.resolve() : load('municipios.json').then(() => {});
 const LOCAL_URL = {dip: 'diputacion', cab: 'cabildo', con: 'consell', jjgg: 'juntas-generales'};
 const PAG_FIJAS = {inicio: '/', congreso: '/congreso/', 'congreso-disolucion': '/congreso/disolucion/', 'congreso-simulador': '/congreso/simulador/',
-  autonomias: '/autonomias/', locales: '/locales/', ayuntamientos: '/ayuntamientos/', historico: '/historico/', encuesta: '/encuesta/', 'encuesta-prueba': '/encuesta/?prueba=1',
-  comparar: '/comparar/', '29n': '/29n/', programas: '/29n/programas/', directo: '/29n/resultados/', fuentes: '/fuentes/', 'aviso-legal': '/aviso-legal/',
+  autonomias: '/autonomias/', locales: '/locales/', ayuntamientos: '/ayuntamientos/', historico: '/historico/', 
+  comparar: '/comparar/', '29n': '/29n/', directo: '/29n/resultados/', fuentes: '/fuentes/', 'aviso-legal': '/aviso-legal/',
   privacidad: '/privacidad/', cookies: '/cookies/', mapa: '/mapa/', dhondt: '/calculadora-dhondt/'};
 const esRuta = h => !!h && !/^(sec-|h-|app$|ck-|t-|enc-)/.test(h);   // anything else after # is an in-page anchor
 // Route key → address (null if a municipality's address is not known yet)
@@ -4315,7 +4206,7 @@ async function dispatch(h){
   if (!h || h === 'inicio') return viewInicio();
   if (h === 'congreso'){ setTitle('Congreso'); return viewCongreso('ult'); }
   if (h === 'congreso-disolucion'){ setTitle('Congreso al disolverse'); return viewCongreso('disolucion'); }
-  if (h === 'congreso-simulador'){ setTitle('Simulador 29-N'); return viewCongreso('simulador'); }
+  if (h === 'congreso-simulador'){ setTitle('Simulador de pactos'); return viewCongreso('simulador'); }
   if ((m = h.match(/^congreso-(\d{4}(?:-\d{2})?)$/))){ setTitle('Congreso ' + m[1]); return viewCongreso('hist', m[1]); }
   if (h === 'autonomias'){ setTitle('Autonomías'); return viewAutonomias(); }
   if ((m = h.match(/^auto-([a-z-]+?)(?:\.(\d{4}-\d{2}-\d{2}))?$/))) return viewAutonomia(m[1], m[2]);
@@ -4324,14 +4215,14 @@ async function dispatch(h){
   if (h === 'ayuntamientos' || h.startsWith('ayuntamientos?')){ setTitle('Ayuntamientos'); return viewAyuntamientos(new URLSearchParams(h.split('?')[1] || '').get('q') || ''); }
   if ((m = h.match(/^mun-(\d{5})(?:\.(\d{4}))?$/))) return viewMunicipio(m[1], m[2]);
   if (h === 'historico'){ setTitle('Histórico'); return viewHistorico(); }
-  if (h === 'encuesta' || h === 'encuesta-prueba'){ setTitle('Encuesta 29-N'); return viewEncuesta(h === 'encuesta-prueba'); }
+  if (h === 'encuesta' || h === 'encuesta-prueba'){ setTitle('Resultados del 29-N'); return viewDirecto(); }   // la encuesta terminó
   if (h === 'comparar' || h.startsWith('comparar?')) return viewComparar(h.slice(9));
   if (h === '29n') return view29N();
   if (h === 'dhondt'){ setTitle("Calculadora D'Hondt"); return viewDhondt(); }
   if (h === 'fuentes'){ setTitle('Fuentes y metodología'); return viewFuentes(); }
   if ((m = h.match(/^prov-(\d{2})$/))) return viewProvincia(m[1]);
-  if (h === 'programas'){ setTitle('Programas electorales del 29-N'); return viewProgramas(); }
-  if (h === 'directo'){ setTitle('Resultados del 29-N en directo'); return viewDirecto(); }
+  if (h === 'programas') return view29N();   // los programas eran de la campaña
+  if (h === 'directo'){ setTitle('Resultados del 29-N'); return viewDirecto(); }
   if (h === 'mapa') return viewMapa();
   if (LEGAL_PAGS.some(x => x[0] === h)) return viewLegal(h);
   return notFound();
