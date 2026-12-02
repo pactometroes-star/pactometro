@@ -1,67 +1,160 @@
 {
- "actualizado": "2026-11-29T06:29:00Z",
- "escrutado": 100.0,
- "fuente": "Escrutinio provisional prácticamente completo (datos facilitados al titular de pactómetro.es)",
+ "actualizado": "2026-11-30T03:23:00Z",
+ "escrutado": 99.99,
+ "participacion": 79.52,
+ "fuente": "Ministerio del Interior: resultados provisionales (informe del 30-11-2026, 99,99 % escrutado)",
+ "oficial": true,
+ "votantes": 28593848,
+ "blancos": 359232,
+ "nulos": 303309,
+ "validos": 28290539,
  "partidos": [
   {
    "sig": "PP",
-   "esc": 134,
+   "nom": "Partido Popular",
+   "esc": 132,
+   "votos": 9203551,
    "color": "#1d84ce"
   },
   {
    "sig": "PSOE",
+   "nom": "Partido Socialista Obrero Español",
    "esc": 116,
+   "votos": 8168941,
    "color": "#e1001a"
   },
   {
    "sig": "Vox",
+   "nom": "Vox",
    "esc": 52,
+   "votos": 4555225,
    "color": "#6cc24a"
   },
   {
-   "sig": "Frente Amplio",
-   "esc": 13,
-   "color": "#e5007e"
-  },
-  {
    "sig": "ERC",
+   "nom": "Esquerra Republicana de Catalunya",
    "esc": 11,
+   "votos": 849520,
    "color": "#ffb000"
   },
   {
+   "sig": "Frente Amplio",
+   "nom": "Frente Amplio",
+   "esc": 10,
+   "votos": 1434767,
+   "color": "#e5007e"
+  },
+  {
    "sig": "EH Bildu",
+   "nom": "Euskal Herria Bildu",
    "esc": 7,
+   "votos": 514281,
    "color": "#00897b"
   },
   {
    "sig": "Junts",
+   "nom": "Junts per Catalunya",
    "esc": 5,
+   "votos": 428895,
    "color": "#3fc1b0"
   },
   {
    "sig": "Adelante Andalucía",
+   "nom": "Adelante Andalucía",
    "esc": 4,
+   "votos": 541427,
    "color": "#3e8e41"
   },
   {
-   "sig": "BNG",
+   "sig": "Compromís",
+   "nom": "Compromís, EUPV, Podem y ERPV",
    "esc": 3,
+   "votos": 395727,
+   "color": "#f08a00"
+  },
+  {
+   "sig": "BNG",
+   "nom": "Bloque Nacionalista Galego",
+   "esc": 3,
+   "votos": 287072,
    "color": "#7fc6e8"
   },
   {
    "sig": "EAJ-PNV",
+   "nom": "Eusko Alderdi Jeltzalea-Partido Nacionalista Vasco",
    "esc": 3,
+   "votos": 257067,
    "color": "#1d6b39"
   },
   {
    "sig": "CC",
+   "nom": "Coalición Canaria-Primero Canarias",
    "esc": 2,
+   "votos": 129066,
    "color": "#ffd200"
   },
   {
-   "sig": "Podemos",
+   "sig": "UPN-PP",
+   "nom": "Unión del Pueblo Navarro en coalición con el Partido Popular",
+   "esc": 2,
+   "votos": 118540,
+   "color": "#11246b"
+  },
+  {
+   "sig": "SALF",
+   "nom": "Se Acabó La Fiesta",
    "esc": 0,
-   "color": "#7b2d8e"
+   "votos": 462618,
+   "color": "#5b4b8a"
+  },
+  {
+   "sig": "Podemos",
+   "nom": "Podemos",
+   "esc": 0,
+   "votos": 91891,
+   "color": "#6a2c70"
+  },
+  {
+   "sig": "Frente Obrero",
+   "nom": "Frente Obrero",
+   "esc": 0,
+   "votos": 89676,
+   "color": "#b5121b"
+  },
+  {
+   "sig": "PACMA",
+   "nom": "Partido Animalista con el Medio Ambiente",
+   "esc": 0,
+   "votos": 83764,
+   "color": "#9e7a4a"
+  },
+  {
+   "sig": "NC-BC, Podemos, IU, Sumar",
+   "nom": "Nueva Canarias-BC, Podemos, IU y Sumar",
+   "esc": 0,
+   "votos": 77357,
+   "color": "#5bb5a2"
+  },
+  {
+   "sig": "Alhora",
+   "nom": "Alhora",
+   "esc": 0,
+   "votos": 54128,
+   "color": "#7a7f9a"
+  },
+  {
+   "sig": "D21",
+   "nom": "Democracia para el Siglo 21",
+   "esc": 0,
+   "votos": 53262,
+   "color": "#7a7f9a"
+  },
+  {
+   "sig": "PCTE",
+   "nom": "",
+   "esc": 0,
+   "votos": 31586,
+   "color": "#7a7f9a"
   }
  ],
  "historial": [

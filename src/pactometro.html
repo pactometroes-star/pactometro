@@ -1779,7 +1779,7 @@ async function viewCongreso(modo, clave){
     const famDe = {}; base23.concat(baseDis).forEach(p => { if (!famDe[norm(niceSig(p.sig))]) famDe[norm(niceSig(p.sig))] = p.fam; });
     const de29 = D ? D.partidos.filter(p => +p.esc > 0).map((p, i) => ({id: 'n' + i, sig: String(p.sig), nom: String(p.nom || ''), color: /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '#8a8f98', fam: p.fam || famDe[norm(niceSig(p.sig))] || (norm(String(p.sig)) === 'frenteamplio' ? 'sumar' : 'local'), votos: null, esc: +p.esc, nota: '29-N'})).sort((a, b) => b.esc - a.esc) : null;
     simBases = [
-      de29 && de29.length && {k: 'r2026', label: 'Resultado del 29-N', partidos: de29, origen: `Escrutinio provisional de las elecciones generales del 29 de noviembre de 2026 (${fmtPct(+D.escrutado || 0)} escrutado).`},
+      de29 && de29.length && {k: 'r2026', label: 'Resultado del 29-N', partidos: de29, origen: `Escrutinio provisional de las elecciones generales del 29 de noviembre de 2026 (${fmtEscr(+D.escrutado || 0)} escrutado).`},
       {k: 'r2023', label: 'Resultado del 23-J', partidos: from23, origen: 'Escaños que obtuvo cada candidatura en las elecciones generales del 23 de julio de 2023.'},
       {k: 'dis', label: 'Al disolverse las Cortes', partidos: fromDis, origen: 'Composición del Congreso al disolverse las Cortes, con los cambios de la legislatura.'}].filter(Boolean);
     const saved = store.get(simKey);
@@ -3305,7 +3305,7 @@ function DemoCongreso(G, box, D){
     const col = {}; G.congreso['2023'].r.concat(G.disolucion.r).forEach(r => { if (!col[norm(niceSig(r[0]))]) col[norm(niceSig(r[0]))] = r[2]; }); col[norm('Frente Amplio')] = '#e5007e';
     P = D.partidos.filter(p => +p.esc > 0).map((p, i) => ({id: 'p' + i, sig: niceSig(p.sig), nom: p.nom || '', color: /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : (col[norm(niceSig(p.sig))] || '#8a8f98'), esc: +p.esc})).sort((a, b) => b.esc - a.esc);
     box.querySelector('#h-demo-t').textContent = 'Pactómetro del 29-N: resultados';
-    box.querySelector('.h-demo-head span').textContent = 'Escrutinio provisional al ' + fmtPct(+D.escrutado || 0);
+    box.querySelector('.h-demo-head span').textContent = 'Escrutinio provisional al ' + fmtEscr(+D.escrutado || 0);
     const src = box.querySelector('#h-demo-src'), lk = box.querySelector('#h-demo-link');
     src.textContent = 'Escaños del escrutinio provisional de las elecciones generales del 29 de noviembre de 2026. Suma los de los partidos que quieras y comprueba si llegan a 176.';
     src.hidden = false;
@@ -3552,8 +3552,11 @@ let relojDirecto = null;
 const votosDirecto = new Map();                              // lo que marca quien mira, por candidatura, entre actualizaciones
 function pararDirecto(){ if (relojDirecto){ clearTimeout(relojDirecto); relojDirecto = null; } }
 const directoValido = D => D && Array.isArray(D.partidos) && D.partidos.some(p => +p.esc > 0);
+const fmtEscr = v => (v >= 99.9 && v < 100) ? v.toFixed(2).replace('.', ',') + ' %' : fmtPct(v);   // 99,99 % no se redondea a 100
 async function datosDirecto(){
   const src = CFG.directoURL || (CFG.encuestaURL ? CFG.encuestaURL + (CFG.encuestaURL.includes('?') ? '&' : '?') + 'directo=1' : '');
+  const J0 = await fetch('/data/directo.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (directoValido(J0) && J0.oficial) return J0;   // resultado oficial del Ministerio: ya no se lee la hoja de la noche electoral
   let D = null;
   if (src) D = await fetch(src, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!directoValido(D)) D = await fetch('/data/directo.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -3575,7 +3578,7 @@ function graficoEvolucion(H, colores){
     g += `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${H.map(h => X(h.e).toFixed(1) + ',' + Y(h.esc[k] || 0).toFixed(1)).join(' ')}"/>` + H.map(h => `<circle cx="${X(h.e).toFixed(1)}" cy="${Y(h.esc[k] || 0).toFixed(1)}" r="3" fill="${c}"/>`).join('');
     const f = fin.find(x => x.k === k); g += `<text x="${W - mr + 8}" y="${f.y + 4}" style="fill:${c}" class="evol-et">${esc(k)} ${ult.esc[k]}</text>`; });
   const filas = H.map(h => `<tr><th scope="row">${esc(h.h)}</th><td class="n">${fmtPct(h.e)}</td>${sigs.map(k => `<td class="n">${h.esc[k] || 0}</td>`).join('')}</tr>`).join('');
-  return `<h2 class="h3">Evolución del escrutinio</h2><p class="small muted">Escaños proyectados por candidatura a medida que avanza el escrutinio provisional.</p>
+  return `<h2 class="h3">Evolución del escrutinio</h2><p class="small muted">Escaños por candidatura en los cortes de la noche electoral, según laSexta, que sumaba los escaños de UPN-PP al PP y los de Compromís a Frente Amplio. El resultado oficial es el de arriba.</p>
     <svg class="evol" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Evolución de los escaños: ${esc(sigs.map(k => k + ' ' + ult.esc[k]).join(', '))}, con el ${fmtPct(ult.e)} escrutado." width="100%">${g}</svg>
     <details class="more"><summary>Ver los datos en tabla</summary><div class="tablewrap"><table class="data"><caption class="vh">Escaños por candidatura en cada actualización</caption><thead><tr><th scope="col">Hora</th><th scope="col" class="n">Escrutado</th>${sigs.map(k => `<th scope="col" class="n">${esc(k)}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table></div></details>`;
 }
@@ -3598,19 +3601,19 @@ async function viewDirecto(){
     const preset = {}; partidos.forEach(p => { const v = votosDirecto.get(norm(niceSig(p.sig))); if (v) preset[p.id] = v; });
     const esc_ = +D.escrutado || 0, hora = D.actualizado ? new Date(D.actualizado).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : '';
     const asignados = partidos.reduce((a, p) => a + p.esc, 0);
-    app.innerHTML = `<div class="page-head"><span class="eyebrow">Elecciones generales · 29 de noviembre de 2026 · resultados provisionales</span><h1>Resultados del 29-N en directo</h1>
-      <div class="directo-cifras"><div><b>${fmtPct(esc_)}</b><span>escrutado</span></div>${D.participacion ? `<div><b>${fmtPct(+D.participacion)}</b><span>participación</span></div>` : ''}<div><b>${asignados}</b><span>de 350 escaños asignados</span></div>${hora ? `<div><b>${hora}</b><span>última actualización</span></div>` : ''}</div>
+    app.innerHTML = `<div class="page-head"><span class="eyebrow">Elecciones generales · 29 de noviembre de 2026 · resultados provisionales${D.oficial ? ' del Ministerio del Interior' : ''}</span><h1>${D.oficial ? 'Resultados de las elecciones generales del 29-N' : 'Resultados del 29-N en directo'}</h1>
+      <div class="directo-cifras"><div><b>${fmtEscr(esc_)}</b><span>escrutado</span></div>${D.participacion ? `<div><b>${fmtPct(+D.participacion)}</b><span>participación</span></div>` : ''}<div><b>${asignados}</b><span>de 350 escaños asignados</span></div>${hora ? `<div><b>${hora}</b><span>última actualización</span></div>` : ''}</div>
       <p class="vh" id="directo-estado" aria-live="polite"></p></div>
       <div class="sheet pad" id="pacto-slot"></div>
       <div class="sheet pad" id="evol-slot"></div>
-      <p class="small muted">Fuente: ${esc(D.fuente || 'Ministerio del Interior, escrutinio provisional')}. Los resultados provisionales pueden cambiar con el escrutinio definitivo de las juntas electorales, que empieza el 4 de diciembre. La página se actualiza sola cada minuto.</p>`;
+      <p class="small muted">Fuente: ${esc(D.fuente || 'Ministerio del Interior, escrutinio provisional')}. Los resultados provisionales pueden cambiar con el escrutinio definitivo de las juntas electorales, que empieza el 4 de diciembre${D.oficial ? ' y suma el voto de los residentes en el extranjero (CERA)' : '. La página se actualiza sola cada minuto'}.</p>`;
     app.querySelector('#pacto-slot').appendChild(Pactometro({total: 350, partidos, regla: 'congreso', preset, votosValidos: partidos.reduce((a, p) => a + (p.votos || 0), 0),
       alCambiar: m => { votosDirecto.clear(); m.forEach((v, k) => votosDirecto.set(k, v)); },
-      exportar: {institucion: 'Congreso de los Diputados', eleccion: 'Elecciones generales del 29 de noviembre de 2026 · escrutinio provisional al ' + fmtPct(esc_), fecha: '2026-11-29', fuente: 'oficial', archivo: 'congreso-29n-provisional'},
+      exportar: {institucion: 'Congreso de los Diputados', eleccion: 'Elecciones generales del 29 de noviembre de 2026 · escrutinio provisional al ' + fmtEscr(esc_), fecha: '2026-11-29', fuente: 'oficial', archivo: 'congreso-29n-provisional'},
       presetNota: 'Marca el voto de cada candidatura para probar mayorías: se mantiene aunque lleguen datos nuevos.'}));
     { const col = {}; partidos.forEach(p => { col[p.sig] = p.color; }); const sl = app.querySelector('#evol-slot'); const html = graficoEvolucion(D.historial, col); if (html) sl.innerHTML = html; else sl.remove(); }
     const estado = app.querySelector('#directo-estado');
-    if (escAnunciado !== esc_){ estado.textContent = `Escrutado el ${fmtPct(esc_)}.`; escAnunciado = esc_; }
+    if (escAnunciado !== esc_){ estado.textContent = `Escrutado el ${fmtEscr(esc_)}.`; escAnunciado = esc_; }
   };
   const ciclo = async () => {
     if (!document.body.contains(app) || rutaActual() !== 'directo') return;
