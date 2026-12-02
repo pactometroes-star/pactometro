@@ -82,8 +82,8 @@ async function datos(){
     return {titulo: 'Congreso de los Diputados', sub: 'Composición al disolverse las Cortes (octubre de 2026)', total: 350, rows: G.disolucion.r, enlace: '/congreso/disolucion/' + extra(), fuente: 'Composición recopilada de fuentes públicas'};
   }
   if (ruta === 'congreso' || (m = ruta.match(/^congreso-(\d{4}(?:-\d{2})?)$/))){
-    const G = await load('generales.json'); const k = m ? m[1] : '2023'; const e = G.congreso[k]; if (!e) return null;
-    return {titulo: 'Congreso de los Diputados', sub: 'Elecciones generales del ' + fecha(e.fecha), total: e.escanos || 350, rows: e.r, enlace: (k === '2023' ? '/congreso/' : `/congreso/${k}/`) + extra(), fuente: 'Ministerio del Interior'};
+    const G = await load('generales.json'); const k = m ? m[1] : Object.keys(G.congreso).reduce((x, y) => G.congreso[x].fecha > G.congreso[y].fecha ? x : y); const e = G.congreso[k]; if (!e) return null;
+    return {titulo: 'Congreso de los Diputados', sub: 'Elecciones generales del ' + fecha(e.fecha), total: e.escanos || 350, rows: e.r, enlace: (k === '2026' ? '/congreso/' : `/congreso/${k}/`) + extra(), fuente: 'Ministerio del Interior'};
   }
   if ((m = ruta.match(/^auto-([a-z-]+?)(?:\.(\d{4}-\d{2}-\d{2}))?$/))){
     const A = await load('autonomicas.json'); const a = Object.prototype.hasOwnProperty.call(A, m[1]) ? A[m[1]] : null; if (!a) return null;

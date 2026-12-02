@@ -869,10 +869,11 @@ function setTitle(t){ if (primeraVista && document.body.dataset.ruta && document
 function avisoElecciones(conv, sinEncuesta){
   const c = conv || {decreto_boe: '2026-10-06', campana: ['2026-11-13', '2026-11-27']};
   const camp = c.campana || ['2026-11-13', '2026-11-27'];
-  return `<div class="notice cd"><span class="date">29-N</span><div class="cd-main"><p class="cd-titulo">Elecciones generales · domingo 29 de noviembre de 2026</p><div class="cuenta" id="cuenta" role="timer" aria-live="off"></div><p class="cd-meta">Cortes disueltas por decreto (BOE del ${fechaCorta(c.decreto_boe)}) · campaña del ${+camp[0].slice(8)} al ${+camp[1].slice(8)} de noviembre</p></div><div class="row"><a class="btn" href="#congreso-simulador">Simular el 29-N</a><a class="btn ghost" href="#29n">Calendario y cómo se vota</a>${encPromo() && !sinEncuesta ? `<a class="btn solid" href="#encuesta">${encModo() === 'previa' ? 'Ver la encuesta' : 'Responder la encuesta · hasta el 22-N'}</a>` : ''}</div></div>`;
+  return `<div class="notice cd"><span class="date">29-N</span><div class="cd-main"><p class="cd-titulo">Elecciones generales · domingo 29 de noviembre de 2026</p><div class="cuenta" id="cuenta" role="timer" aria-live="off"></div><p class="cd-meta">${ahoraReal() >= ELEC.cierre ? `Resultados provisionales del Ministerio del Interior · las nuevas Cortes se constituyen el ${fecha(c.constitucion_cortes || '2026-12-23')}` : `Cortes disueltas por decreto (BOE del ${fechaCorta(c.decreto_boe)}) · campaña del ${+camp[0].slice(8)} al ${+camp[1].slice(8)} de noviembre`}</p></div><div class="row">${ahoraReal() >= ELEC.cierre ? '<a class="btn" href="#directo">Ver los resultados</a><a class="btn ghost" href="#congreso">El nuevo Congreso</a>' : '<a class="btn" href="#congreso-simulador">Simular el 29-N</a><a class="btn ghost" href="#29n">Calendario y cómo se vota</a>'}${encPromo() && !sinEncuesta ? `<a class="btn solid" href="#encuesta">${encModo() === 'previa' ? 'Ver la encuesta' : 'Responder la encuesta · hasta el 22-N'}</a>` : ''}</div></div>`;
 }
 
 /* ================================================================ vista: Congreso */
+const ULT_GEN = '2026';   // última elección general: /congreso/ (las anteriores en /congreso/AAAA/)
 const LEYENDA_ELECCION = k => k.includes('-') ? (k.endsWith('-04') ? 'abril de ' : 'noviembre de ') + k.slice(0, 4) : k;
 const SIMULADOR_LEDE = 'Calculadora de pactos y mayorías para las elecciones generales del 29 de noviembre de 2026: reparte los 350 escaños del Congreso como creas que quedarán y comprueba qué pactos alcanzan la mayoría absoluta (176) o la simple en la investidura. Puedes partir del resultado del 29-N, del 23-J, de la composición al disolverse las Cortes o de cero.';
 async function viewCongreso(modo, clave){
@@ -915,11 +916,12 @@ async function viewCongreso(modo, clave){
     presetNota = 'Cambia los escaños con − y + o escribiendo el número, añade candidaturas y marca el voto de cada una. ' + (prefsAceptadas() ? 'El escenario se guarda solo en este navegador.' : 'Tu escenario no se guardará al cerrar la página porque no has aceptado guardar preferencias (puedes cambiarlo en «Configurar cookies», al pie).');
     cabecera = '';
   } else {
-    const k = (modo === 'hist' && G.congreso[clave]) ? clave : '2023';
+    const k = (modo === 'hist' && G.congreso[clave]) ? clave : ULT_GEN;
     data = G.congreso[k];
     partidos = data.r.map(rowToParty);
-    titulo = k === '2023' ? 'Elecciones del 23 de julio de 2023' : `Elecciones de ${LEYENDA_ELECCION(k)}`;
+    titulo = k === ULT_GEN ? 'Elecciones del 29 de noviembre de 2026' : k === '2023' ? 'Elecciones del 23 de julio de 2023' : `Elecciones de ${LEYENDA_ELECCION(k)}`;
     fuente = 'oficial';
+    if (data.nota) extra = `<p class="small muted" style="margin-top:10px">${esc(data.nota)}</p>`;
     if (k === '2023'){
       preset = presetByFam(partidos, ['psoe', 'sumar', 'erc', 'junts', 'bildu', 'pnv', 'bng', 'cc']);
       presetNota = 'Votación real de la investidura de Pedro Sánchez (16-11-2023): 179 sí y 171 no.';
@@ -935,14 +937,15 @@ async function viewCongreso(modo, clave){
     archivo: 'congreso-' + (kSel || modo), provincias: data ? data.provincias : null,
     historico: modo === 'simulador' ? null : keys.slice().reverse().map(k => ({eleccion: 'Generales ' + LEYENDA_ELECCION(k), fecha: G.congreso[k].fecha, total: 350, r: G.congreso[k].r, rc: recuentoDe(G.congreso[k])}))};
   const tabs = `<div class="tabs">
-      <a class="tab" href="#congreso" aria-current="${modo === '2023' || (modo === 'hist' && clave === '2023')}">23-J 2023</a>
+      <a class="tab" href="#congreso" aria-current="${modo === 'ult' || (modo === 'hist' && clave === ULT_GEN)}">29-N 2026</a>
+      <a class="tab" href="#congreso-2023" aria-current="${modo === 'hist' && clave === '2023'}">23-J 2023</a>
       <a class="tab" href="#congreso-disolucion" aria-current="${modo === 'disolucion'}">Al disolverse las Cortes</a>
       <a class="tab" href="#congreso-simulador" aria-current="${modo === 'simulador'}">Simulador 29-N</a>
       <select class="select" id="sel-congreso" aria-label="Otras elecciones generales">
         <option value="">Otras elecciones…</option>
         ${keys.slice().reverse().map(k => `<option value="${k}" ${modo === 'hist' && clave === k ? 'selected' : ''}>${G.congreso[k].leg === 'Constituyente' ? 'Constituyentes' : G.congreso[k].leg + ' Legislatura'} · ${fechaCorta(G.congreso[k].fecha)}</option>`).join('')}
       </select>
-      ${kSel ? cmpLink('congreso::' + kSel) : modo === 'disolucion' ? '' : cmpLink('congreso::2023', 'Comparar elecciones →')}
+      ${kSel ? cmpLink('congreso::' + kSel) : modo === 'disolucion' ? '' : cmpLink('congreso::' + ULT_GEN, 'Comparar elecciones →')}
     </div>`;
   app.innerHTML = `${notice}
     <div class="page-head"><span class="eyebrow">Congreso de los Diputados · 350 escaños</span><h1>${esc(titulo)}</h1>
@@ -1127,6 +1130,7 @@ async function view29N(){
   app.innerHTML = `${bloqueEncuesta()}${avisoElecciones(conv, true)}
   <div class="page-head"><span class="eyebrow">Elecciones generales · 29 de noviembre de 2026</span><h1>Cómo funcionan las elecciones del 29-N</h1>
     <p class="lede">El calendario oficial, cómo se reparten los escaños del Congreso y del Senado y qué significa cada tipo de voto, según la Constitución, la Ley Orgánica del Régimen Electoral General (LOREG), el Real Decreto de convocatoria y la Junta Electoral Central.</p></div>
+  ${G && G.congreso[ULT_GEN] ? `<section class="section" id="sec-resultado" aria-labelledby="t-res"><div class="section-head"><h2 id="t-res">Resultado del 29-N</h2><p>Resultados provisionales del Ministerio del Interior (99,99 % escrutado). <a href="#directo">Votos, participación, escaños más ajustados y Senado</a>.</p></div>${resultsTable(ordenarFilas(G.congreso[ULT_GEN].r.filter(r => r[5])), {validos: G.congreso[ULT_GEN].votantes - G.congreso[ULT_GEN].nulos, unit: 'Escaños'})}</section>` : ''}
   <nav class="tabs" aria-label="En esta página"><a class="tab" href="#sec-cal">Calendario</a><a class="tab" href="#sec-congreso">Escaños del Congreso</a><a class="tab" href="#sec-dhondt">Calculadora D'Hondt</a><a class="tab" href="#sec-cand">Quién se presenta</a><a class="tab" href="#sec-senado">Senado</a><a class="tab" href="#sec-votos">Tipos de voto</a><a class="tab" href="#sec-como">Cómo votar</a><a class="tab" href="#sec-fuentes">Fuentes</a></nav>
   <div class="e-facts">
     <div class="e-fact"><b>350</b><span>diputados del Congreso, elegidos en 52 circunscripciones: las 50 provincias, Ceuta y Melilla.</span></div>
@@ -1375,6 +1379,21 @@ async function viewAyuntamientos(q0){
   if (q0) $q.value = q0;
   render(); if (!q0) $q.focus({preventScroll: true});
 }
+// Elecciones generales del 29-N en un municipio (data/mun29n/PP.json; lo mismo que la página estática de scripts/paginas.py).
+function bloque29Mun(X, ine, nombre){
+  const x = X && X.m && X.m[ine]; if (!x) return '';
+  const [vot, abst, nul, bla, vv] = x, val = vot - nul, cat = X.c;
+  const rows = vv.map((v, i) => [...cat[i], v]).filter(r => r[4]).sort((a, b) => b[4] - a[4]);
+  if (!rows.length || !val) return '';
+  const pc = (v, t) => fmtPct(100 * v / (t || val)), w = rows[0], seg = rows.slice(1, 3);
+  const frase = `En las elecciones generales del 29-N, <b>${esc(niceSig(w[0]))}</b> fue la candidatura más votada en ${esc(nombre)}, con ${miles(w[4])} votos (${pc(w[4])})${seg.length ? ', por delante de ' + listaY(seg.map(r => `${esc(niceSig(r[0]))} (${pc(r[4])})`)) : ''}. La participación fue del ${pc(vot, vot + abst)}.`;
+  const tabla = `<div class="tablewrap"><table class="data"><caption class="vh">Votos al Congreso el 29 de noviembre de 2026 en ${esc(nombre)}</caption><thead><tr><th>Candidatura</th><th class="n">Votos</th><th class="n">%</th></tr></thead><tbody>${rows.map(r => `<tr><td><span class="sw" style="background:${r[2]}"></span><b>${esc(niceSig(r[0]))}</b></td><td class="n">${miles(r[4])}</td><td class="n">${pc(r[4])}</td></tr>`).join('')}</tbody></table></div>`;
+  const D = X.d && X.d[ine];
+  const dist = D ? `<h3 class="h3">Por distritos</h3><div class="tablewrap"><table class="data"><caption class="vh">Resultados del 29-N por distrito en ${esc(nombre)}</caption><thead><tr><th>Distrito</th><th>Primera</th><th>Segunda</th><th>Tercera</th><th class="n">Participación</th></tr></thead><tbody>${Object.entries(D).map(([dn, d]) => {
+    const dv = d[0] - d[2], top = d[4].map((v, i) => [cat[i], v]).filter(t => t[1]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return `<tr><td><b>${esc(dn)}</b></td>${top.map(([c, v]) => `<td><span class="sw" style="background:${c[2]}"></span>${esc(niceSig(c[0]))} ${pc(v, dv)}</td>`).join('')}${'<td></td>'.repeat(3 - top.length)}<td class="n">${pc(d[0], d[0] + d[1])}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+  return `<div class="section" id="sec-29n"><div class="section-head"><h2>Elecciones generales del 29-N en ${esc(nombre)}</h2></div><p>${frase}</p>${tabla}<p class="small muted">${miles(vot)} votantes de ${miles(vot + abst)} electores; ${miles(bla)} votos en blanco y ${miles(nul)} nulos. Votos al Congreso; resultados provisionales del Ministerio del Interior.</p>${dist}</div>`;
+}
 async function viewMunicipio(ine, year){
   const M = await load('municipios.json');
   const prov = ine.slice(0, 2);
@@ -1403,7 +1422,9 @@ async function viewMunicipio(ine, year){
     <div class="sheet pad" id="pacto-slot"></div>
     ${ys.length > 1 ? `<div class="section"><div class="section-head"><h2>Su historia electoral</h2><p>Concejales por candidatura en cada elección municipal. Pulsa una fila para abrirla en el pactómetro.</p></div><div class="hbars" id="hist"></div></div>` : ''}
     <div class="section"><div class="section-head"><h2>Resultado de ${y}</h2></div>${resultsTable(rows, {validos: validos - 0, unit: tipo === 'C' ? 'Electo' : 'Concejales'})}
-    <p class="small muted">Votos válidos: ${fmt(validos)} · en blanco: ${fmt(blancos)} · nulos: ${fmt(nulos)}.</p></div>`;
+    <p class="small muted">Votos válidos: ${fmt(validos)} · en blanco: ${fmt(blancos)} · nulos: ${fmt(nulos)}.</p></div>
+    <div id="mun-29n"></div>`;
+  load('mun29n/' + prov + '.json').then(X => { const el = app.querySelector('#mun-29n'); if (el) el.innerHTML = bloque29Mun(X, ine, m.n); }).catch(() => {});
   app.querySelector('#sel-el').addEventListener('change', ev => irA(`mun-${ine}.${ev.target.value}`));
   const slot = app.querySelector('#pacto-slot');
   if (tipo === 'C' || escanos < 2){
@@ -1536,8 +1557,8 @@ async function viewComparar(query){
   setTitle('Comparar');
   const q = new URLSearchParams(query || '');
   let sels = (q.get('s') || '').split('|').map(cmpParse).filter(Boolean).slice(0, 4);
-  if (sels.length === 1) sels.push(sels[0].t === 'congreso' && sels[0].y !== '2023' ? {t: 'congreso', id: '', y: '2023'} : {t: 'congreso', id: '', y: sels[0].t === 'congreso' ? '2019-11' : '2023'});
-  if (!sels.length) sels = [{t: 'congreso', id: '', y: '2023'}, {t: 'congreso', id: '', y: '2019-11'}];
+  if (sels.length === 1) sels.push(sels[0].t === 'congreso' && sels[0].y !== ULT_GEN ? {t: 'congreso', id: '', y: ULT_GEN} : {t: 'congreso', id: '', y: sels[0].t === 'congreso' ? '2023' : '2023'});
+  if (!sels.length) sels = [{t: 'congreso', id: '', y: ULT_GEN}, {t: 'congreso', id: '', y: '2023'}];
   const st = {sels, modo: q.get('m') === 'cand' ? 'cand' : 'fam', met: ['votos', 'escp', 'esc'].includes(q.get('v')) ? q.get('v') : null};
   app.innerHTML = `<div class="page-head"><span class="eyebrow">Cruce de datos</span><h1>Comparar</h1>
     <p class="lede">Elige hasta cuatro instituciones y elecciones (el Congreso, un parlamento autonómico, una diputación, un cabildo, un consell, unas juntas generales o cualquier ayuntamiento) y compara votos y escaños. Puedes cruzar dimensiones distintas, la misma institución en dos elecciones o dos territorios entre sí.</p></div>
@@ -1815,6 +1836,8 @@ function munTable(R, years){
 /* ================================================================ cuenta atrás 29-N */
 // Colegios electorales: abren a las 9:00 y cierran a las 20:00 (hora peninsular; en Canarias, a la misma hora local).
 const ELEC = {apertura: new Date('2026-11-29T08:00:00Z'), cierre: new Date('2026-11-29T19:00:00Z')};
+// Resultado provisional del Ministerio del Interior (informe del 30-11-2026); cambiarlo si el escrutinio general mueve algún escaño.
+const RESUMEN_29N = 'PP 132, PSOE 116, Vox 52, ERC 11, Frente Amplio 10, EH Bildu 7, Junts 5, Adelante Andalucía 4, Compromís 3, BNG 3, EAJ-PNV 3, CC 2 y UPN-PP 2';
 let relojCuenta = null;
 function pararCuenta(){ if (relojCuenta){ clearInterval(relojCuenta); relojCuenta = null; } }
 function cuentaContenido(t){
@@ -1831,7 +1854,7 @@ function cuentaContenido(t){
     const p = partes(ELEC.cierre - t);
     return {html: '<p class="cd-hoy">Hoy se vota</p>' + nums(p, false) + '<p class="cd-txt">para que cierren los colegios electorales, a las 20:00 hora peninsular (en Canarias, una hora después).</p>', label: 'Hoy se vota. ' + etiqueta(p, 'para que cierren los colegios electorales.')};
   }
-  return {html: '<p class="cd-hoy">Los colegios electorales han cerrado</p><p class="cd-txt">Empieza el escrutinio. <a href="/29n/resultados/">Sigue los resultados en directo y prueba los pactos</a>.</p>', label: 'Los colegios electorales han cerrado.', fin: true};
+  return {html: '<p class="cd-hoy">Resultados del 29-N</p><p class="cd-txt">' + RESUMEN_29N + '. <a href="/29n/resultados/">Votos, participación, escaños más ajustados y pactos</a>.</p>', label: 'Resultados del 29-N: ' + RESUMEN_29N + '.', fin: true};
 }
 function iniciarCuenta(){
   pararCuenta();
@@ -2307,7 +2330,7 @@ function ponerFaq(clave, sec){
 }
 
 async function viewInicio(){
-  document.title = 'Resultados elecciones generales 29N en directo: escrutinio y pactos · Pactómetro';
+  document.title = 'Resultados elecciones generales 29N: escaños, pactos y mayorías · Pactómetro';
   app.className = 'home';
   app.innerHTML = `
   <section class="h-hero" aria-labelledby="h-titulo"><div class="wrap">
@@ -2375,9 +2398,9 @@ async function viewInicio(){
     </div>
   </div></section>
   <section class="h-sec" aria-labelledby="h-prov"><div class="wrap">
-    <div class="h-sec-head"><h2 id="h-prov">Tu provincia</h2><p>Cuántos diputados elige el 29-N, cómo votó el 23-J y todos sus ayuntamientos. Púlsala en el mapa o elígela en la lista.</p></div>
+    <div class="h-sec-head"><h2 id="h-prov">Tu provincia</h2><p>Cómo votó el 29-N, sus diputados y senadores y todos sus ayuntamientos. Púlsala en el mapa o elígela en la lista.</p></div>
     <div class="h-mapa">
-      <figure class="h-mapa-fig"><div class="h-mapa-svg" id="h-mapa"></div><figcaption>Candidatura con más diputados en cada provincia en las elecciones generales del 23-J de 2023.</figcaption></figure>
+      <figure class="h-mapa-fig"><div class="h-mapa-svg" id="h-mapa"></div><figcaption>Candidatura con más diputados en cada provincia en las elecciones generales del 29 de noviembre de 2026.</figcaption></figure>
       <div class="h-mapa-txt"><h3>Mapa electoral</h3><p>Quién ganó en cada provincia, comunidad, diputación y ayuntamiento, con todas las elecciones generales desde 1977 y las municipales desde 1979. Pulsa cualquier lugar para ver su resultado.</p><a class="btn lg solid" href="/mapa/">Abrir el mapa electoral</a></div>
     </div>
     <ul class="h-provs" id="h-provs">${Object.entries(ESC_2026).sort((a, b) => (PROV_NOMBRE[a[0]] || '').localeCompare(PROV_NOMBRE[b[0]] || '', 'es')).map(([k, n]) => `<li><a href="#prov-${k}"><span>${esc(PROV_NOMBRE[k] || k)}</span><b>${n}<span class="vh"> diputados</span></b></a></li>`).join('')}</ul>
@@ -2680,6 +2703,30 @@ async function datosDirecto(){
   if (directoValido(D) && !D.historial){ const J = await fetch('/data/directo.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null); if (J && Array.isArray(J.historial)) D.historial = J.historial; }
   return directoValido(D) ? D : null;
 }
+// Página de resultados con el informe oficial (data/29n.json): votos y cambio de escaños, participación, escaños más ajustados, comunidades y Senado.
+// Es lo mismo que la página estática (scripts/paginas.py, analisis_29n).
+function analisis29N(A, G){
+  const E = A.espana, f23 = {};
+  G.congreso['2023'].r.forEach(r => { f23[r[3]] = (f23[r[3]] || 0) + r[5]; });
+  const dif = n => n > 0 ? '+' + n : n < 0 ? '−' + (-n) : '=';
+  const pc = v => fmtPct(v);
+  const sec = (id, h, intro, body) => `<section class="section" id="${id}" aria-labelledby="${id}-t"><div class="section-head"><h2 id="${id}-t">${h}</h2>${intro ? `<p>${intro}</p>` : ''}</div>${body}</section>`;
+  const filas = E.r.filter(r => r[4] || r[5] >= 0.3).map(([sg, c, f, v, e, p]) => `<tr><td><span class="sw" style="background:${c}"></span><b>${esc(niceSig(sg))}</b></td><td class="n">${miles(v)}</td><td class="n">${pc(p)}</td><td class="n"><b>${e}</b></td><td class="n">${!e && !f23[f] ? '—' : dif(e - (f23[f] || 0))}</td></tr>`).join('');
+  const votos = `<div class="tablewrap"><table class="data"><caption class="vh">Votos y escaños en el Congreso el 29-N</caption><thead><tr><th>Candidatura</th><th class="n">Votos</th><th class="n">%</th><th class="n">Escaños</th><th class="n">Cambio desde 2023</th></tr></thead><tbody>${filas}</tbody></table></div>
+    <p class="small muted">El cambio compara con la misma familia política en 2023: Frente Amplio con Sumar (que en 2023 incluía a Compromís, Podemos y otros), UPN-PP con UPN. Porcentajes sobre los votos válidos, incluidos los votos en blanco.</p>`;
+  const part = `<p>Votaron <b>${miles(E.votantes)}</b> de los ${miles(E.censo)} electores residentes en España: una participación del <b>${pc(E.part)}</b>, ${fmtPct(E.part - E.part23).replace(' %', '')} puntos más que el 23-J de 2023 (${pc(E.part23)}). Hubo ${miles(E.blancos)} votos en blanco (${pc(100 * E.blancos / E.validos)}) y ${miles(E.nulos)} nulos (${pc(100 * E.nulos / E.votantes)}).</p>
+    <p class="small muted">El 23-J incluye el voto de los residentes en el extranjero (CERA); el resultado provisional del 29-N todavía no.</p>`;
+  const aj = Object.entries(A.provincias).filter(([, v]) => v.ultimo && v.escanos > 1).sort((a, b) => a[1].ultimo[2] - b[1].ultimo[2]).slice(0, 12);
+  const ajus = `<ol class="enlaces">${aj.map(([c, v]) => `<li><a href="#prov-${c}">${esc(v.n)}</a>: el último escaño fue para <b>${esc(niceSig(v.ultimo[0]))}</b>; a ${esc(niceSig(v.ultimo[1]))} le faltaron <b>${miles(v.ultimo[2])} votos</b>.</li>`).join('')}</ol>`;
+  const cc = `<div class="tablewrap"><table class="data"><caption class="vh">Diputados por comunidad autónoma el 29-N</caption><thead><tr><th>Comunidad</th><th class="n">Diputados</th><th>Reparto</th><th class="n">Participación</th></tr></thead><tbody>${A.ccaa.map(c => `<tr><td><b>${esc(c.n)}</b></td><td class="n">${c.escanos}</td><td>${esc(c.r.filter(r => r[3]).sort((a, b) => b[3] - a[3] || b[2] - a[2]).map(r => niceSig(r[0]) + ' ' + r[3]).join(', '))}</td><td class="n">${c.part ? pc(c.part) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+  const S = A.senado;
+  const sen = `<ul class="enlaces">${S.r.map(r => `<li><span class="sw" style="background:${r[2]}"></span><b>${esc(r[0])}</b>: ${r[5]} ${r[5] === 1 ? 'senador' : 'senadores'}${r[1] && (r[0] === 'SDP' || r[0] === 'ERC-EH Bildu') ? ' · ' + esc(r[1]) : ''}</li>`).join('')}</ul>`;
+  return sec('sec-votos', 'Votos y escaños', 'Resultado de cada candidatura en el Congreso y cambio de escaños respecto a las elecciones de 2023.', votos)
+    + sec('sec-participacion', 'Participación', '', part)
+    + sec('sec-ajustados', 'Los escaños más ajustados', 'Provincias donde el último diputado se decidió por menos votos: los que le faltaron a la candidatura siguiente para quitárselo.', ajus)
+    + sec('sec-ccaa', 'Por comunidades autónomas', '', cc)
+    + sec('sec-senado-29n', 'Senado', `${S.electos} senadores elegidos en las urnas (${fmtEscr(S.totalizado)} escrutado). Los senadores de cada provincia están en su página.`, sen);
+}
 // Gráfico de la evolución del escrutinio: escaños de cada candidatura según avanza el % escrutado. SVG sin bibliotecas.
 function graficoEvolucion(H, colores){
   if (!Array.isArray(H) || H.length < 2) return '';
@@ -2722,12 +2769,14 @@ async function viewDirecto(){
       <div class="directo-cifras"><div><b>${fmtEscr(esc_)}</b><span>escrutado</span></div>${D.participacion ? `<div><b>${fmtPct(+D.participacion)}</b><span>participación</span></div>` : ''}<div><b>${asignados}</b><span>de 350 escaños asignados</span></div>${hora ? `<div><b>${hora}</b><span>última actualización</span></div>` : ''}</div>
       <p class="vh" id="directo-estado" aria-live="polite"></p></div>
       <div class="sheet pad" id="pacto-slot"></div>
+      ${D.oficial ? '<div id="res-analisis"></div>' : ''}
       <div class="sheet pad" id="evol-slot"></div>
       <p class="small muted">Fuente: ${esc(D.fuente || 'Ministerio del Interior, escrutinio provisional')}. Los resultados provisionales pueden cambiar con el escrutinio definitivo de las juntas electorales, que empieza el 4 de diciembre${D.oficial ? ' y suma el voto de los residentes en el extranjero (CERA)' : '. La página se actualiza sola cada minuto'}.</p>`;
     app.querySelector('#pacto-slot').appendChild(Pactometro({total: 350, partidos, regla: 'congreso', preset, votosValidos: partidos.reduce((a, p) => a + (p.votos || 0), 0),
       alCambiar: m => { votosDirecto.clear(); m.forEach((v, k) => votosDirecto.set(k, v)); },
       exportar: {institucion: 'Congreso de los Diputados', eleccion: 'Elecciones generales del 29 de noviembre de 2026 · escrutinio provisional al ' + fmtEscr(esc_), fecha: '2026-11-29', fuente: 'oficial', archivo: 'congreso-29n-provisional'},
       presetNota: 'Marca el voto de cada candidatura para probar mayorías: se mantiene aunque lleguen datos nuevos.'}));
+    if (D.oficial) Promise.all([load('29n.json'), load('generales.json')]).then(([A, G2]) => { const el = app.querySelector('#res-analisis'); if (el) el.innerHTML = analisis29N(A, G2); }).catch(() => {});
     { const col = {}; partidos.forEach(p => { col[p.sig] = p.color; }); const sl = app.querySelector('#evol-slot'); const html = graficoEvolucion(D.historial, col); if (html) sl.innerHTML = html; else sl.remove(); }
     const estado = app.querySelector('#directo-estado');
     if (escAnunciado !== esc_){ estado.textContent = `Escrutado el ${fmtEscr(esc_)}.`; escAnunciado = esc_; }
@@ -3024,16 +3073,16 @@ function ZoomMapa(lienzo, svg, g, alCambiar){
   return {z, ir, en, encuadrar, aplicar, medida(W, H){ z.W = W; z.H = H; Object.assign(z, limitar({k: z.k, x: z.x, y: z.y})); aplicar(); }};
 }
 
-// Portada: mapa pequeño de las provincias con el ganador del 23-J; pulsar una lleva a su página. Se carga al acercarse.
+// Portada: mapa pequeño de las provincias con el ganador de las últimas generales; pulsar una lleva a su página. Se carga al acercarse.
 function mapaInicio(box){
   if (!box) return;
   const ver = () => mapaGeneral('').then(m => {
     if (!box.isConnected) return;
     const g = m.geo;
-    box.innerHTML = `<svg viewBox="0 0 ${g.W} ${g.H}" role="img" aria-label="${esc('Mapa de las provincias de España según la candidatura con más diputados el 23-J. ' + mapaFraseCuentas(m, 'diputados'))}"><g>${m.regiones.map((r, i) => `<path data-i="${i}" d="${r.d}" fill="${r.fam ? famColor(r.fam) : 'var(--wash)'}"/>`).join('')}</g><path class="mapa-bp" d="${g.capas.borde_prov}"/><path class="mapa-marco" d="${g.marco}"/><path class="mapa-hov"/></svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${g.W} ${g.H}" role="img" aria-label="${esc('Mapa de las provincias de España según la candidatura con más diputados el 29-N. ' + mapaFraseCuentas(m, 'diputados'))}"><g>${m.regiones.map((r, i) => `<path data-i="${i}" d="${r.d}" fill="${r.fam ? famColor(r.fam) : 'var(--wash)'}"/>`).join('')}</g><path class="mapa-bp" d="${g.capas.borde_prov}"/><path class="mapa-marco" d="${g.marco}"/><path class="mapa-hov"/></svg>`;
     const svg = box.querySelector('svg'), hov = svg.querySelector('.mapa-hov');
     svg.addEventListener('pointerover', ev => { const p = ev.target.closest('[data-i]'); if (!p || ev.pointerType !== 'mouse') return; const r = m.regiones[+p.dataset.i];
-      hov.setAttribute('d', r.d); showTip(ev, `<strong>${esc(r.n)}</strong>${own(ESC_2026, r.id) ? `${ESC_2026[r.id]} ${ESC_2026[r.id] === 1 ? 'diputado' : 'diputados'} el 29-N` : ''}${r.sig ? `<br>El 23-J ganó ${esc(r.sig)} (${r.esc} de ${r.total})` : ''}`); });
+      hov.setAttribute('d', r.d); showTip(ev, `<strong>${esc(r.n)}</strong>${r.sig ? `<br>El 29-N ganó ${esc(r.sig)} (${r.esc} de ${r.total})` : ''}`); });
     svg.addEventListener('pointermove', ev => { if (!tip.hidden) moveTip(ev); });
     svg.addEventListener('pointerout', ev => { if (!(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('#h-mapa [data-i]'))){ hov.setAttribute('d', ''); hideTip(); } });
     svg.addEventListener('click', ev => { const p = ev.target.closest('[data-i]'); if (p){ hideTip(); irA('prov-' + m.regiones[+p.dataset.i].id); } });
@@ -3324,7 +3373,7 @@ function urlDe(h){
   const el = v => v ? '?eleccion=' + encodeURIComponent(v) : '';
   const qs = () => '?' + h.split('?').slice(1).join('?');
   let m;
-  if ((m = h.match(/^congreso-(\d{4}(?:-\d{2})?)$/))) return m[1] === '2023' ? '/congreso/' : `/congreso/${m[1]}/`;
+  if ((m = h.match(/^congreso-(\d{4}(?:-\d{2})?)$/))) return m[1] === ULT_GEN ? '/congreso/' : `/congreso/${m[1]}/`;
   if ((m = h.match(/^auto-([a-z-]+?)(?:\.(\d{4}-\d{2}-\d{2}))?$/))) return `/parlamento/${m[1]}/${el(m[2])}`;
   if ((m = h.match(/^(dip|cab|con|jjgg)-([a-z0-9-]+?)(?:\.(\d{4}))?$/))) return `/${LOCAL_URL[m[1]]}/${m[1] === 'dip' ? (own(SLUG_PROV, m[2]) || m[2]) : m[2]}/${el(m[3])}`;
   if ((m = h.match(/^mun-(\d{5})(?:\.(\d{4}))?$/))) return MUN_SLUG && own(MUN_SLUG, m[1]) ? `/ayuntamiento/${MUN_SLUG[m[1]]}/${el(m[2])}` : null;
@@ -3381,7 +3430,7 @@ async function dispatch(h){
   let m;
   if (h === '404') return notFound();
   if (!h || h === 'inicio') return viewInicio();
-  if (h === 'congreso'){ setTitle('Congreso'); return viewCongreso('2023'); }
+  if (h === 'congreso'){ setTitle('Congreso'); return viewCongreso('ult'); }
   if (h === 'congreso-disolucion'){ setTitle('Congreso al disolverse'); return viewCongreso('disolucion'); }
   if (h === 'congreso-simulador'){ setTitle('Simulador 29-N'); return viewCongreso('simulador'); }
   if ((m = h.match(/^congreso-(\d{4}(?:-\d{2})?)$/))){ setTitle('Congreso ' + m[1]); return viewCongreso('hist', m[1]); }
