@@ -113,6 +113,9 @@ A = {'fuente': 'Ministerio del Interior. Informe de resultados provisionales del
      'senado': {'electos': SE['espana']['escanos'], 'totalizado': SE['espana']['totalizado'], 'r': sr, 'circ': circ}}
 # diputados electos: los primeros de cada lista (electos_congreso.json, sacado del BOE); solo provincias completas
 FE = '/home/claude/scripts/oficial29n/electos_congreso.json'
+# erratas evidentes de la proclamación (BOE-A-2026-23103): se usa la grafía de las candidaturas presentadas (BOE-A-2026-22607)
+ERRATAS = {'Juán Cruz Cigudosa García': 'Juan Cruz Cigudosa García',
+           'María Isabel Urrutía de los Mozos': 'María Isabel Urrutia de los Mozos'}
 if os.path.exists(FE):
     EL = json.load(open(FE, encoding='utf-8'))
     el, faltan, tipos = {}, [], set()
@@ -122,6 +125,7 @@ if os.path.exists(FE):
             ns = l.get('electos')
             if not ns or len(ns) != l.get('escanos') or any(not (n or '').strip() for n in ns): ok = False; faltan.append(f"{c} {l.get('sigla_informe')}"); continue
             f, k = fila(l['sigla_informe'], 0, l['escanos'], CAND.get(c, {}).get('listas', []))
+            ns = [ERRATAS.get(' '.join(n.split()), n) for n in ns]
             filas.append([f[0], f[2], [nombre_propio(n) if n.strip().upper() == n.strip() else ' '.join(n.split()) for n in ns]])
         if ok and filas and sum(len(x[2]) for x in filas) == prov[c]['escanos']:
             el[c] = sorted(filas, key=lambda x: -len(x[2])); tipos.add(v.get('tipo'))
@@ -129,7 +133,7 @@ if os.path.exists(FE):
     if el:
         A['electos'] = el
         A['electos_nota'] = ('Según la proclamación oficial de electos.' if tipos == {'electos'} else
-                             'Según las candidaturas proclamadas publicadas en el BOE el 3 de noviembre de 2026; la proclamación oficial de los electos la hacen las juntas electorales tras el escrutinio general.'
+                             'Nombres según las candidaturas proclamadas publicadas en el BOE el 3 de noviembre de 2026 (con su corrección del 7 de noviembre); la proclamación oficial de los electos la hacen las juntas electorales tras el escrutinio general.'
                              if tipos <= {'proclamadas', 'electos'} else
                              'Según las candidaturas publicadas en el BOE; la proclamación oficial de los electos la hacen las juntas electorales tras el escrutinio general.')
     print('diputados electos:', sum(len(x[2]) for v in el.values() for x in v), 'en', len(el), 'provincias; pendientes:', faltan[:20])

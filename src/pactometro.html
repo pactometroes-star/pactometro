@@ -200,10 +200,14 @@ main{padding-block:28px 56px}
 .e-gob li.now{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
 .e-gob-f{display:block;font:600 12px var(--f-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .e-gob li p{margin:4px 0 0}
-.e-det{border:1px solid var(--rule);border-radius:var(--r);background:var(--sheet);margin:0 0 8px;padding:10px 14px}
-.e-det summary{cursor:pointer}
-.e-electos{margin:10px 0 0;padding-left:18px}
-.e-electos li{margin:4px 0}
+.e-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-auto-flow:row dense;gap:8px;align-items:start}
+.e-grid > details[open]{grid-column:1/-1}
+.e-grid > details > summary .e-n{font-weight:400;color:var(--muted)}
+.e-electos{list-style:none;margin:0;padding:0}
+.e-electos li{margin:6px 0;line-height:1.45}
+.e-electos.e-sw li{position:relative;padding-left:16px}
+.e-electos.e-sw .sw{position:absolute;left:0;top:.2em;width:8px;height:1.05em;border-radius:2px;display:block}
+.e-electos + p.small{margin:10px 0 0}
 .evol{display:block;max-width:760px;margin:8px auto 0;height:auto}
 .evol text{font:12px var(--f-sans);fill:var(--muted)}
 .evol .evol-et{font-weight:700}
@@ -1995,14 +1999,15 @@ const calGobiernoHTML = () => {
 function electosHTML(A, prov){
   const E = A && A.electos; if (!E) return '';
   const nom = c => (A.provincias[c] || {}).n || c;
-  const lista = c => `<ul class="e-electos">${E[c].map(([sg, col, ns]) => `<li><span class="sw" style="background:${col}"></span><b>${esc(niceSig(sg))}</b> (${ns.length}): ${esc(ns.join(', '))}</li>`).join('')}</ul>`;
+  const lista = c => `<ul class="e-electos e-sw">${E[c].map(([sg, col, ns]) => `<li><span class="sw" style="background:${col}"></span><b>${esc(niceSig(sg))}</b> (${ns.length}): ${esc(ns.join(', '))}</li>`).join('')}</ul>`;
   if (prov) return E[prov] ? lista(prov) : '';
-  return Object.keys(E).sort((a, b) => nom(a).localeCompare(nom(b), 'es')).map(c => `<details class="e-det"><summary><b>${esc(nom(c))}</b> · ${E[c].reduce((t, r) => t + r[2].length, 0)} ${E[c].reduce((t, r) => t + r[2].length, 0) === 1 ? 'diputado' : 'diputados'}</summary>${lista(c)}<p class="small"><a href="#prov-${c}">Resultado y senadores de ${esc(nom(c))}</a></p></details>`).join('');
+  const n = c => E[c].reduce((t, r) => t + r[2].length, 0);
+  return `<div class="e-grid">${Object.keys(E).sort((a, b) => nom(a).localeCompare(nom(b), 'es')).map(c => `<details class="more"><summary><span><b>${esc(nom(c))}</b> <span class="e-n">· ${n(c)} ${n(c) === 1 ? 'diputado' : 'diputados'}</span></span></summary><div>${lista(c)}<p class="small"><a href="#prov-${c}">Resultado y senadores de ${esc(nom(c))}</a></p></div></details>`).join('')}</div>`;
 }
 function senadoresHTML(A){
   const C = A && A.senado && A.senado.circ; if (!C) return '';
-  return C.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')).map(c => { const el = c.candidatos.filter(x => x[4]).sort((a, b) => b[2] - a[2]);
-    return `<details class="e-det"><summary><b>${esc(c.n)}</b> · ${el.length} ${el.length === 1 ? 'senador' : 'senadores'}</summary><ul class="e-electos">${el.map(x => `<li><b>${esc(x[0])}</b> · ${esc(x[1])} · ${miles(x[2])} votos</li>`).join('')}</ul></details>`; }).join('');
+  return `<div class="e-grid">${C.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')).map(c => { const el = c.candidatos.filter(x => x[4]).sort((a, b) => b[2] - a[2]);
+    return `<details class="more"><summary><span><b>${esc(c.n)}</b> <span class="e-n">· ${el.length} ${el.length === 1 ? 'senador' : 'senadores'}</span></span></summary><div><ul class="e-electos">${el.map(x => `<li><b>${esc(x[0])}</b> · ${esc(x[1])} · ${miles(x[2])} votos</li>`).join('')}</ul></div></details>`; }).join('')}</div>`;
 }
 async function view29N(){
   setTitle('Elecciones del 29-N');

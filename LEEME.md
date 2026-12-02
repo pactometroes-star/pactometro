@@ -198,3 +198,9 @@ Si la conexión automática con los datos del Ministerio está disponible, se po
 - `/encuesta/` y `/29n/programas/` son páginas de redirección (noindex) a `/29n/resultados/` y `/29n/` (`REDIRIGIR` en build_dist.py). La privacidad mantiene el apartado de la encuesta (ya cerrada) mientras se conserven las respuestas (hasta el 31-5-2027).
 - `/29n/` es ahora «resultados y formación de gobierno»: resultado, diputados electos (si `29n.json` trae `electos`), senadores electos y `CAL_GOBIERNO` (escrutinio general, constitución de las Cortes el 23-XII, consultas, investidura, art. 99.5).
 - Diputados electos: `scripts/oficial29n/electos_congreso.json` (primeros de cada lista del BOE) → `integrar.py` los añade a `29n.json` solo si la provincia está completa.
+
+## 17. Diputados electos del 29-N (3-XII-2026)
+- `electos_congreso.json`: los 350 nombres (52 provincias), los N primeros de cada lista según las candidaturas proclamadas (BOE-A-2026-23103, 3-XI-2026) con la corrección BOE-A-2026-23383 (7-XI, Teruel PSOE n.º 1). El texto se leyó en la copia íntegra de derecho.com porque boe.es no respondía a la lectura automática; dos transcripciones independientes, idénticas. Cada lista lleva `literal_boe` y, si hay diferencias con las presentadas, `nota`.
+- `integrar.py` corrige dos erratas evidentes de la proclamación con la grafía de las presentadas (`ERRATAS`: «Juán» → «Juan» Cruz Cigudosa, Navarra; «Urrutía» → «Urrutia», Cantabria). «Luís Javier Santamaría Ruíz» (Valencia) se deja así porque figura igual en los dos BOE.
+- Pendiente: la segunda corrección BOE-A-2026-24503 (21-XI-2026) no se pudo leer; si cambia algún nombre con escaño, corregirlo en `electos_congreso.json`. Cuando se publique la proclamación oficial de electos, poner `"tipo": "electos"` y la nota cambia sola.
+- Presentación: `.e-grid` (rejilla de `details.more`; el abierto ocupa toda la fila) en `/29n/` para diputados y senadores; `.e-electos.e-sw` para las listas con color de partido.

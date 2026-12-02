@@ -397,12 +397,14 @@ class Generador:
         """Diputados electos (29n.json, 'electos'): de una provincia o de todas, plegadas por provincia."""
         R, N = self.R29 or {}, self.N
         E = R.get('electos') or {}
-        lista = lambda c: ('<ul class="enlaces">' + ''.join(f'<li><span class="sw" style="background:{col}"></span><b>{esc(N.sig(sg))}</b> ({len(ns)}): {esc(", ".join(ns))}</li>'
-                                                         for sg, col, ns in E[c]) + '</ul>')
+        lista = lambda c: ('<ul class="e-electos e-sw">' + ''.join(f'<li><span class="sw" style="background:{col}"></span><b>{esc(N.sig(sg))}</b> ({len(ns)}): {esc(", ".join(ns))}</li>'
+                                                                for sg, col, ns in E[c]) + '</ul>')
         if prov: return lista(prov) if prov in E else ''
-        return ''.join(f'<details><summary><b>{esc(self.prov_n[c])}</b> · {sum(len(x[2]) for x in E[c])} diputados</summary>{lista(c)}'
-                       f'<p class="small"><a href="{self.url_prov(c)}">Resultado y senadores de {esc(self.prov_n[c])}</a></p></details>'
-                       for c in sorted(E, key=lambda c: slug(self.prov_n[c])))
+        n = lambda c: sum(len(x[2]) for x in E[c])
+        return '<div class="e-grid">' + ''.join(
+            f'<details class="more"><summary><span><b>{esc(self.prov_n[c])}</b> <span class="e-n">· {n(c)} {"diputado" if n(c) == 1 else "diputados"}</span></span></summary><div>{lista(c)}'
+            f'<p class="small"><a href="{self.url_prov(c)}">Resultado y senadores de {esc(self.prov_n[c])}</a></p></div></details>'
+            for c in sorted(E, key=lambda c: slug(self.prov_n[c]))) + '</div>'
 
     def senadores_html(self):
         """Senadores electos de cada circunscripción (provincias e islas), plegados."""
@@ -410,9 +412,9 @@ class Generador:
         out = []
         for c in sorted(C, key=lambda c: slug(c['n'])):
             el = sorted((x for x in c['candidatos'] if x[4]), key=lambda x: -x[2])
-            out.append(f'<details><summary><b>{esc(c["n"])}</b> · {len(el)} {"senador" if len(el) == 1 else "senadores"}</summary><ul class="enlaces">'
-                       + ''.join(f'<li><b>{esc(x[0])}</b> · {esc(x[1])} · {fmt(x[2])} votos</li>' for x in el) + '</ul></details>')
-        return ''.join(out)
+            out.append(f'<details class="more"><summary><span><b>{esc(c["n"])}</b> <span class="e-n">· {len(el)} {"senador" if len(el) == 1 else "senadores"}</span></span></summary><div><ul class="e-electos">'
+                       + ''.join(f'<li><b>{esc(x[0])}</b> · {esc(x[1])} · {fmt(x[2])} votos</li>' for x in el) + '</ul></div></details>')
+        return '<div class="e-grid">' + ''.join(out) + '</div>'
 
     def analisis_29n(self):
         """Secciones estáticas de la página de resultados con el informe oficial (data/29n.json)."""
@@ -582,14 +584,14 @@ class Generador:
                 for c in sen:
                     el = sorted((x for x in c['candidatos'] if x[4]), key=lambda x: -x[2])
                     bloques.append((f'<h3 class="h3">{esc(c["n"])}</h3>' if len(sen) > 1 else '')
-                                   + '<ul class="enlaces">' + ''.join(f'<li><b>{esc(x[0])}</b> · {esc(x[1])} · {fmt(x[2])} votos</li>' for x in el) + '</ul>')
+                                   + '<ul class="e-electos">' + ''.join(f'<li><b>{esc(x[0])}</b> · {esc(x[1])} · {fmt(x[2])} votos</li>' for x in el) + '</ul>')
                 n_sen = sum(c['escanos'] for c in sen)
                 s_sen = seccion(f'Senadores electos por {nombre}', ''.join(bloques),
                                 f"{n_sen} {'senador' if n_sen == 1 else 'senadores'}. En el Senado se vota a personas, no a listas: salen elegidos los candidatos más votados.", 'sec-senado')
             cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), (nombre, self.url_prov(p))])
                     + cabecera(f'Provincia · {esc(self.ccaa.get(ca, ""))}', f'{nombre}: elecciones generales y municipios', lede)
                     + s29
-                    + (seccion(f'Diputados electos por {nombre}', self.electos_html(p), 'Los primeros de cada lista, tantos como escaños obtuvo.', 'sec-diputados')
+                    + (seccion(f'Diputados electos por {nombre}', self.electos_html(p), 'Los primeros de cada lista, tantos como escaños obtuvo. ' + esc((self.R29 or {}).get('electos_nota', '')), 'sec-diputados')
                        if self.electos_html(p) else '')
                     + s_sen
                     + seccion(f'Resultado del 23-J de 2023 en {nombre}', tabla(rows, N, caption=f'Elecciones generales de 2023 en {nombre}') + ult + (cambio if not pv26 else ''),

@@ -1,0 +1,998 @@
+[
+ {
+  "codigo_ine": "15",
+  "provincia": "A Coruña",
+  "escanos": 8,
+  "listas_con_escano": [
+   [
+    "PP",
+    4
+   ],
+   [
+    "PSdeG-PSOE",
+    2
+   ],
+   [
+    "B.N.G.",
+    2
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "03",
+  "provincia": "Alacant/Alicante",
+  "escanos": 12,
+  "listas_con_escano": [
+   [
+    "PP",
+    5
+   ],
+   [
+    "PSOE",
+    3
+   ],
+   [
+    "VOX",
+    3
+   ],
+   [
+    "COMPROMIS-EUPV-PODEM-ERPV",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "02",
+  "provincia": "Albacete",
+  "escanos": 4,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    1
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "04",
+  "provincia": "Almería",
+  "escanos": 6,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    2
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "01",
+  "provincia": "Araba/Álava",
+  "escanos": 4,
+  "listas_con_escano": [
+   [
+    "PSE-EE (PSOE)",
+    2
+   ],
+   [
+    "EH BILDU",
+    1
+   ],
+   [
+    "PP",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "33",
+  "provincia": "Asturias",
+  "escanos": 7,
+  "listas_con_escano": [
+   [
+    "PP",
+    3
+   ],
+   [
+    "PSOE",
+    3
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "05",
+  "provincia": "Ávila",
+  "escanos": 3,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "06",
+  "provincia": "Badajoz",
+  "escanos": 5,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "08",
+  "provincia": "Barcelona",
+  "escanos": 32,
+  "listas_con_escano": [
+   [
+    "PSC",
+    10
+   ],
+   [
+    "ERC",
+    7
+   ],
+   [
+    "PP",
+    6
+   ],
+   [
+    "VOX",
+    3
+   ],
+   [
+    "COMUNS-FRONT AMPLI",
+    3
+   ],
+   [
+    "JxCat",
+    3
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "48",
+  "provincia": "Bizkaia",
+  "escanos": 8,
+  "listas_con_escano": [
+   [
+    "PSE-EE (PSOE)",
+    3
+   ],
+   [
+    "EH Bildu",
+    2
+   ],
+   [
+    "EAJ-PNV",
+    2
+   ],
+   [
+    "PP",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "09",
+  "provincia": "Burgos",
+  "escanos": 4,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "10",
+  "provincia": "Cáceres",
+  "escanos": 4,
+  "listas_con_escano": [
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "PP",
+    2
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "11",
+  "provincia": "Cádiz",
+  "escanos": 8,
+  "listas_con_escano": [
+   [
+    "PP",
+    3
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    2
+   ],
+   [
+    "ADELANTE ANDALUCÍA",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "39",
+  "provincia": "Cantabria",
+  "escanos": 5,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "12",
+  "provincia": "Castelló/Castellón",
+  "escanos": 5,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "51",
+  "provincia": "Ceuta",
+  "escanos": 1,
+  "listas_con_escano": [
+   [
+    "PP",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "13",
+  "provincia": "Ciudad Real",
+  "escanos": 5,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "14",
+  "provincia": "Córdoba",
+  "escanos": 6,
+  "listas_con_escano": [
+   [
+    "PP",
+    3
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "16",
+  "provincia": "Cuenca",
+  "escanos": 3,
+  "listas_con_escano": [
+   [
+    "PP",
+    1
+   ],
+   [
+    "PSOE",
+    1
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "20",
+  "provincia": "Gipuzkoa",
+  "escanos": 6,
+  "listas_con_escano": [
+   [
+    "EH BILDU",
+    3
+   ],
+   [
+    "PSE-EE (PSOE)",
+    2
+   ],
+   [
+    "EAJ-PNV",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "17",
+  "provincia": "Girona",
+  "escanos": 6,
+  "listas_con_escano": [
+   [
+    "PSC",
+    2
+   ],
+   [
+    "ERC",
+    1
+   ],
+   [
+    "JxCat",
+    1
+   ],
+   [
+    "PP",
+    1
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "18",
+  "provincia": "Granada",
+  "escanos": 7,
+  "listas_con_escano": [
+   [
+    "PP",
+    3
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    2
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "19",
+  "provincia": "Guadalajara",
+  "escanos": 3,
+  "listas_con_escano": [
+   [
+    "PP",
+    1
+   ],
+   [
+    "PSOE",
+    1
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "21",
+  "provincia": "Huelva",
+  "escanos": 5,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "22",
+  "provincia": "Huesca",
+  "escanos": 3,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "07",
+  "provincia": "Illes Balears",
+  "escanos": 8,
+  "listas_con_escano": [
+   [
+    "PP",
+    3
+   ],
+   [
+    "PSIB-PSOE",
+    2
+   ],
+   [
+    "VOX",
+    2
+   ],
+   [
+    "ARAMÉS-EU-MS",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "23",
+  "provincia": "Jaén",
+  "escanos": 5,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "26",
+  "provincia": "La Rioja",
+  "escanos": 4,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "35",
+  "provincia": "Las Palmas",
+  "escanos": 8,
+  "listas_con_escano": [
+   [
+    "PSOE",
+    3
+   ],
+   [
+    "PP",
+    2
+   ],
+   [
+    "VOX",
+    2
+   ],
+   [
+    "1.ºCAN-CCa",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "24",
+  "provincia": "León",
+  "escanos": 4,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "25",
+  "provincia": "Lleida",
+  "escanos": 4,
+  "listas_con_escano": [
+   [
+    "PSC",
+    1
+   ],
+   [
+    "ERC",
+    1
+   ],
+   [
+    "PP",
+    1
+   ],
+   [
+    "JxCat",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "27",
+  "provincia": "Lugo",
+  "escanos": 4,
+  "listas_con_escano": [
+   [
+    "PP",
+    3
+   ],
+   [
+    "PSdeG-PSOE",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "28",
+  "provincia": "Madrid",
+  "escanos": 38,
+  "listas_con_escano": [
+   [
+    "PP",
+    17
+   ],
+   [
+    "PSOE",
+    10
+   ],
+   [
+    "VOX",
+    6
+   ],
+   [
+    "FA",
+    5
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "29",
+  "provincia": "Málaga",
+  "escanos": 11,
+  "listas_con_escano": [
+   [
+    "PP",
+    4
+   ],
+   [
+    "PSOE",
+    3
+   ],
+   [
+    "VOX",
+    3
+   ],
+   [
+    "ADELANTE ANDALUCÍA",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "52",
+  "provincia": "Melilla",
+  "escanos": 1,
+  "listas_con_escano": [
+   [
+    "PSOE",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "30",
+  "provincia": "Murcia",
+  "escanos": 10,
+  "listas_con_escano": [
+   [
+    "PP",
+    4
+   ],
+   [
+    "PSOE",
+    3
+   ],
+   [
+    "VOX",
+    3
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "31",
+  "provincia": "Navarra",
+  "escanos": 5,
+  "listas_con_escano": [
+   [
+    "PSN-PSOE",
+    2
+   ],
+   [
+    "UPN-PP",
+    2
+   ],
+   [
+    "EH BILDU",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "32",
+  "provincia": "Ourense",
+  "escanos": 4,
+  "listas_con_escano": [
+   [
+    "PP",
+    3
+   ],
+   [
+    "PSdeG-PSOE",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "34",
+  "provincia": "Palencia",
+  "escanos": 3,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "36",
+  "provincia": "Pontevedra",
+  "escanos": 7,
+  "listas_con_escano": [
+   [
+    "PP",
+    3
+   ],
+   [
+    "PSdeG-PSOE",
+    3
+   ],
+   [
+    "BNG",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "37",
+  "provincia": "Salamanca",
+  "escanos": 4,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    1
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "38",
+  "provincia": "Santa Cruz de Tenerife",
+  "escanos": 7,
+  "listas_con_escano": [
+   [
+    "PSOE",
+    3
+   ],
+   [
+    "PP",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ],
+   [
+    "CCa-1ºCAN",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "40",
+  "provincia": "Segovia",
+  "escanos": 3,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "41",
+  "provincia": "Sevilla",
+  "escanos": 12,
+  "listas_con_escano": [
+   [
+    "PP",
+    4
+   ],
+   [
+    "PSOE",
+    4
+   ],
+   [
+    "VOX",
+    2
+   ],
+   [
+    "ADELANTE ANDALUCÍA",
+    2
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "42",
+  "provincia": "Soria",
+  "escanos": 2,
+  "listas_con_escano": [
+   [
+    "PP",
+    1
+   ],
+   [
+    "PSOE",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "43",
+  "provincia": "Tarragona",
+  "escanos": 6,
+  "listas_con_escano": [
+   [
+    "PSC",
+    2
+   ],
+   [
+    "ERC",
+    2
+   ],
+   [
+    "PP",
+    1
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "44",
+  "provincia": "Teruel",
+  "escanos": 3,
+  "listas_con_escano": [
+   [
+    "PP",
+    1
+   ],
+   [
+    "PSOE",
+    1
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "45",
+  "provincia": "Toledo",
+  "escanos": 6,
+  "listas_con_escano": [
+   [
+    "PP",
+    3
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "46",
+  "provincia": "València/Valencia",
+  "escanos": 16,
+  "listas_con_escano": [
+   [
+    "PP",
+    6
+   ],
+   [
+    "PSOE",
+    5
+   ],
+   [
+    "VOX",
+    3
+   ],
+   [
+    "COMPROMIS-EUPV-PODEM-ERPV",
+    2
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "47",
+  "provincia": "Valladolid",
+  "escanos": 5,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "49",
+  "provincia": "Zamora",
+  "escanos": 3,
+  "listas_con_escano": [
+   [
+    "PP",
+    2
+   ],
+   [
+    "PSOE",
+    1
+   ]
+  ]
+ },
+ {
+  "codigo_ine": "50",
+  "provincia": "Zaragoza",
+  "escanos": 7,
+  "listas_con_escano": [
+   [
+    "PP",
+    3
+   ],
+   [
+    "PSOE",
+    2
+   ],
+   [
+    "VOX",
+    1
+   ],
+   [
+    "CHA-IU-MS-FRENTE AMPLIO",
+    1
+   ]
+  ]
+ }
+]

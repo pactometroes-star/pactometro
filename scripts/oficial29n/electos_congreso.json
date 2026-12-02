@@ -1,0 +1,1941 @@
+{
+ "fuente_general": "Candidaturas proclamadas al Congreso de los Diputados publicadas en el BOE núm. 273, de 3 de noviembre de 2026, BOE-A-2026-23103 (https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf), con la corrección de errores BOE-A-2026-23383 (BOE núm. 278, de 7 de noviembre de 2026, https://boe.es/boe/dias/2026/11/07/pdfs/BOE-A-2026-23383.pdf), que solo afecta a un electo: Teruel, PSOE, n.º 1 («Íniguez» → «Íñiguez»), y al nombre de la candidatura de EH Bildu en Navarra. Los electos son los N primeros titulares de cada lista con N escaños según escanos_por_lista.json. IMPORTANTE: boe.es no se pudo leer con WebFetch (error de robots.txt en todos los formatos de BOE-A-2026-23103: PDF, txt.php y doc.php, y la copia de la Junta Electoral Central devolvió error), así que el texto de BOE-A-2026-23103 se leyó en su reproducción íntegra en derecho.com (https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948). Comprobaciones: (1) dos transcripciones independientes de los 350 nombres, idénticas; (2) comprobación letra a letra de los nombres con tildes o mayúsculas dudosas; (3) la copia reproduce exactamente los textos «donde dice» de la corrección oficial BOE-A-2026-23383, leída en boe.es; (4) las 158 cabezas de lista de la copia de las candidaturas presentadas (BOE-A-2026-22607) coinciden con candidaturas_29n/boe_congreso.json. En «electos» se quita la etiqueta de afiliación que el BOE pone tras algunos nombres, por ejemplo «(Independiente)», «(UPN)», «(PP)», «(EH BILDU)», «(ARAMÉS-EU-MS)» o «(CHA)». La línea literal va en «literal_boe». Los apodos que el BOE escribe dentro del nombre, como «(Nacho)», «(Chiqui)», «Marica» o «Pepa» entre comillas, se conservan. A 3-XII-2026 no hay todavía proclamación oficial de electos tras el escrutinio general.",
+ "provincias": {
+  "15": {
+   "provincia": "A Coruña",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 4,
+     "electos": [
+      "Miguel Ángel Tellado Filgueira",
+      "Fabiola García Martínez",
+      "Álvaro Pérez López",
+      "Olaya Otero Sanjurjo"
+     ]
+    },
+    {
+     "sigla_informe": "PSdeG-PSOE",
+     "nombre_boe": "Partido dos Socialistas de Galicia-PSOE (PSdeG-PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Obdulia Taboadela Álvarez",
+      "Julián Reina Villalón"
+     ]
+    },
+    {
+     "sigla_informe": "B.N.G.",
+     "nombre_boe": "BLOQUE NACIONALISTA GALEGO (B.N.G.)",
+     "escanos": 2,
+     "electos": [
+      "Néstor Rego Candamil",
+      "Rosana Pérez Fernández"
+     ]
+    }
+   ]
+  },
+  "03": {
+   "provincia": "Alacant/Alicante",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 5,
+     "electos": [
+      "Macarena Montesinos De Miguel",
+      "César Sánchez Pérez",
+      "María Gómez García",
+      "Joaquín Melgarejo Moreno",
+      "Celia María Lastra Díaz"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 3,
+     "electos": [
+      "Antonio Alfonso Francés Pérez",
+      "María del Pilar Gay Bódalo",
+      "Fulgencio José Cerdán Barceló"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 3,
+     "electos": [
+      "David García Gomis",
+      "Ana María Cerdán Martínez",
+      "José María Sánchez García"
+     ]
+    },
+    {
+     "sigla_informe": "COMPROMIS-EUPV-PODEM-ERPV",
+     "nombre_boe": "COMPROMÍS: FRONT VALENCIÀ (COMPROMIS-EUPV-PODEM-ERPV)",
+     "escanos": 1,
+     "electos": [
+      "María Teresa Pérez Díaz"
+     ]
+    }
+   ]
+  },
+  "02": {
+   "provincia": "Albacete",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Francisco Navarro Cebrián",
+      "María Carmen Navarro Lacoba"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "Amparo Torres Valencoso"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Rubén Herrero de Castro"
+     ]
+    }
+   ]
+  },
+  "04": {
+   "provincia": "Almería",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "María Carmen Crespo Díaz",
+      "Rafael Antonio Hernando Fraile"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Anabel Mateos Sánchez",
+      "Juan Antonio Lorenzo Cazorla"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 2,
+     "electos": [
+      "Rocío de Meer Méndez",
+      "Rodrigo Javier Alonso Fernández"
+     ]
+    }
+   ]
+  },
+  "01": {
+   "provincia": "Araba/Álava",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSE-EE (PSOE)",
+     "nombre_boe": "PARTIDO SOCIALISTA DE EUSKADI-EUSKADIKO EZKERRA (PSOE) PSE-EE (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Javier Hurtado Domínguez",
+      "Ana López de Uralde Gómez"
+     ]
+    },
+    {
+     "sigla_informe": "EH BILDU",
+     "nombre_boe": "EUSKAL HERRIA BILDU (EH BILDU)",
+     "escanos": 1,
+     "electos": [
+      "Mikel Otero Gabirondo"
+     ]
+    },
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 1,
+     "electos": [
+      "Iñaki Oyarzábal De Miguel"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Iñaki Oyarzábal de Miguel\"; en las proclamadas, \"Iñaki Oyarzábal De Miguel\"."
+    }
+   ]
+  },
+  "33": {
+   "provincia": "Asturias",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 3,
+     "electos": [
+      "Ángela Pumariega Menéndez",
+      "Mario Arias Navia",
+      "María Mercedes Fernández González"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 3,
+     "electos": [
+      "Adriana Lastra Fernández",
+      "Roberto García Morís",
+      "María Álvarez Collada"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "José María Figaredo Álvarez-Sala"
+     ]
+    }
+   ]
+  },
+  "05": {
+   "provincia": "Ávila",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Héctor Palencia Rubio",
+      "Piedad Sánchez García"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "Manuel Arribas Maroto"
+     ]
+    }
+   ]
+  },
+  "06": {
+   "provincia": "Badajoz",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "María Teresa Tortonda Gordillo",
+      "Antonio Cavacasillas Rodríguez"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "María Yolanda García Seco",
+      "Ángel Caballero Fernández"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Ignacio Hoces Íñiguez"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Ignacio Hoces Iñiguez\"; en las proclamadas, \"Ignacio Hoces Íñiguez\"."
+    }
+   ]
+  },
+  "08": {
+   "provincia": "Barcelona",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSC",
+     "nombre_boe": "PARTIT DELS SOCIALISTES DE CATALUNYA (PSC-PSOE) (PSC)",
+     "escanos": 10,
+     "electos": [
+      "Jordi Hereu Boher",
+      "Eva Granados Galiano",
+      "José Zaragoza Alonso",
+      "Belinda Morillo Carretero",
+      "Francisco Aranda Vargas",
+      "Rosa Sanz Sánchez",
+      "Carlos Prieto Gómez",
+      "M. Carmen García-Calvillo Moreno",
+      "Arnau Ramírez Carner",
+      "Andrea Canelo Matito"
+     ],
+     "nota": "n.º 8: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"M. Carmen Garcia-Calvillo Moreno\"; en las proclamadas, \"M. Carmen García-Calvillo Moreno\"."
+    },
+    {
+     "sigla_informe": "ERC",
+     "nombre_boe": "ESQUERRA REPUBLICANA DE CATALUNYA (ERC)",
+     "escanos": 7,
+     "electos": [
+      "Gabriel Rufián Romero",
+      "Mireia Ingla Mas",
+      "Jordi Albert Caballero",
+      "Laura Pelay Bargalló",
+      "David Minoves Llucià",
+      "Alejandra Sandoval Villalobos",
+      "Àlex Ramon Sierra"
+     ],
+     "literal_boe": [
+      "Gabriel Rufián Romero",
+      "Mireia Ingla Mas",
+      "Jordi Albert Caballero",
+      "Laura Pelay Bargalló",
+      "David Minoves Llucià",
+      "Alejandra Sandoval Villalobos (Independent)",
+      "Àlex Ramon Sierra"
+     ]
+    },
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIT POPULAR / PARTIDO POPULAR (PP)",
+     "escanos": 6,
+     "electos": [
+      "Xavier García Albiol",
+      "Marta Urgellés Gil de Solá",
+      "Juan Bautista Milián Querol",
+      "Belén Marrón Reigosa",
+      "Ignacio de Loyola (Nacho) Martín Blanco",
+      "Cristina Agüera Gago"
+     ],
+     "nota": "n.º 2: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Marta Urgellés Gil De Solá\"; en las proclamadas, \"Marta Urgellés Gil de Solá\". n.º 5: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Ignacio De Loyola (Nacho) Martín Blanco\"; en las proclamadas, \"Ignacio de Loyola (Nacho) Martín Blanco\"."
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 3,
+     "electos": [
+      "Juan José Aizcorbe Torra",
+      "Carina Mejías Sánchez",
+      "Ignacio Fontcuberta Fernández"
+     ]
+    },
+    {
+     "sigla_informe": "COMUNS-FRONT AMPLI",
+     "nombre_boe": "Comuns-Front Ampli (COMUNS-FRONT AMPLI)",
+     "escanos": 3,
+     "electos": [
+      "Ada Colau Ballano",
+      "Ernest Urtasun Domènech",
+      "Júlia Miralles de Imperial Pujol"
+     ],
+     "nota": "n.º 3: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Júlia Miralles De Imperial Pujol\"; en las proclamadas, \"Júlia Miralles de Imperial Pujol\"."
+    },
+    {
+     "sigla_informe": "JxCat",
+     "nombre_boe": "JUNTS PER CATALUNYA (JxCat)",
+     "escanos": 3,
+     "electos": [
+      "Míriam Nogueras i Camero",
+      "Josep Pagès i Massó",
+      "Pilar Calvo i Gómez"
+     ]
+    }
+   ]
+  },
+  "48": {
+   "provincia": "Bizkaia",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSE-EE (PSOE)",
+     "nombre_boe": "PARTIDO SOCIALISTA DE EUSKADI-EUSKADIKO EZKERRA (PSOE) PSE-EE (PSOE)",
+     "escanos": 3,
+     "electos": [
+      "Patxi López Alvarez",
+      "Maria Guijarro Ceballos",
+      "Gabriel Blanco Arrue"
+     ]
+    },
+    {
+     "sigla_informe": "EH Bildu",
+     "nombre_boe": "EUSKAL HERRIA BILDU (EH Bildu)",
+     "escanos": 2,
+     "electos": [
+      "Oskar Matute Garcia de Jalón",
+      "Marije Fullaondo La Cruz"
+     ]
+    },
+    {
+     "sigla_informe": "EAJ-PNV",
+     "nombre_boe": "EUZKO ALDERDI JELTZALEA-PARTIDO NACIONALISTA VASCO (EAJ-PNV)",
+     "escanos": 2,
+     "electos": [
+      "Idoia Sagastizabal Unzetabarrenetxea",
+      "Igotz López Torre"
+     ]
+    },
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 1,
+     "electos": [
+      "Esther Martínez Fernández"
+     ]
+    }
+   ]
+  },
+  "09": {
+   "provincia": "Burgos",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Ángel Mariano Ibáñez Hernando",
+      "Andrea Ballesteros Palacios"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Esther Peña Camarero",
+      "Álvaro Morales Álvarez"
+     ]
+    }
+   ]
+  },
+  "10": {
+   "provincia": "Cáceres",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Irene Pozas García",
+      "Antonio Díaz Alías"
+     ]
+    },
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Cristina Elena Teniente Sánchez",
+      "Carlos Javier Floriano Corrales"
+     ]
+    }
+   ]
+  },
+  "11": {
+   "provincia": "Cádiz",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 3,
+     "electos": [
+      "María José García-Pelayo Jurado",
+      "Miguel Ángel Sastre Uya",
+      "Macarena Lorente Anaya"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "José Manuel Albares Bueno",
+      "María del Carmen Sánchez Díaz"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 2,
+     "electos": [
+      "Blanca Armario González",
+      "Alfonso Benito Carreto Pérez Barbadillo"
+     ]
+    },
+    {
+     "sigla_informe": "ADELANTE ANDALUCÍA",
+     "nombre_boe": "ADELANTE ANDALUCÍA (ADELANTE ANDALUCÍA)",
+     "escanos": 1,
+     "electos": [
+      "María Sánchez Barrada"
+     ]
+    }
+   ]
+  },
+  "39": {
+   "provincia": "Cantabria",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "María Isabel Urrutía de los Mozos",
+      "Félix de las Cuevas Cortés"
+     ],
+     "nota": "n.º 1: Posible errata del BOE: la proclamación escribe «Urrutía» con tilde; en las presentadas era «Urrutia»."
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Susana Herrán Martín",
+      "Eduardo Magaldi González"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Susana Herran Martin\"; en las proclamadas, \"Susana Herrán Martín\"."
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Emilio Jesús Del Valle Rodríguez"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Emilio Jesús del Valle Rodríguez\"; en las proclamadas, \"Emilio Jesús Del Valle Rodríguez\"."
+    }
+   ]
+  },
+  "12": {
+   "provincia": "Castelló/Castellón",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Elena Albalat Aguilella",
+      "Óscar Clavell López"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "María Jiménez Román",
+      "Sergio Bou Ayza"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Alberto Teófilo Asarta Cuevas"
+     ]
+    }
+   ]
+  },
+  "51": {
+   "provincia": "Ceuta",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 1,
+     "electos": [
+      "Rafael Martínez Peñalver Mateos"
+     ]
+    }
+   ]
+  },
+  "13": {
+   "provincia": "Ciudad Real",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "María Del Carmen Fúnez de Gregorio",
+      "Enrique Belda Pérez Pedrero"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"María Del Carmen Fúnez De Gregorio\"; en las proclamadas, \"María Del Carmen Fúnez de Gregorio\"."
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Isabel Rodríguez García",
+      "Julián Nieva Delgado"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Ricardo Chamorro Delmo"
+     ]
+    }
+   ]
+  },
+  "14": {
+   "provincia": "Córdoba",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 3,
+     "electos": [
+      "Lorena Guerra Sánchez",
+      "Fernando Priego Chacón",
+      "Cristina Casanueva Jiménez"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Alberto Mayoral de Lamo",
+      "Carmen Lara Estepa"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "José Ramírez del Río"
+     ]
+    }
+   ]
+  },
+  "16": {
+   "provincia": "Cuenca",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 1,
+     "electos": [
+      "Raquel Oliver Chico"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "Luis Carlos Sahuquillo García"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Ismael Iván Vélez Cipriano"
+     ]
+    }
+   ]
+  },
+  "20": {
+   "provincia": "Gipuzkoa",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "EH BILDU",
+     "nombre_boe": "EUSKAL HERRIA BILDU (EH BILDU)",
+     "escanos": 3,
+     "electos": [
+      "Oihana Etxebarrieta Legrand",
+      "Gorka Elejabarrieta Diaz",
+      "Aizpea Otaegi Mitxelena"
+     ]
+    },
+    {
+     "sigla_informe": "PSE-EE (PSOE)",
+     "nombre_boe": "PARTIDO SOCIALISTA DE EUSKADI-EUSKADIKO EZKERRA (PSOE) PSE-EE (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Rafaela Romero Pozo",
+      "José Ignacio Asensio Bazterra"
+     ]
+    },
+    {
+     "sigla_informe": "EAJ-PNV",
+     "nombre_boe": "EUZKO ALDERDI JELTZALEA-PARTIDO NACIONALISTA VASCO (EAJ-PNV)",
+     "escanos": 1,
+     "electos": [
+      "Maribel Vaquero Montero"
+     ]
+    }
+   ]
+  },
+  "17": {
+   "provincia": "Girona",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSC",
+     "nombre_boe": "PARTIT DELS SOCIALISTES DE CATALUNYA (PSC-PSOE) (PSC)",
+     "escanos": 2,
+     "electos": [
+      "Marc Lamuà Estañol",
+      "Maria Blanca Cercas Mena"
+     ]
+    },
+    {
+     "sigla_informe": "ERC",
+     "nombre_boe": "ESQUERRA REPUBLICANA DE CATALUNYA (ERC)",
+     "escanos": 1,
+     "electos": [
+      "Teresa Jordà Roura"
+     ]
+    },
+    {
+     "sigla_informe": "JxCat",
+     "nombre_boe": "JUNTS PER CATALUNYA (JxCat)",
+     "escanos": 1,
+     "electos": [
+      "Marta Madrenas i Mir"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Marta Madrenas Mir\"; en las proclamadas, \"Marta Madrenas i Mir\"."
+    },
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIT POPULAR / PARTIDO POPULAR (PP)",
+     "escanos": 1,
+     "electos": [
+      "Diana Moya Redondo"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Ignasi Mulleras Vinzia"
+     ]
+    }
+   ]
+  },
+  "18": {
+   "provincia": "Granada",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 3,
+     "electos": [
+      "Jorge Saavedra Requena",
+      "María Lourdes Ramírez Martín",
+      "Francisco Joaquín Camacho Borrego"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "María José Sánchez Sánchez",
+      "José Antonio Rodríguez Salas"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 2,
+     "electos": [
+      "Jacobo González-Robatto Perote",
+      "Elisa Gómez-Caminero González"
+     ]
+    }
+   ]
+  },
+  "19": {
+   "provincia": "Guadalajara",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 1,
+     "electos": [
+      "Itziar Asenjo Domínguez"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "María Jesús Merino Poyo"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Ángel López Maraver"
+     ]
+    }
+   ]
+  },
+  "21": {
+   "provincia": "Huelva",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "María del Pilar Miranda Plata",
+      "Manuel García Félix"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA DE HUELVA (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Gabriel Cruz Santana",
+      "María Luisa Faneca López"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Tomás Fernández Ríos"
+     ]
+    }
+   ]
+  },
+  "22": {
+   "provincia": "Huesca",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Ana Isabel Alós López",
+      "José Ignacio Gramún Castillo"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Ana Isabel Alós Lopez\"; en las proclamadas, \"Ana Isabel Alós López\". n.º 2: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"José Ignacio Gramun Castillo\"; en las proclamadas, \"José Ignacio Gramún Castillo\"."
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "Begoña Nasarre Oliva"
+     ]
+    }
+   ]
+  },
+  "07": {
+   "provincia": "Illes Balears",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 3,
+     "electos": [
+      "José Vicente Marí Bosó",
+      "Antònia Roca Bellinfante",
+      "Joan Mesquida Mayans"
+     ]
+    },
+    {
+     "sigla_informe": "PSIB-PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA DE LAS ISLAS BALEARES (PSIB-PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Francesca Lluch Armengol Socias",
+      "Marc Isaac Pons Pons"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 2,
+     "electos": [
+      "María Isabel Cerezo Sánchez",
+      "Antonio Salvá Verd"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Maria Isabel Cerezo Sánchez\"; en las proclamadas, \"María Isabel Cerezo Sánchez\"."
+    },
+    {
+     "sigla_informe": "ARAMÉS-EU-MS",
+     "nombre_boe": "ARAMÉS-FRONT AMPLI (ARAMÉS-EU-MS)",
+     "escanos": 1,
+     "electos": [
+      "Carme Gomila Domínguez"
+     ],
+     "literal_boe": [
+      "Carme Gomila Domínguez (ARAMÉS-EU-MS)"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Carmen Gomila Domínguez\"; en las proclamadas, \"Carme Gomila Domínguez\"."
+    }
+   ]
+  },
+  "23": {
+   "provincia": "Jaén",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Luis Mariano Camacho Nuñez (Chiqui)",
+      "Mariola Aranda García"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Isabel Uceda Cantero",
+      "Juan Francisco Serrano Martínez"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Francisco José Alcaraz Martos"
+     ]
+    }
+   ]
+  },
+  "26": {
+   "provincia": "La Rioja",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "María Concepción Gamarra Ruiz Clavijo",
+      "Alberto Galiana García"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Elisa Garrido Jiménez",
+      "Raúl Díaz Marín"
+     ]
+    }
+   ]
+  },
+  "35": {
+   "provincia": "Las Palmas",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 3,
+     "electos": [
+      "María Dolores Corujo Berriel",
+      "Luc Andre Diouf Dioh",
+      "Vanesa María Cabrera Ramos"
+     ]
+    },
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Sergio Ramos Acosta",
+      "María Teresa Ortega Granados"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 2,
+     "electos": [
+      "Andrés Alberto Rodríguez Almeida",
+      "Inés Lucía Cuartero Lorenzo"
+     ]
+    },
+    {
+     "sigla_informe": "1.ºCAN-CCa",
+     "nombre_boe": "MUNICIPALISTAS PRIMERO CANARIAS-COALICIÓN CANARIA (1.ºCAN-CCa)",
+     "escanos": 1,
+     "electos": [
+      "Teodoro Claret Sosa Monzón"
+     ]
+    }
+   ]
+  },
+  "24": {
+   "provincia": "León",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Ester Muñoz de la Iglesia",
+      "Ricardo Gavilanes Fernández Llamazares"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Javier Alfonso Cendón",
+      "Lorena Valle Alba"
+     ]
+    }
+   ]
+  },
+  "25": {
+   "provincia": "Lleida",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSC",
+     "nombre_boe": "PARTIT DELS SOCIALISTES DE CATALUNYA (PSC-PSOE) (PSC)",
+     "escanos": 1,
+     "electos": [
+      "Cristina Morón Molina"
+     ]
+    },
+    {
+     "sigla_informe": "ERC",
+     "nombre_boe": "ESQUERRA REPUBLICANA DE CATALUNYA (ERC)",
+     "escanos": 1,
+     "electos": [
+      "Inés Granollers i Cunillera"
+     ]
+    },
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 1,
+     "electos": [
+      "Roger Melero Serra"
+     ]
+    },
+    {
+     "sigla_informe": "JxCat",
+     "nombre_boe": "JUNTS PER CATALUNYA (JxCat)",
+     "escanos": 1,
+     "electos": [
+      "Isidre Gavín i Valls"
+     ]
+    }
+   ]
+  },
+  "27": {
+   "provincia": "Lugo",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 3,
+     "electos": [
+      "Francisco José Conde López",
+      "María Cristina Abades Martínez",
+      "Jaime de Olano Vela"
+     ]
+    },
+    {
+     "sigla_informe": "PSdeG-PSOE",
+     "nombre_boe": "PARTIDO DOS SOCIALISTAS DE GALICIA-PSOE (PSdeG-PSOE)",
+     "escanos": 1,
+     "electos": [
+      "Patricia Otero Rodríguez"
+     ]
+    }
+   ]
+  },
+  "28": {
+   "provincia": "Madrid",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 17,
+     "electos": [
+      "Alberto Núñez Feijóo",
+      "Cayetana Álvarez de Toledo Peralta Ramos",
+      "Borja Sémper Pascual",
+      "Alma Lucía Ezcurra Almansa",
+      "Jaime Miguel de los Santos González",
+      "Marta Varela Pazos",
+      "Carlos Novillo Piris",
+      "María del Mar Sánchez Sierra",
+      "Alberto Nadal Belda",
+      "Paloma Martín Martín",
+      "Ildefonso Castro López",
+      "María Martín Revuelta",
+      "José Enrique Núñez Guijarro",
+      "Lucía Soledad Fernández Alonso",
+      "Manuel Cobo Vega",
+      "Rocío García Alcántara",
+      "Pedro Muñoz Abrines"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 10,
+     "electos": [
+      "Pedro Sánchez Pérez-Castejón",
+      "María Margarita Robles Fernández",
+      "Félix Bolaños García",
+      "Pilar Sánchez Acera",
+      "Fernando Grande-Marlaska Gómez",
+      "Manuela Villa Acosta",
+      "Rafael Simancas Simancas",
+      "Aránzazu Figueroa Toledo",
+      "Borja Luis Cabezón Royo",
+      "Lorena Morales Porro"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 6,
+     "electos": [
+      "Santiago Abascal Conde",
+      "Montserrat Lluís Serret",
+      "Juan Sergio Redondo Pacheco",
+      "María José Rodríguez de Millán Parro",
+      "Cristian Isaac Toro Carballo",
+      "María de la Cabeza Ruiz Solás"
+     ]
+    },
+    {
+     "sigla_informe": "FA",
+     "nombre_boe": "Frente Amplio (FA)",
+     "escanos": 5,
+     "electos": [
+      "Emilio Delgado Orgaz",
+      "Teslem Andala Ubbi",
+      "Juan Antonio Valero Morales",
+      "Verónica Martínez Barbero",
+      "Eduardo Fernández Rubiño"
+     ]
+    }
+   ]
+  },
+  "29": {
+   "provincia": "Málaga",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 4,
+     "electos": [
+      "Elías Bendodo Benasayag",
+      "María Paloma Saborido Sánchez",
+      "Ángel Luis González Muñoz",
+      "María Francisca Caracuel García"
+     ],
+     "literal_boe": [
+      "Elías Bendodo Benasayag",
+      "María Paloma Saborido Sánchez (Independiente)",
+      "Ángel Luis González Muñoz",
+      "María Francisca Caracuel García"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 3,
+     "electos": [
+      "José Bernal Gutiérrez",
+      "Desiree Flores Cortés Rodríguez",
+      "Francisco Javier Salas Ruiz"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 3,
+     "electos": [
+      "Carlos Hernández Quero",
+      "Patricia Rueda Perelló",
+      "Juan Jesús Ruiz Ballesteros"
+     ]
+    },
+    {
+     "sigla_informe": "ADELANTE ANDALUCÍA",
+     "nombre_boe": "ADELANTE ANDALUCÍA (ADELANTE ANDALUCÍA)",
+     "escanos": 1,
+     "electos": [
+      "Ana María Jiménez Navarro"
+     ]
+    }
+   ]
+  },
+  "52": {
+   "provincia": "Melilla",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "Riduan Moh Abdelkader"
+     ]
+    }
+   ]
+  },
+  "30": {
+   "provincia": "Murcia",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 4,
+     "electos": [
+      "Mirian Guardiola Salmerón",
+      "Diego Avilés Correas",
+      "Carmen María Conesa Nieto",
+      "Juan Luis Pedreño Molina"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 3,
+     "electos": [
+      "María González Veracruz",
+      "Miguel Ángel Ortega Pérez",
+      "Caridad Rives Arcayna"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 3,
+     "electos": [
+      "Joaquín Robles López",
+      "Ascensión María Gómez Lorente",
+      "Luis Gestoso de Miguel"
+     ]
+    }
+   ]
+  },
+  "31": {
+   "provincia": "Navarra",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSN-PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA DE NAVARRA-PSOE (PSN-PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Elma Saiz Delgado",
+      "Juán Cruz Cigudosa García"
+     ],
+     "nota": "n.º 2: Posible errata del BOE: la proclamación escribe «Juán» con tilde; en las presentadas era «Juan Cruz Cigudosa García»."
+    },
+    {
+     "sigla_informe": "UPN-PP",
+     "nombre_boe": "UNIÓN DEL PUEBLO NAVARRO EN COALICIÓN CON EL PARTIDO POPULAR (UPN-PP)",
+     "escanos": 2,
+     "electos": [
+      "Leticia San Martín Rodríguez",
+      "Sergio Sayas López"
+     ],
+     "literal_boe": [
+      "Leticia San Martín Rodríguez (UPN)",
+      "Sergio Sayas López (PP)"
+     ]
+    },
+    {
+     "sigla_informe": "EH BILDU",
+     "nombre_boe": "EUSKAL HERRIA BILDU (EH BILDU)",
+     "escanos": 1,
+     "electos": [
+      "Eneka Maiz Ulaiar"
+     ],
+     "literal_boe": [
+      "Eneka Maiz Ulaiar (EH BILDU)"
+     ],
+     "nota": "Nombre de la candidatura corregido por BOE-A-2026-23383: en BOE-A-2026-23103 era «EUSKAL HERRIA BILDU-ESQUERRA REPUBLICANA DE CATALUNYA (EH BILDU-ERC)»."
+    }
+   ],
+   "correcciones": [
+    "https://boe.es/boe/dias/2026/11/07/pdfs/BOE-A-2026-23383.pdf"
+   ]
+  },
+  "32": {
+   "provincia": "Ourense",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 3,
+     "electos": [
+      "Ana Belén Vázquez Blanco",
+      "Roberto González Rodríguez",
+      "Rosa María Quintana Carballo"
+     ],
+     "nota": "n.º 3: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Rosa Maria Quintana Carballo\"; en las proclamadas, \"Rosa María Quintana Carballo\"."
+    },
+    {
+     "sigla_informe": "PSdeG-PSOE",
+     "nombre_boe": "Partido dos Socialistas de Galicia-PSOE (PSdeG-PSOE)",
+     "escanos": 1,
+     "electos": [
+      "María del Carmen Rodríguez Dacosta"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"María Del Carmen Rodríguez Dacosta\"; en las proclamadas, \"María del Carmen Rodríguez Dacosta\"."
+    }
+   ]
+  },
+  "34": {
+   "provincia": "Palencia",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Milagros Marcos Ortega",
+      "Luis Miguel Cárcel Cárcel"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "María Luz Martínez Seijo"
+     ]
+    }
+   ]
+  },
+  "36": {
+   "provincia": "Pontevedra",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "Partido Popular (PP)",
+     "escanos": 3,
+     "electos": [
+      "Julio García Comesaña",
+      "María José Pardo Pumar «Pepa»",
+      "Pedro Puy Fraga"
+     ],
+     "nota": "n.º 2: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"María José Pardo Pumar\"; en las proclamadas, \"María José Pardo Pumar «Pepa»\"."
+    },
+    {
+     "sigla_informe": "PSdeG-PSOE",
+     "nombre_boe": "Partido dos Socialistas de Galicia-PSOE (PSdeG-PSOE)",
+     "escanos": 3,
+     "electos": [
+      "Abel Fermín Losada Álvarez",
+      "María Margarita Peregrina «Marica» Adrio Taracido",
+      "Manuel Ángel Pazos Lamoso"
+     ]
+    },
+    {
+     "sigla_informe": "BNG",
+     "nombre_boe": "BLOQUE NACIONALISTA GALEGO (BNG)",
+     "escanos": 1,
+     "electos": [
+      "María Carme da Silva Méndez"
+     ]
+    }
+   ]
+  },
+  "37": {
+   "provincia": "Salamanca",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "María del Carmen Seguín Kattán",
+      "José Antonio Bermúdez de Castro Fernández"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "David Serrada Pariente"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Laura Magdalena Miguel"
+     ]
+    }
+   ]
+  },
+  "38": {
+   "provincia": "Santa Cruz de Tenerife",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 3,
+     "electos": [
+      "José Antonio Valbuena Alonso",
+      "Marta Arocha Correa",
+      "Sergio Matos Castro"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Jose Antonio Valbuena Alonso\"; en las proclamadas, \"José Antonio Valbuena Alonso\"."
+    },
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Gustavo González De Vega",
+      "María Noelia González Daza"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Alejandro Santiago Gómez Rodríguez"
+     ]
+    },
+    {
+     "sigla_informe": "CCa-1ºCAN",
+     "nombre_boe": "Coalición Canaria-Municipalistas Primero Canarias (CCa-1.ºCAN)",
+     "escanos": 1,
+     "electos": [
+      "Cristina Valido García"
+     ]
+    }
+   ]
+  },
+  "40": {
+   "provincia": "Segovia",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "Pablo Pérez Coronado",
+      "Marta Puertas Paniagua"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "José Luis Aceves Galindo"
+     ],
+     "nota": "n.º 1: en las candidaturas presentadas (BOE-A-2026-22607) figuraba \"Jose Luis Aceves Galindo\"; en las proclamadas, \"José Luis Aceves Galindo\"."
+    }
+   ]
+  },
+  "41": {
+   "provincia": "Sevilla",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 4,
+     "electos": [
+      "Juan Bravo Baena",
+      "María Soledad Cruz-Guzmán García",
+      "Ricardo Tarno Blanco",
+      "Lourdes Fuster Martínez"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 4,
+     "electos": [
+      "Alfonso Rodríguez Gómez de Celis",
+      "María Carmen Castilla Álvarez",
+      "Francisco Toscano Rodero",
+      "Trinidad Carmen Argota Castro"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 2,
+     "electos": [
+      "María de los Reyes Romero Vilches",
+      "Fernando Rodríguez Galisteo"
+     ]
+    },
+    {
+     "sigla_informe": "ADELANTE ANDALUCÍA",
+     "nombre_boe": "ADELANTE ANDALUCÍA (ADELANTE ANDALUCÍA)",
+     "escanos": 2,
+     "electos": [
+      "Luis María de los Santos Castillo",
+      "Inmaculada Martínez Vargas"
+     ]
+    }
+   ]
+  },
+  "42": {
+   "provincia": "Soria",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 1,
+     "electos": [
+      "Tomás Cabezón Casas"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "Luis Alfonso Rey de las Heras"
+     ]
+    }
+   ]
+  },
+  "43": {
+   "provincia": "Tarragona",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PSC",
+     "nombre_boe": "PARTIT DELS SOCIALISTES DE CATALUNYA (PSC-PSOE) (PSC)",
+     "escanos": 2,
+     "electos": [
+      "Ione Montalvo Aguirrezabala",
+      "Andreu Martín Martinez"
+     ]
+    },
+    {
+     "sigla_informe": "ERC",
+     "nombre_boe": "ESQUERRA REPUBLICANA DE CATALUNYA (ERC)",
+     "escanos": 2,
+     "electos": [
+      "Norma Pujol Farré",
+      "Eduard Rovira Gual"
+     ]
+    },
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIT POPULAR / PARTIDO POPULAR (PP)",
+     "escanos": 1,
+     "electos": [
+      "Mónica Landete Oliva"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Jordi Albert de la Fuente i Miró"
+     ]
+    }
+   ]
+  },
+  "44": {
+   "provincia": "Teruel",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 1,
+     "electos": [
+      "José Alberto Herrero Bono"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "Herminio Rufino Sancho Íñiguez"
+     ],
+     "literal_boe": [
+      "Herminio Rufino Sancho Íniguez"
+     ],
+     "nota": "n.º 1: BOE-A-2026-23103 dice «Herminio Rufino Sancho Íniguez»; corregido por BOE-A-2026-23383 a «Herminio Rufino Sancho Íñiguez»."
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Daniel Alda Chercoles"
+     ]
+    }
+   ],
+   "correcciones": [
+    "https://boe.es/boe/dias/2026/11/07/pdfs/BOE-A-2026-23383.pdf"
+   ]
+  },
+  "45": {
+   "provincia": "Toledo",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 3,
+     "electos": [
+      "Carlos Velázquez Romo",
+      "Carolina Agudo Alonso",
+      "José Manuel Velasco Retamosa"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Milagros Tolón Jaime",
+      "Sergio Gutiérrez Prieto"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Manuel Mariscal Zabala"
+     ]
+    }
+   ]
+  },
+  "46": {
+   "provincia": "València/Valencia",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 6,
+     "electos": [
+      "María José Catalá Verdet",
+      "Ricardo Gabaldón Gabaldón",
+      "Belén Hoyo Juliá",
+      "Fernando De Rosa Torner",
+      "Esperanza Reynal Reillo",
+      "Luís Javier Santamaría Ruíz"
+     ],
+     "nota": "n.º 6: Así figura («Luís», «Ruíz», con tilde) tanto en las candidaturas presentadas como en las proclamadas."
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 5,
+     "electos": [
+      "Pilar Bernabé García",
+      "Arcadi España García",
+      "Rebeca Torró Soler",
+      "José Enrique Muñoz Lladró",
+      "Carmen Martínez Ramírez"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 3,
+     "electos": [
+      "Ignacio Gil Lázaro",
+      "Ana María Bellver Alcántara",
+      "Carlos Flores Juberías"
+     ]
+    },
+    {
+     "sigla_informe": "COMPROMIS-EUPV-PODEM-ERPV",
+     "nombre_boe": "COMPROMÍS: FRONT VALENCIÀ (COMPROMIS-EUPV-PODEM-ERPV)",
+     "escanos": 2,
+     "electos": [
+      "Àgueda Micó Micó",
+      "Alberto Ibáñez Mezquita"
+     ]
+    }
+   ]
+  },
+  "47": {
+   "provincia": "Valladolid",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "María Pardo Álvarez",
+      "Eduardo Carazo Hermoso"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Óscar Puente Santiago",
+      "Ana María Carmen Redondo García"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "Pablo Sáez Alonso-Muñumer"
+     ]
+    }
+   ]
+  },
+  "49": {
+   "provincia": "Zamora",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 2,
+     "electos": [
+      "María Montserrat Chimeno Viñas",
+      "Fernando Martínez-Maillo Toribio"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 1,
+     "electos": [
+      "Antidio Fagúndez Campo"
+     ]
+    }
+   ]
+  },
+  "50": {
+   "provincia": "Zaragoza",
+   "fuente": "https://www.boe.es/boe/dias/2026/11/03/pdfs/BOE-A-2026-23103.pdf",
+   "copia_leida": "https://www.derecho.com/boe/candidaturas-proclamadas-para-las-elecciones-al-congreso-de-los-diputados-y-al-senado-convocadas-por-real-decreto-8062026-de-5-de-octubre-922948",
+   "tipo": "proclamadas",
+   "listas": [
+    {
+     "sigla_informe": "PP",
+     "nombre_boe": "PARTIDO POPULAR (PP)",
+     "escanos": 3,
+     "electos": [
+      "María del Rocío Dívar Conde",
+      "Javier Campoy Monreal",
+      "Susana Cobos Barrio"
+     ]
+    },
+    {
+     "sigla_informe": "PSOE",
+     "nombre_boe": "PARTIDO SOCIALISTA OBRERO ESPAÑOL (PSOE)",
+     "escanos": 2,
+     "electos": [
+      "Fernando Ángel Beltrán Blázquez",
+      "Marta Gracia Blanco"
+     ]
+    },
+    {
+     "sigla_informe": "VOX",
+     "nombre_boe": "VOX (VOX)",
+     "escanos": 1,
+     "electos": [
+      "María Carmen Rouco Laliena"
+     ]
+    },
+    {
+     "sigla_informe": "CHA-IU-MS-FRENTE AMPLIO",
+     "nombre_boe": "Chunta Aragonesista-Frente Amplio Aragón (CHA-IU-MS-FRENTE AMPLIO)",
+     "escanos": 1,
+     "electos": [
+      "Marina Rodríguez Hernando"
+     ],
+     "literal_boe": [
+      "Marina Rodríguez Hernando (CHA)"
+     ]
+    }
+   ]
+  }
+ },
+ "pendientes": [
+  "Cotejar con boe.es: los nombres se han leído en la copia íntegra de derecho.com de BOE-A-2026-23103. Cuando boe.es responda, conviene comprobar al menos los nombres marcados con «nota».",
+  "No se ha podido leer la segunda corrección de errores de las candidaturas proclamadas, BOE-A-2026-24503 (BOE núm. 290, de 21 de noviembre de 2026; https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24503): boe.es no respondió y no está en derecho.com. Según catalunyainfo.com no afecta a las juntas catalanas. Si corrige algún nombre de las listas con escaño, habrá que aplicarlo.",
+  "Sustituir por la proclamación oficial de electos (Juntas Electorales Provinciales / JEC) cuando se publique."
+ ]
+}
