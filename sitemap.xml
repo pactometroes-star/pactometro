@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://pactometro.es/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/historico/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/comparar/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/encuesta/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/fuentes/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/aviso-legal/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/privacidad/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/cookies/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/historico/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/comparar/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/fuentes/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/aviso-legal/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/privacidad/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/cookies/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/congreso/1977/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/congreso/1979/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/congreso/1982/</loc><lastmod>2026-12-02</lastmod></url>
@@ -25,11 +24,9 @@
   <url><loc>https://pactometro.es/congreso/2019-11/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/congreso/2023/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/congreso/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/congreso/disolucion/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/congreso/simulador/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://pactometro.es/congreso/disolucion/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/congreso/simulador/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/29n/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/calculadora-dhondt/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/29n/programas/</loc><lastmod>2026-10-30</lastmod></url>
   <url><loc>https://pactometro.es/29n/resultados/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/provincia/a-coruna/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/provincia/albacete/</loc><lastmod>2026-12-02</lastmod></url>
@@ -83,79 +80,79 @@
   <url><loc>https://pactometro.es/provincia/zamora/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/provincia/zaragoza/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/provincia/avila/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/andalucia/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/aragon/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/asturias/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/canarias/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/cantabria/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/castilla-leon/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/castilla-la-mancha/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/cataluna/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/ceuta/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/madrid/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/valencia/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/extremadura/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/galicia/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/baleares/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/la-rioja/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/melilla/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/navarra/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/pais-vasco/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/parlamento/murcia/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/autonomias/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/a-coruna/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/albacete/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/alicante/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/almeria/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/badajoz/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/barcelona/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/burgos/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/castellon/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/ciudad-real/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/cuenca/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/caceres/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/cadiz/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/cordoba/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/girona/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/granada/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/guadalajara/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/huelva/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/huesca/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/jaen/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/leon/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/lleida/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/lugo/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/malaga/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/ourense/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/palencia/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/pontevedra/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/salamanca/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/segovia/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/sevilla/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/soria/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/tarragona/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/teruel/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/toledo/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/valencia/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/valladolid/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/zamora/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/zaragoza/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/diputacion/avila/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/cabildo/el-hierro/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/cabildo/fuerteventura/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/cabildo/gran-canaria/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/cabildo/la-gomera/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/cabildo/la-palma/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/cabildo/lanzarote/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/cabildo/tenerife/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/consell/formentera/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/consell/menorca/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/consell/eivissa/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/consell/mallorca/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/juntas-generales/bizkaia/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/juntas-generales/gipuzkoa/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/juntas-generales/araba/</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://pactometro.es/locales/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/andalucia/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/aragon/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/asturias/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/canarias/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/cantabria/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/castilla-leon/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/castilla-la-mancha/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/cataluna/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/ceuta/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/madrid/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/valencia/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/extremadura/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/galicia/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/baleares/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/la-rioja/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/melilla/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/navarra/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/pais-vasco/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/parlamento/murcia/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/autonomias/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/a-coruna/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/albacete/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/alicante/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/almeria/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/badajoz/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/barcelona/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/burgos/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/castellon/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/ciudad-real/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/cuenca/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/caceres/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/cadiz/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/cordoba/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/girona/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/granada/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/guadalajara/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/huelva/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/huesca/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/jaen/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/leon/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/lleida/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/lugo/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/malaga/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/ourense/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/palencia/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/pontevedra/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/salamanca/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/segovia/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/sevilla/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/soria/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/tarragona/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/teruel/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/toledo/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/valencia/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/valladolid/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/zamora/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/zaragoza/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/diputacion/avila/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/cabildo/el-hierro/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/cabildo/fuerteventura/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/cabildo/gran-canaria/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/cabildo/la-gomera/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/cabildo/la-palma/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/cabildo/lanzarote/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/cabildo/tenerife/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/consell/formentera/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/consell/menorca/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/consell/eivissa/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/consell/mallorca/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/juntas-generales/bizkaia/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/juntas-generales/gipuzkoa/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/juntas-generales/araba/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://pactometro.es/locales/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/a-arnoia/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/a-bana/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/a-bola/</loc><lastmod>2026-12-02</lastmod></url>
@@ -447,7 +444,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/alcontar/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/alcorcon/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/alcorisa/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/alcorlo/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/alcorlo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/alcoroches/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/alcover/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/alcoy-alcoi/</loc><lastmod>2026-12-02</lastmod></url>
@@ -492,7 +489,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/aldeanueva-de-santa-cruz/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/aldeanueva-del-camino/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/aldeanueva-del-codonal/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/aldeanueva-del-monte/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/aldeanueva-del-monte/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/aldeaquemada/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/aldearrodrigo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/aldearrubia/</loc><lastmod>2026-12-02</lastmod></url>
@@ -645,7 +642,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/almisera/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/almochuel/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/almocita/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/almodovar-de-monte-rey/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/almodovar-de-monte-rey/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/almodovar-del-campo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/almodovar-del-pinar/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/almodovar-del-rio/</loc><lastmod>2026-12-02</lastmod></url>
@@ -947,7 +944,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/as-somozas/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/asco/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/asin/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/aso-de-sobremonte/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/aso-de-sobremonte/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/aspa/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/aspariegos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/asparrena/</loc><lastmod>2026-12-02</lastmod></url>
@@ -1168,7 +1165,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/becedillas/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/beceite/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/becerrea/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/becerril/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/becerril/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/becerril-de-campos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/becerril-de-la-sierra/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/becilla-de-valderaduey/</loc><lastmod>2026-12-02</lastmod></url>
@@ -1289,7 +1286,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/benimeli/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/benimodo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/benimuslem/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/beninar/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/beninar/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/beniparrell/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/benirredra/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/benissa/</loc><lastmod>2026-12-02</lastmod></url>
@@ -1780,7 +1777,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/candelario/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/candeleda/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/candilichera/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/candin/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/candin/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/canejan/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/canena/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/canencia/</loc><lastmod>2026-12-02</lastmod></url>
@@ -1848,7 +1845,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/carazo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/carbajales-de-alba/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/carbajo/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/carbajosa-de-armuna/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/carbajosa-de-armuna/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/carbajosa-de-la-sagrada/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/carballeda-de-avia/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/carballeda-de-valdeorras/</loc><lastmod>2026-12-02</lastmod></url>
@@ -2007,7 +2004,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/castellanos-de-castro/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/castellanos-de-moriscos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/castellanos-de-villiquera-salamanca/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/castellanos-de-villiquera-salamanca-37185/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/castellanos-de-villiquera-salamanca-37185/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/castellanos-de-zapardiel/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/castellar/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/castellar-de-la-frontera/</loc><lastmod>2026-12-02</lastmod></url>
@@ -2182,7 +2179,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/cercs/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/cerda/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/cerdanyola-del-valles/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/cerdedo/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/cerdedo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/cerdedo-cotobade/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/cerdido/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/cereceda-de-la-sierra/</loc><lastmod>2026-12-02</lastmod></url>
@@ -2213,7 +2210,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/cervillego-de-la-cruz/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/cervo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/cespedosa-de-tormes/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/cesuras/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/cesuras/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/cetina/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/ceuta/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/ceuti/</loc><lastmod>2026-12-02</lastmod></url>
@@ -2449,7 +2446,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/cotanes-del-monte/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/cotes/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/cotillas/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/cotobade/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/cotobade/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/covaleda/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/covarrubias/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/covelo/</loc><lastmod>2026-12-02</lastmod></url>
@@ -2528,7 +2525,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/darnius/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/daroca/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/daroca-de-rioja/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/darrical/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/darrical/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/darro/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/das/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/daya-nueva/</loc><lastmod>2026-12-02</lastmod></url>
@@ -2939,7 +2936,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/fariza/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/farlete/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/farrera-lleida/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/farrera-lleida-25106/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/farrera-lleida-25106/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fasnia/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/faura/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/favara/</loc><lastmod>2026-12-02</lastmod></url>
@@ -3022,7 +3019,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/fornells-de-la-selva/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fornelos-de-montes/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fornes/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/fornillos-de-fermoselle/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/fornillos-de-fermoselle/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fornoles/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fortaleny/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fortanete/</loc><lastmod>2026-12-02</lastmod></url>
@@ -3048,7 +3045,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/fresneda-de-la-sierra-tiron/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fresnedilla/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fresnedillas-de-la-oliva/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/fresnedo/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/fresnedo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fresnedoso/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fresnedoso-de-ibor/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/fresnena/</loc><lastmod>2026-12-02</lastmod></url>
@@ -3209,7 +3206,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/gallegos-de-solmiron/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gallegos-del-pan/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gallegos-del-rio/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/galleguillos-del-campo/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/galleguillos-del-campo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gallifa/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gallinero-de-cameros/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gallipienzo-galipentzu/</loc><lastmod>2026-12-02</lastmod></url>
@@ -3238,7 +3235,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/garcirrey/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/garde/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gargallo/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/garganchon/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/garganchon/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/garganta-de-los-montes/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/garganta-del-villar/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/garganta-la-olla/</loc><lastmod>2026-12-02</lastmod></url>
@@ -3263,7 +3260,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/gata-de-gorgos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gatika/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gaton-de-campos/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/gatova-castellon/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/gatova-castellon/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gatova-valencia/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gaucin/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gautegiz-arteaga/</loc><lastmod>2026-12-02</lastmod></url>
@@ -3341,7 +3338,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/gozon/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gradefes/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/grado/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/grado-del-pico/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/grado-del-pico/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/graja-de-campalbo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/graja-de-iniesta/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/grajal-de-campos/</loc><lastmod>2026-12-02</lastmod></url>
@@ -3386,7 +3383,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/guadassequies/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/guadassuar/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/guadiana/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/guadilla-de-villamar/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/guadilla-de-villamar/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/guadix/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/guadramiro/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/gualba/</loc><lastmod>2026-12-02</lastmod></url>
@@ -3732,7 +3729,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/junciana/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/juncosa/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/juneda/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/junta-de-oteo/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/junta-de-oteo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/junta-de-traslaloma/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/junta-de-villalba-de-losa/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/jurisdiccion-de-lara/</loc><lastmod>2026-12-02</lastmod></url>
@@ -4010,7 +4007,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/la-vall-de-bianya/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/la-vall-de-boi/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/la-vall-de-laguar/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/la-vansa-i-fornols/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/la-vansa-i-fornols/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/la-vecilla/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/la-velles/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/la-victoria/</loc><lastmod>2026-12-02</lastmod></url>
@@ -4125,7 +4122,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/las-ventas-con-pena-aguilera/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/las-ventas-de-retamosa/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/las-ventas-de-san-julian/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/las-vesgas/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/las-vesgas/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/lasarte-oria/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/lascellas-ponzano/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/lascuarre/</loc><lastmod>2026-12-02</lastmod></url>
@@ -4244,7 +4241,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/llauri/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/llavorsi/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/lledo-teruel/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/lledo-teruel-44141/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/lledo-teruel-44141/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/lleida/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/llera/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/llerena/</loc><lastmod>2026-12-02</lastmod></url>
@@ -4308,7 +4305,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/los-barrios/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/los-barrios-de-bureba/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/los-barrios-de-luna/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/los-barrios-de-salas/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/los-barrios-de-salas/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/los-blazquez/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/los-cerralbos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/los-corrales/</loc><lastmod>2026-12-02</lastmod></url>
@@ -4404,7 +4401,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/madrigal-del-monte/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/madrigalejo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/madrigalejo-del-monte/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/madriguera/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/madriguera/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/madrigueras/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/madronal/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/madronera/</loc><lastmod>2026-12-02</lastmod></url>
@@ -5074,7 +5071,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/navaridas/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/navarredonda-de-gredos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/navarredonda-de-la-rinconada/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/navarredonda-de-salvatierra/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/navarredonda-de-salvatierra/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/navarredonda-y-san-mames/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/navarredondilla/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/navarres/</loc><lastmod>2026-12-02</lastmod></url>
@@ -5343,7 +5340,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/outes/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/oviedo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/oyon-oion/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/oza-dos-rios/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/oza-dos-rios/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/oza-cesuras/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/pacs-del-penedes/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/paderne/</loc><lastmod>2026-12-02</lastmod></url>
@@ -5397,7 +5394,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/palma-del-rio/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/palmaces-de-jadraque/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/palmera/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/palmerola/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/palmerola/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/palo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/palol-de-revardit/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/palomar-de-arroyos/</loc><lastmod>2026-12-02</lastmod></url>
@@ -5493,7 +5490,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/pedrosa-de-rio-urbel/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/pedrosa-del-paramo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/pedrosa-del-principe/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/pedrosa-del-rey-leon/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/pedrosa-del-rey-leon/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/pedrosa-del-rey-valladolid/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/pedrosillo-de-alba/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/pedrosillo-de-los-aires/</loc><lastmod>2026-12-02</lastmod></url>
@@ -5562,7 +5559,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/peraltilla/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/peralveche/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/peramola/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/peranzacas/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/peranzacas/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/peranzanes/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/perarrua/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/perdiguera/</loc><lastmod>2026-12-02</lastmod></url>
@@ -6104,7 +6101,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/robledollano/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/robliza-de-cojos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/robregordo-madrid/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/robregordo-madrid-28913/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/robregordo-madrid-28913/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/robres/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/robres-del-castillo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/rocafort/</loc><lastmod>2026-12-02</lastmod></url>
@@ -6218,7 +6215,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/salduero/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/salem/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/sales-de-llierca/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/salguero-de-juarros/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/salguero-de-juarros/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/salillas/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/salillas-de-jalon/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/salinas/</loc><lastmod>2026-12-02</lastmod></url>
@@ -6387,7 +6384,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/san-pedro-del-valle/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/san-pedro-manrique/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/san-pedro-palmiches/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/san-pedro-samuel/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/san-pedro-samuel/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/san-pelayo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/san-pelayo-de-guarena/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/san-rafael-del-rio/</loc><lastmod>2026-12-02</lastmod></url>
@@ -6559,7 +6556,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/santa-cruz-de-bezana/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/santa-cruz-de-boedo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/santa-cruz-de-grio/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/santa-cruz-de-juarros/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/santa-cruz-de-juarros/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/santa-cruz-de-la-palma/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/santa-cruz-de-la-salceda/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/santa-cruz-de-la-seros/</loc><lastmod>2026-12-02</lastmod></url>
@@ -6671,7 +6668,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/santiago-del-tormes/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/santiago-millas/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/santiago-pontones/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/santibanez-de-ayllon/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/santibanez-de-ayllon/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/santibanez-de-bejar/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/santibanez-de-ecla/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/santibanez-de-esgueva/</loc><lastmod>2026-12-02</lastmod></url>
@@ -6856,7 +6853,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/solana-del-pino/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/solanillos-del-extremo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/solarana/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/solduengo-de-bureba/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/solduengo-de-bureba/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/solera-de-gabaldon/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/soliedra/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/solivella/</loc><lastmod>2026-12-02</lastmod></url>
@@ -7054,7 +7051,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/titaguas/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/titulcia/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/tiurana-lleida/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/tiurana-lleida-25229/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/tiurana-lleida-25229/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/tivenys/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/tivissa/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/tobar/</loc><lastmod>2026-12-02</lastmod></url>
@@ -7152,7 +7149,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/torrecilla-de-la-orden/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/torrecilla-de-la-torre/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/torrecilla-de-los-angeles/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/torrecilla-del-ducado/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/torrecilla-del-ducado/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/torrecilla-del-monte/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/torrecilla-del-pinar/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/torrecilla-del-rebollar/</loc><lastmod>2026-12-02</lastmod></url>
@@ -7548,7 +7545,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/valle-de-santa-ana/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/valle-de-santibanez/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/valle-de-sedano-burgos/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/valle-de-sedano-burgos-09905/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/valle-de-sedano-burgos-09905/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/valle-de-tabladillo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/valle-de-tobalina/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/valle-de-trapaga-trapagaran/</loc><lastmod>2026-12-02</lastmod></url>
@@ -7804,7 +7801,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/villaconancio/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villaconejos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villaconejos-de-trabaque/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/villacorta/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/villacorta/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villada/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villadangos-del-paramo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villademor-de-la-vega/</loc><lastmod>2026-12-02</lastmod></url>
@@ -7984,7 +7981,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/villanueva-de-los-infantes-valladolid/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villanueva-de-oscos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villanueva-de-perales/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/villanueva-de-rio-ubierna/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/villanueva-de-rio-ubierna/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villanueva-de-san-carlos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villanueva-de-san-juan/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villanueva-de-san-mancio/</loc><lastmod>2026-12-02</lastmod></url>
@@ -8011,7 +8008,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/villanueva-mesia/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villanuno-de-valdavia/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villaobispo-de-otero/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/villaornate/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/villaornate/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villaornate-y-castro/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villapalacios/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villaprovedo/</loc><lastmod>2026-12-02</lastmod></url>
@@ -8171,7 +8168,7 @@
   <url><loc>https://pactometro.es/ayuntamiento/villora/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villores/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villoria/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamiento/villorobe/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamiento/villorobe/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villoruebo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villoruela/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/villoslada-de-cameros/</loc><lastmod>2026-12-02</lastmod></url>
@@ -8330,6 +8327,6 @@
   <url><loc>https://pactometro.es/ayuntamiento/zuneda/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/zuniga/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/ayuntamiento/zurgena/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://pactometro.es/ayuntamientos/</loc><lastmod>2026-10-30</lastmod></url>
+  <url><loc>https://pactometro.es/ayuntamientos/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://pactometro.es/mapa/</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>

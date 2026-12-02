@@ -191,6 +191,15 @@ main{padding-block:28px 56px}
 .directo-cifras b{font:700 clamp(26px,3.4vw,36px)/1.05 var(--f-sans);font-variation-settings:"wdth" 112;font-variant-numeric:tabular-nums}
 .directo-cifras span{font-size:13px;color:var(--muted)}
 .directo-aviso{margin-top:16px}
+.e-gob{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.e-gob li{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r);padding:12px 16px}
+.e-gob li.now{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.e-gob-f{display:block;font:600 12px var(--f-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.e-gob li p{margin:4px 0 0}
+.e-det{border:1px solid var(--rule);border-radius:var(--r);background:var(--sheet);margin:0 0 8px;padding:10px 14px}
+.e-det summary{cursor:pointer}
+.e-electos{margin:10px 0 0;padding-left:18px}
+.e-electos li{margin:4px 0}
 .evol{display:block;max-width:760px;margin:8px auto 0;height:auto}
 .evol text{font:12px var(--f-sans);fill:var(--muted)}
 .evol .evol-et{font-weight:700}
