@@ -1104,14 +1104,15 @@ const calGobiernoHTML = () => {
 function electosHTML(A, prov){
   const E = A && A.electos; if (!E) return '';
   const nom = c => (A.provincias[c] || {}).n || c;
-  const lista = c => `<ul class="e-electos">${E[c].map(([sg, col, ns]) => `<li><span class="sw" style="background:${col}"></span><b>${esc(niceSig(sg))}</b> (${ns.length}): ${esc(ns.join(', '))}</li>`).join('')}</ul>`;
+  const lista = c => `<ul class="e-electos e-sw">${E[c].map(([sg, col, ns]) => `<li><span class="sw" style="background:${col}"></span><b>${esc(niceSig(sg))}</b> (${ns.length}): ${esc(ns.join(', '))}</li>`).join('')}</ul>`;
   if (prov) return E[prov] ? lista(prov) : '';
-  return Object.keys(E).sort((a, b) => nom(a).localeCompare(nom(b), 'es')).map(c => `<details class="e-det"><summary><b>${esc(nom(c))}</b> · ${E[c].reduce((t, r) => t + r[2].length, 0)} ${E[c].reduce((t, r) => t + r[2].length, 0) === 1 ? 'diputado' : 'diputados'}</summary>${lista(c)}<p class="small"><a href="#prov-${c}">Resultado y senadores de ${esc(nom(c))}</a></p></details>`).join('');
+  const n = c => E[c].reduce((t, r) => t + r[2].length, 0);
+  return `<div class="e-grid">${Object.keys(E).sort((a, b) => nom(a).localeCompare(nom(b), 'es')).map(c => `<details class="more"><summary><span><b>${esc(nom(c))}</b> <span class="e-n">· ${n(c)} ${n(c) === 1 ? 'diputado' : 'diputados'}</span></span></summary><div>${lista(c)}<p class="small"><a href="#prov-${c}">Resultado y senadores de ${esc(nom(c))}</a></p></div></details>`).join('')}</div>`;
 }
 function senadoresHTML(A){
   const C = A && A.senado && A.senado.circ; if (!C) return '';
-  return C.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')).map(c => { const el = c.candidatos.filter(x => x[4]).sort((a, b) => b[2] - a[2]);
-    return `<details class="e-det"><summary><b>${esc(c.n)}</b> · ${el.length} ${el.length === 1 ? 'senador' : 'senadores'}</summary><ul class="e-electos">${el.map(x => `<li><b>${esc(x[0])}</b> · ${esc(x[1])} · ${miles(x[2])} votos</li>`).join('')}</ul></details>`; }).join('');
+  return `<div class="e-grid">${C.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')).map(c => { const el = c.candidatos.filter(x => x[4]).sort((a, b) => b[2] - a[2]);
+    return `<details class="more"><summary><span><b>${esc(c.n)}</b> <span class="e-n">· ${el.length} ${el.length === 1 ? 'senador' : 'senadores'}</span></span></summary><div><ul class="e-electos">${el.map(x => `<li><b>${esc(x[0])}</b> · ${esc(x[1])} · ${miles(x[2])} votos</li>`).join('')}</ul></div></details>`; }).join('')}</div>`;
 }
 async function view29N(){
   setTitle('Elecciones del 29-N');
@@ -2033,7 +2034,7 @@ async function viewEncuesta(prueba){
 
 /* ================================================================ vista: aviso legal, privacidad y cookies */
 const LEGAL_FECHA = '22 de octubre de 2026';          // last change of the legal texts
-const ACTUALIZADO = '2 de diciembre de 2026', ACTUALIZADO_ISO = '2026-12-02';   // date of the last publication, set by scripts/build_dist.py
+const ACTUALIZADO = '3 de diciembre de 2026', ACTUALIZADO_ISO = '2026-12-03';   // date of the last publication, set by scripts/build_dist.py
 const LINKEDIN = 'https://www.linkedin.com/in/javier-pereiro-p%C3%A9rez-159763213/';
 const LEGAL_PAGS = [['aviso-legal', 'Aviso legal', 'Aviso legal'], ['privacidad', 'Privacidad', 'Política de privacidad'], ['cookies', 'Cookies', 'Política de cookies']];
 // What the site keeps in the browser (localStorage). Keep in sync with every store.set() in this file.
