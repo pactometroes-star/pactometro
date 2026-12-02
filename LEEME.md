@@ -185,3 +185,10 @@ Si la conexión automática con los datos del Ministerio está disponible, se po
 ## 14. CIS retirado de la web (30-XI-2026)
 - Se quitó todo lo del CIS (panel, tablas, base del simulador, tabla provincial, widget `?i=cis`, textos y FAQ). `data/cis.json` ya no se publica; copia en fuente-repo/datos/cis.json y scripts/cis3584/.
 - El simulador arranca con «Resultado del 29-N» (de directo.json). El widget `?i=cis` y `?i=congreso-simulador` enseñan ahora el resultado del 29-N. La demo de la portada (pactómetro) muestra el escrutinio del 29-N.
+
+## 15. Resultados oficiales del 29-N (informe del Ministerio del Interior, 2-XII-2026)
+- Fuente: «Informe Resultados Provisionales Congreso y Senado» (PDF de 1.898 páginas, 30-11-2026 04:23). Texto con `pdftotext -layout`.
+- Scripts en `scripts/oficial29n/`: `parse_congreso.py` (España, 19 CCAA y 52 provincias; comprueba sumas y que D'Hondt da los mismos escaños), `parse_senado.py` (España, CCAA y 60 circunscripciones con candidatos; electos = los más votados), `parse_municipios.py` (8.131 municipios + 92 distritos de 7 ciudades; las sumas cuadran con cada provincia), `casar_municipios.py` (nombre → INE; `MANUAL` para los renombrados), `partidos.py` (siglas → clave/familia/color), `integrar.py` (escribe los datos) y `directo_oficial.py` (data/directo.json).
+- Datos: `generales.json` → `congreso['2026']` (con `ultimo`, censo y votantes por provincia) y `senado['2026']`; `data/29n.json` (análisis: cambio desde 2023, participación, escaños más ajustados, CCAA, Senado con electos); `data/mun29n/PP.json` (votos al Congreso por municipio y distritos).
+- Web: `/congreso/` es ahora el 29-N (`ULT_GEN` en app; `self.ULT` en paginas.py) y el 23-J pasa a `/congreso/2023/`. Provincias con resultado, último escaño y senadores; municipios con su resultado (y distritos en Madrid, Barcelona, Valencia, Sevilla, Zaragoza, Málaga y Bilbao); `/29n/resultados/` con el análisis; el banner de la portada usa `RESUMEN_29N`.
+- Ojo: laSexta agrupaba UPN-PP con el PP y Compromís con Frente Amplio; el gráfico de la noche lo explica. Cuando llegue el escrutinio general (con CERA), repetir: parsear el nuevo informe y `integrar.py`.

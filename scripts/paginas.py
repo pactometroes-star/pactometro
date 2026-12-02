@@ -35,6 +35,11 @@ def pct(x):
     return ('—' if x is None else f'{x:.1f}'.replace('.', ',') + ' %')
 
 
+def pct_escr(x):
+    """Porcentaje escrutado: 99,99 % no se redondea a 100."""
+    return f'{x:.2f}'.replace('.', ',') + ' %' if x is not None and 99.9 <= x < 100 else pct(x)
+
+
 def fecha(iso):
     if not iso:
         return ''
@@ -138,6 +143,18 @@ def tabla(rows, N, validos=None, unidad='Escaños', caption=''):
     return f'<div class="tablewrap"><table class="data">{cap}<thead><tr>{th}</tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
 
 
+def tabla_votos(rows, N, validos, caption=''):
+    """Tabla de votos sin escaños (resultados por municipio o distrito): rows = [sigla, nombre, color, familia, votos]."""
+    trs = ''.join(f'<tr><td><span class="sw" style="background:{r[2]}"></span><b>{esc(N.sig(r[0]))}</b></td><td class="n">{fmt(r[4])}</td>'
+                  f'<td class="n">{pct(100 * r[4] / validos) if validos else "—"}</td></tr>' for r in rows if r[4])
+    cap = f'<caption class="vh">{esc(caption)}</caption>' if caption else ''
+    return f'<div class="tablewrap"><table class="data">{cap}<thead><tr><th>Candidatura</th><th class="n">Votos</th><th class="n">%</th></tr></thead><tbody>{trs}</tbody></table></div>'
+
+
+def dif(n):
+    return f'+{n}' if n > 0 else (f'−{-n}' if n < 0 else '=')
+
+
 def frase_pactos(rows, total, N, unidad='escaños', max_c=3):
     maj = total // 2 + 1
     con = [r for r in rows if r[5] > 0]
@@ -201,6 +218,9 @@ class Generador:
         self.fam = L('resumen.json').get('familias', {})
         self.cand = L('candidaturas.json') if os.path.exists(os.path.join(data_dir, 'candidaturas.json')) else None
         self.faq = L('faq.json') if os.path.exists(os.path.join(data_dir, 'faq.json')) else {}
+        self.R29 = L('29n.json') if os.path.exists(os.path.join(data_dir, '29n.json')) else None
+        self._m29 = {}
+        self.ULT = max(self.G['congreso'], key=lambda k: self.G['congreso'][k]['fecha'])   # última elección general (29-N de 2026)
         self.ESC_2026 = json.loads(re.search(r'const ESC_2026 = (\{.*?\});', js_src).group(1))
         cal = re.search(r'const CAL_29N = (\[.*?\n\]);', js_src, re.S).group(1)
         cal = re.sub(r'//[^\n]*', '', cal).replace('null', 'None')
@@ -230,6 +250,24 @@ class Generador:
             usados.add(s)
             self.slug_mun[r[0]] = s
         self.dup_nombre = {r[0] for r in filas if cuenta[base[r[0]]] > 1}
+
+    def m29(self, p):
+        """Resultados del Congreso del 29-N por municipio de la provincia p (data/mun29n/p.json)."""
+        if p not in self._m29:
+            f = os.path.join(self.D, 'mun29n', f'{p}.json')
+            self._m29[p] = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else None
+        return self._m29[p]
+
+    ISLAS = {'07': ['Mallorca', 'Menorca', 'Eivissa', 'Formentera'], '35': ['Gran Canaria', 'Fuerteventura', 'Lanzarote'],
+             '38': ['Tenerife', 'La Gomera', 'El Hierro', 'La Palma']}
+
+    def senado_prov(self, p):
+        """Circunscripciones del Senado de la provincia p (las islas en Baleares y Canarias)."""
+        if not self.R29: return []
+        circ = self.R29['senado']['circ']
+        if p in self.ISLAS: return [c for n in self.ISLAS[p] for c in circ if c['n'] == n]
+        partes = {slug(x) for x in self.prov_n[p].split('/')}
+        return [c for c in circ if partes & {slug(x) for x in c['n'].split('/')}]
 
     def mun_prov(self, p):
         if p not in self._mun:
@@ -264,28 +302,38 @@ class Generador:
             return 'Legislatura constituyente' if e['leg'] == 'Constituyente' else f"{e['leg']} Legislatura"
         def nombre(k):
             return (('abril' if k.endswith('-04') else 'noviembre') + ' de ' + k[:4]) if '-' in k else k
-        hist = enlaces([(f"Generales de {nombre(k)}", '/congreso/' if k == '2023' else f'/congreso/{k}/',
+        ULT = self.ULT
+        hist = enlaces([(f"Generales de {nombre(k)}", '/congreso/' if k == ULT else f'/congreso/{k}/',
                          esc(resumen_corto(G['congreso'][k]['r'], N, 3))) for k in reversed(keys)], 'enlaces col2')
         for k in keys:
             e = G['congreso'][k]
             rows = sorted(e['r'], key=lambda r: (-r[5], -(r[4] or 0)))
             validos = (e['votantes'] - e['nulos']) if e.get('votantes') and e.get('nulos') is not None else None
-            path = '/congreso/' if k == '2023' else f'/congreso/{k}/'
+            path = '/congreso/' if k == ULT else f'/congreso/{k}/'
             ganador = rows[0]
             part = f" La participación fue del {pct(100 * e['votantes'] / e['censo'])}." if e.get('censo') and e.get('votantes') else ''
             txt = (f"Elecciones generales del {fecha(e['fecha'])} ({leg(e)}). {esc(N.sig(ganador[0]))} obtuvo {ganador[5]} de los 350 escaños"
                    + (f" con {fmt(ganador[4])} votos" if ganador[4] else '') + f".{part} " + frase_pactos(rows, 350, N))
             cont = (migas_html([('Inicio', '/'), ('Congreso', '/congreso/'), (f'Generales {nombre(k)}', path)])
-                    + cabecera('Congreso de los Diputados · 350 escaños · mayoría absoluta 176', 'Elecciones del 23 de julio de 2023' if k == '2023' else f'Elecciones generales de {nombre(k)}', txt)
+                    + cabecera('Congreso de los Diputados · 350 escaños · mayoría absoluta 176', f"Elecciones generales del {fecha(e['fecha'])}" if k in (ULT, '2023') else f'Elecciones generales de {nombre(k)}', txt)
                     + seccion('Resultados por candidatura', tabla(rows, N, validos, caption=f'Resultados de las elecciones generales de {nombre(k)}'),
                               'Totales nacionales oficiales del Ministerio del Interior.' if e.get('fuente') == 'oficial' else esc(e.get('nota') or ''))
+                    + (seccion('Resultados por provincia', enlaces([(self.prov_n[pc], self.url_prov(pc), esc(f"· {N.sig(sorted(pv['r'], key=lambda r: (-r[5], -(r[4] or 0)))[0][0])}, {sorted(pv['r'], key=lambda r: -r[5])[0][5]} de {pv['escanos']}"))
+                                                                    for pc, pv in sorted(e['provincias'].items(), key=lambda kv: slug(self.prov_n[kv[0]]))], 'enlaces col3'),
+                               'Candidatura con más diputados en cada provincia. Entra en una para ver sus votos, el último escaño, la participación y los senadores electos.')
+                       if k == ULT else '')
                     + seccion('Todas las elecciones generales', hist)
-                    + seccion('Y ahora, el 29-N', enlaces([('Simulador de pactos para el 29-N', '/congreso/simulador/', ''), ('El Congreso al disolverse las Cortes', '/congreso/disolucion/', ''),
-                                                           ('Calendario y candidatos del 29-N', '/29n/', ''), ('Calculadora D\'Hondt', '/calculadora-dhondt/', '')])))
-            tit = ('Congreso de los Diputados: escaños del 23-J y calculadora de pactos' if k == '2023' else f'Elecciones generales de {nombre(k)}: escaños y pactos') + ' · pactómetro.es'
+                    + (seccion('Más sobre el 29-N', enlaces([('Resultados del 29-N: votos, participación y escaños más ajustados', '/29n/resultados/', ''),
+                                                             ('Simulador de pactos', '/congreso/simulador/', ''), ('El Congreso al disolverse las Cortes', '/congreso/disolucion/', ''),
+                                                             ('Calculadora D\'Hondt', '/calculadora-dhondt/', '')]))
+                       if k == ULT else
+                       seccion('Y ahora, el 29-N', enlaces([('Resultados del 29-N', '/congreso/', ''), ('Simulador de pactos', '/congreso/simulador/', ''),
+                                                            ('Calendario y candidatos del 29-N', '/29n/', ''), ('Calculadora D\'Hondt', '/calculadora-dhondt/', '')]))))
+            tit = ('Congreso de los Diputados: resultados del 29-N y calculadora de pactos' if k == ULT else 'Elecciones generales del 23-J de 2023: escaños y pactos' if k == '2023'
+                   else f'Elecciones generales de {nombre(k)}: escaños y pactos') + ' · pactómetro.es'
             desc = (f"Elecciones generales del {fecha(e['fecha'])}: {resumen_corto(rows, N)}. Mayoría absoluta: 176 de 350 escaños. "
                     "Calcula qué pactos suman y descarga los datos oficiales.")
-            out.append(self.pagina(path, 'congreso' if k == '2023' else f'congreso-{k}', tit, desc, cont, [('Inicio', '/'), ('Congreso', '/congreso/')] + ([] if k == '2023' else [(f'Generales {nombre(k)}', path)])))
+            out.append(self.pagina(path, 'congreso' if k == ULT else f'congreso-{k}', tit, desc, cont, [('Inicio', '/'), ('Congreso', '/congreso/')] + ([] if k == ULT else [(f'Generales {nombre(k)}', path)])))
         d = G['disolucion']
         rows = sorted(d['r'], key=lambda r: -r[5])
         cont = (migas_html([('Inicio', '/'), ('Congreso', '/congreso/'), ('Al disolverse las Cortes', '/congreso/disolucion/')])
@@ -320,13 +368,18 @@ class Generador:
                 + cabecera('Elecciones generales · domingo 29 de noviembre de 2026', 'Elecciones generales del 29-N',
                            f"Las Cortes se disolvieron por el Real Decreto 806/2026 (BOE del {fecha(c['decreto_boe'])}). La campaña va del {fecha(c['campana'][0])} al {fecha(c['campana'][1])} "
                            f"y se vota el domingo 29 de noviembre de 9:00 a 20:00. Se eligen 350 diputados y {c['senadores_electos']} senadores; las nuevas Cortes se constituyen el {fecha(c['constitucion_cortes'])}.")
+                + (seccion('Resultado del 29-N', tabla(sorted([r for r in G['congreso'][self.ULT]['r'] if r[5]], key=lambda r: -r[5]), N,
+                                                         G['congreso'][self.ULT]['votantes'] - G['congreso'][self.ULT]['nulos'], caption='Resultado de las elecciones generales del 29-N')
+                                                   + enlaces([('Resultados completos: votos, participación, escaños más ajustados y Senado', '/29n/resultados/', ''),
+                                                              ('El nuevo Congreso y la calculadora de pactos', '/congreso/', '')]),
+                           f"Resultados provisionales del Ministerio del Interior ({pct_escr(self.R29['totalizado'])} escrutado).", 'sec-resultado') if self.R29 else '')
                 + seccion('Calendario electoral', cal)
                 + (self.seccion_candidaturas() if self.cand else '')
                 + '<div class="section" id="sec-prov"><div class="section-head"><h2>Diputados por provincia</h2><p>Madrid gana un escaño (38) y Cádiz pierde uno (8) respecto a 2023. Cada provincia reparte sus escaños con la ley D\'Hondt entre las candidaturas que superan el 3 % de los votos válidos.</p></div>' + tb + '</div>'
                 + seccion('Más sobre el 29-N', enlaces([('Programas electorales de los partidos', '/29n/programas/', ''), ('Simulador de pactos para el 29-N', '/congreso/simulador/', ''),
                                                         ('Calculadora D\'Hondt', '/calculadora-dhondt/', ''), ('Encuesta de pactómetro.es', '/encuesta/', ''),
                                                         ('Resultados en directo (noche electoral)', '/29n/resultados/', '')])))
-        out = [self.pagina('/29n/', '29n', 'Elecciones generales del 29-N: candidatos, calendario y escaños · pactómetro.es',
+        out = [self.pagina('/29n/', '29n', ('Elecciones generales del 29-N: resultados, candidatos y escaños · pactómetro.es' if self.R29 else 'Elecciones generales del 29-N: candidatos, calendario y escaños · pactómetro.es'),
                            'Elecciones generales del 29 de noviembre de 2026: candidatos de cada provincia, calendario electoral, diputados por provincia, cómo se reparten los escaños '
                            '(ley D\'Hondt), tipos de voto y cómo votar.',
                            cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/')])]
@@ -360,14 +413,64 @@ class Generador:
             out.append(self.pagina('/29n/programas/', 'programas', 'Programas electorales del 29-N: qué ha publicado cada partido · pactómetro.es',
                                    'Programas electorales de las elecciones generales del 29 de noviembre de 2026: qué partidos los han publicado, cuándo y dónde leerlos en sus webs oficiales.',
                                    cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Programas electorales', '/29n/programas/')]))
-        cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados en directo', '/29n/resultados/')])
-                + cabecera('Noche electoral · domingo 29 de noviembre de 2026', 'Resultados del 29-N en directo',
-                           'La noche del 29 de noviembre, a partir del cierre de los colegios, esta página mostrará el escrutinio provisional: los escaños de cada candidatura en el Congreso, '
-                           'el porcentaje escrutado y qué pactos alcanzan la mayoría absoluta de 176. Se actualiza sola, sin recargar.'))
-        out.append(self.pagina('/29n/resultados/', 'directo', 'Resultados elecciones generales 29N en directo: escaños, escrutinio y pactos · pactómetro.es',
-                               'Resultados de las elecciones generales del 29 de noviembre de 2026 en directo: escaños de PP, PSOE, Vox y Frente Amplio, escrutinio al minuto y qué pactos suman 176.',
-                               cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados en directo', '/29n/resultados/')]))
+        if self.R29:
+            e26 = G['congreso'][self.ULT]
+            rows26 = sorted(e26['r'], key=lambda r: (-r[5], -(r[4] or 0)))
+            res = resumen_corto(rows26, N, 20)
+            cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados', '/29n/resultados/')])
+                    + cabecera('Elecciones generales · 29 de noviembre de 2026 · resultados provisionales del Ministerio del Interior', 'Resultados de las elecciones generales del 29-N',
+                               f"Con el {pct_escr(self.R29['totalizado'])} escrutado: {esc(res)}. Participación del {pct(self.R29['espana']['part'])}. {frase_pactos(rows26, 350, N)}")
+                    + self.analisis_29n())
+            out.append(self.pagina('/29n/resultados/', 'directo', 'Resultados de las elecciones generales del 29-N: escaños, votos y participación · pactómetro.es',
+                                   f"Resultados de las elecciones generales del 29 de noviembre de 2026: {res}. Participación del {pct(self.R29['espana']['part'])}. "
+                                   'Votos, escaños más ajustados, comunidades, Senado y pactos que suman 176.',
+                                   cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados', '/29n/resultados/')]))
+        else:
+            cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados en directo', '/29n/resultados/')])
+                    + cabecera('Noche electoral · domingo 29 de noviembre de 2026', 'Resultados del 29-N en directo',
+                               'La noche del 29 de noviembre, a partir del cierre de los colegios, esta página mostrará el escrutinio provisional: los escaños de cada candidatura en el Congreso, '
+                               'el porcentaje escrutado y qué pactos alcanzan la mayoría absoluta de 176. Se actualiza sola, sin recargar.'))
+            out.append(self.pagina('/29n/resultados/', 'directo', 'Resultados elecciones generales 29N en directo: escaños, escrutinio y pactos · pactómetro.es',
+                                   'Resultados de las elecciones generales del 29 de noviembre de 2026 en directo: escaños de PP, PSOE, Vox y Frente Amplio, escrutinio al minuto y qué pactos suman 176.',
+                                   cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados en directo', '/29n/resultados/')]))
         return out
+
+    def analisis_29n(self):
+        """Secciones estáticas de la página de resultados con el informe oficial (data/29n.json)."""
+        A, N, G = self.R29, self.N, self.G
+        if not A: return ''
+        E = A['espana']; e23 = G['congreso']['2023']
+        f23 = {}
+        for r in e23['r']: f23[r[3]] = f23.get(r[3], 0) + r[5]
+        trs = ''.join(f'<tr><td><span class="sw" style="background:{c}"></span><b>{esc(N.sig(sg))}</b></td><td class="n">{fmt(v)}</td><td class="n">{pct(pc)}</td>'
+                      f'<td class="n"><b>{e}</b></td><td class="n">{"—" if not e and not f23.get(f) else dif(e - f23.get(f, 0))}</td></tr>'
+                      for sg, c, f, v, e, pc in E['r'] if e or pc >= 0.3)
+        tvot = ('<div class="tablewrap"><table class="data"><caption class="vh">Votos y escaños en el Congreso el 29-N</caption><thead><tr><th>Candidatura</th><th class="n">Votos</th>'
+                '<th class="n">%</th><th class="n">Escaños</th><th class="n">Cambio desde 2023</th></tr></thead><tbody>' + trs + '</tbody></table></div>'
+                '<p class="small muted">El cambio compara con la misma familia política en 2023: Frente Amplio con Sumar (que en 2023 incluía a Compromís, Podemos y otros), '
+                'UPN-PP con UPN. Porcentajes sobre los votos válidos, incluidos los votos en blanco.</p>')
+        part = (f"<p>Votaron <b>{fmt(E['votantes'])}</b> de los {fmt(E['censo'])} electores residentes en España: una participación del <b>{pct(E['part'])}</b>, "
+                f"{pct(E['part'] - E['part23']).replace(' %', '')} puntos más que el 23-J de 2023 ({pct(E['part23'])}). Hubo {fmt(E['blancos'])} votos en blanco ({pct(100 * E['blancos'] / E['validos'])}) "
+                f"y {fmt(E['nulos'])} nulos ({pct(100 * E['nulos'] / E['votantes'])}).</p>"
+                '<p class="small muted">El 23-J incluye el voto de los residentes en el extranjero (CERA); el resultado provisional del 29-N todavía no.</p>')
+        aj = sorted((v for v in A['provincias'].items() if v[1].get('ultimo') and v[1]['escanos'] > 1), key=lambda kv: kv[1]['ultimo'][2])[:12]
+        ajus = '<ol class="enlaces">' + ''.join(f'<li><a href="{self.url_prov(c)}">{esc(v["n"])}</a>: el último escaño fue para <b>{esc(N.sig(v["ultimo"][0]))}</b>; '
+                                                f'a {esc(N.sig(v["ultimo"][1]))} le faltaron <b>{fmt(v["ultimo"][2])} votos</b>.</li>' for c, v in aj) + '</ol>'
+        filas = []
+        for c in A['ccaa']:
+            top = sorted((r for r in c['r'] if r[3]), key=lambda r: (-r[3], -r[2]))
+            filas.append(f'<tr><td><b>{esc(c["n"])}</b></td><td class="n">{c["escanos"]}</td><td>{esc(", ".join(f"{N.sig(r[0])} {r[3]}" for r in top))}</td>'
+                         f'<td class="n">{pct(c["part"]) if c.get("part") else "—"}</td></tr>')
+        tcc = ('<div class="tablewrap"><table class="data"><caption class="vh">Diputados por comunidad autónoma el 29-N</caption><thead><tr><th>Comunidad</th><th class="n">Diputados</th>'
+               '<th>Reparto</th><th class="n">Participación</th></tr></thead><tbody>' + ''.join(filas) + '</tbody></table></div>')
+        S = A['senado']
+        sen = ('<ul class="enlaces">' + ''.join(f'<li><span class="sw" style="background:{r[2]}"></span><b>{esc(r[0])}</b>: {r[5]} {"senador" if r[5] == 1 else "senadores"}'
+                                               f'{(" · " + esc(r[1])) if r[1] and r[0] in ("SDP", "ERC-EH Bildu") else ""}</li>' for r in S['r']) + '</ul>')
+        return (seccion('Votos y escaños', tvot, 'Resultado de cada candidatura en el Congreso y cambio de escaños respecto a las elecciones de 2023.', 'sec-votos')
+                + seccion('Participación', part, '', 'sec-participacion')
+                + seccion('Los escaños más ajustados', ajus, 'Provincias donde el último diputado se decidió por menos votos: los que le faltaron a la candidatura siguiente para quitárselo.', 'sec-ajustados')
+                + seccion('Por comunidades autónomas', tcc, '', 'sec-ccaa')
+                + seccion('Senado', sen, f"{S['electos']} senadores elegidos en las urnas ({pct_escr(S['totalizado'])} escrutado). Los senadores de cada provincia están en su página.", 'sec-senado-29n'))
 
     def seccion_candidaturas(self):
         C = self.cand
@@ -422,6 +525,7 @@ class Generador:
     def provincias(self):
         G, N = self.G, self.N
         e23 = G['congreso']['2023']
+        e26 = G['congreso'].get(self.ULT) if self.ULT != '2023' else None
         out = []
         dip = self.Lo['diputaciones']
         munis = {}
@@ -465,19 +569,63 @@ class Generador:
                 links.insert(1, (a['camara'], f"/parlamento/{a['id']}/", ''))
             lede = (f"El 29 de noviembre de 2026 la provincia de {esc(nombre)} elige <b>{esc26} {'diputado' if esc26 == 1 else 'diputados'}</b> al Congreso"
                     f"{' (los mismos que en 2023)' if esc26 == esc23 else f' ({esc23} en 2023)'} y {senado}.")
+            # ---- resultado del 29-N (informe oficial del Ministerio del Interior)
+            s29 = s_sen = ''
+            pv26 = (e26 or {}).get('provincias', {}).get(p)
+            rows26 = sorted(pv26['r'], key=lambda r: (-r[5], -(r[4] or 0))) if pv26 else []
+            an = (self.R29 or {}).get('provincias', {}).get(p, {})
+            if pv26:
+                val26 = (pv26['votantes'] - pv26['nulos']) if pv26.get('votantes') and pv26.get('nulos') is not None else None
+                u = pv26.get('ultimo')
+                ult26 = (f'<p>El último de los {esc26} escaños fue para <b>{esc(N.sig(u[0]))}</b>. A <b>{esc(N.sig(u[1]))}</b> le faltaron <b>{fmt(u[2])} votos</b> '
+                         f'para quitárselo.</p>') if u and esc26 > 1 else ''
+                f23 = {}
+                for r in rows: f23[r[3]] = f23.get(r[3], 0) + r[5]
+                f26 = {}
+                for r in rows26: f26[r[3]] = f26.get(r[3], 0) + r[5]
+                partes = [f'{esc(N.sig(r[0]))} {r[5]} ({dif(r[5] - f23.get(r[3], 0))})' for r in rows26 if r[5]]
+                perdidos = [f'{esc(N.sig(r[0]))} ({r[5]})' for r in rows if r[5] and not f26.get(r[3])]
+                cmp = (f'<p>Diputados y cambio respecto al 23-J de 2023: {lista_y(partes)}.'
+                       + (f' En 2023 también obtuvieron escaño: {lista_y(perdidos)}.' if perdidos else '') + '</p>')
+                pie = []
+                if an.get('part'): pie.append(f"participación del {pct(an['part'])}" + (f" ({pct(an['part23'])} en 2023)" if an.get('part23') else ''))
+                if pv26.get('censo'): pie.append(f"{fmt(pv26['votantes'])} votantes de {fmt(pv26['censo'])} electores residentes en España")
+                if pv26.get('blancos') is not None: pie.append(f"{fmt(pv26['blancos'])} votos en blanco y {fmt(pv26['nulos'])} nulos")
+                s29 = seccion(f'Resultado del 29-N en {nombre}', tabla(rows26, N, val26, caption=f'Elecciones generales del 29 de noviembre de 2026 en {nombre}') + cmp + ult26
+                              + (f'<p class="small muted">{"; ".join(pie)[:1].upper() + "; ".join(pie)[1:]}. Resultados provisionales del Ministerio del Interior (100 % escrutado en la provincia), '
+                                 'sin el voto de los residentes en el extranjero, que se suma en el escrutinio general.</p>' if pie else ''),
+                              'Votos y diputados de cada candidatura en la provincia.', 'sec-29n')
+                lede = (f"El 29 de noviembre de 2026 la provincia de {esc(nombre)} eligió <b>{esc26} {'diputado' if esc26 == 1 else 'diputados'}</b> al Congreso: "
+                        f"{esc(resumen_corto(rows26, N))}." + (f" La participación fue del {pct(an['part'])}, frente al {pct(an['part23'])} de 2023." if an.get('part') and an.get('part23') else ''))
+            sen = self.senado_prov(p)
+            if sen:
+                bloques = []
+                for c in sen:
+                    el = sorted((x for x in c['candidatos'] if x[4]), key=lambda x: -x[2])
+                    bloques.append((f'<h3 class="h3">{esc(c["n"])}</h3>' if len(sen) > 1 else '')
+                                   + '<ul class="enlaces">' + ''.join(f'<li><b>{esc(x[0])}</b> · {esc(x[1])} · {fmt(x[2])} votos</li>' for x in el) + '</ul>')
+                n_sen = sum(c['escanos'] for c in sen)
+                s_sen = seccion(f'Senadores electos por {nombre}', ''.join(bloques),
+                                f"{n_sen} {'senador' if n_sen == 1 else 'senadores'}. En el Senado se vota a personas, no a listas: salen elegidos los candidatos más votados.", 'sec-senado')
             cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), (nombre, self.url_prov(p))])
                     + cabecera(f'Provincia · {esc(self.ccaa.get(ca, ""))}', f'{nombre}: elecciones generales y municipios', lede)
+                    + s29 + s_sen
                     + self.candidaturas_prov(p, nombre)
-                    + seccion(f'Resultado del 23-J de 2023 en {nombre}', tabla(rows, N, caption=f'Elecciones generales de 2023 en {nombre}') + ult + cambio,
+                    + seccion(f'Resultado del 23-J de 2023 en {nombre}', tabla(rows, N, caption=f'Elecciones generales de 2023 en {nombre}') + ult + (cambio if not pv26 else ''),
                               'Votos y diputados de cada candidatura en la provincia (Ministerio del Interior).')
-                    + seccion(f'Ayuntamientos de {nombre}', lis, f'Los {len(lista)} municipios con datos: entra en cualquiera para ver su pleno y calcular quién puede gobernar.', 'sec-municipios')
+                    + seccion(f'Ayuntamientos de {nombre}', lis, f'Los {len(lista)} municipios con datos: entra en cualquiera para ver su pleno, su resultado del 29-N y calcular quién puede gobernar.', 'sec-municipios')
                     + seccion('También en esta provincia', enlaces(links)))
             cand_p = (self.cand or {}).get('provincias', {}).get(p)
-            tit = (f'Candidatos al Congreso por {nombre} el 29-N y resultados del 23-J · pactómetro.es' if cand_p
-                   else f'{nombre}: diputados el 29-N, resultados del 23-J y ayuntamientos · pactómetro.es')
-            desc = ((f"Candidatos y cabezas de lista al Congreso por {nombre} el 29-N ({len(cand_p['listas'])} candidaturas) y {esc26} "
-                     f"{'diputado' if esc26 == 1 else 'diputados'} en juego" if cand_p else f"{nombre} elige {esc26} diputados el 29-N")
-                    + f". Resultado del 23-J: {resumen_corto(rows, N)}. Pactos, municipios y diputación de {nombre}.")
+            if pv26:
+                tit = f'Resultados de las elecciones generales del 29-N en {nombre} · pactómetro.es'
+                desc = (f"Resultados del 29-N en {nombre}: {resumen_corto(rows26, N)}."
+                        + (f" Participación del {pct(an['part'])}." if an.get('part') else '') + f" Último escaño, senadores electos, candidatos y ayuntamientos de {nombre}.")
+            else:
+                tit = (f'Candidatos al Congreso por {nombre} el 29-N y resultados del 23-J · pactómetro.es' if cand_p
+                       else f'{nombre}: diputados el 29-N, resultados del 23-J y ayuntamientos · pactómetro.es')
+                desc = ((f"Candidatos y cabezas de lista al Congreso por {nombre} el 29-N ({len(cand_p['listas'])} candidaturas) y {esc26} "
+                         f"{'diputado' if esc26 == 1 else 'diputados'} en juego" if cand_p else f"{nombre} elige {esc26} diputados el 29-N")
+                        + f". Resultado del 23-J: {resumen_corto(rows, N)}. Pactos, municipios y diputación de {nombre}.")
             out.append(self.pagina(self.url_prov(p), f'prov-{p}', tit, desc, cont, [('Inicio', '/'), ('Elecciones 29-N', '/29n/'), (nombre, self.url_prov(p))]))
         return out
 
@@ -610,17 +758,52 @@ class Generador:
             if p in dips:
                 links.insert(0, (self.nombre_dip(p, dips[p]), f'/diputacion/{self.slug_prov[p]}/', ''))
             pob = f' · {fmt(r[4])} habitantes' if r[4] else ''
+            # ---- elecciones generales del 29-N en el municipio (informe oficial, Congreso)
+            s29m, gana29 = '', ''
+            M29 = self.m29(p)
+            x29 = M29['m'].get(ine) if M29 else None
+            if x29:
+                vot, abst, nul, bla, vv = x29
+                val = vot - nul
+                cat = M29['c']
+                rows29 = sorted(([*cat[i], v] for i, v in enumerate(vv) if v), key=lambda q: -q[4])
+                if rows29 and val:
+                    w29 = rows29[0]
+                    seg = rows29[1:3]
+                    part29 = pct(100 * vot / (vot + abst)) if vot + abst else '—'
+                    frase = (f'En las elecciones generales del 29-N, <b>{esc(N.sig(w29[0]))}</b> fue la candidatura más votada en {esc(nombre)}, con {fmt(w29[4])} votos '
+                             f'({pct(100 * w29[4] / val)})' + (f', por delante de {lista_y([f"{esc(N.sig(q[0]))} ({pct(100 * q[4] / val)})" for q in seg])}' if seg else '')
+                             + f'. La participación fue del {part29}.')
+                    gana29 = f' En las generales del 29-N ganó {N.sig(w29[0])} ({pct(100 * w29[4] / val)}).'
+                    tdist = ''
+                    dist = M29.get('d', {}).get(ine)
+                    if dist:
+                        filas = []
+                        for dn, dx in dist.items():
+                            dval = dx[0] - dx[2]
+                            top = sorted(((cat[i], v) for i, v in enumerate(dx[4]) if v), key=lambda t: -t[1])[:3]
+                            celdas = ''.join(f'<td><span class="sw" style="background:{c[2]}"></span>{esc(N.sig(c[0]))} {pct(100 * v / dval) if dval else "—"}</td>' for c, v in top)
+                            celdas += '<td></td>' * (3 - len(top))
+                            filas.append(f'<tr><td><b>{esc(dn)}</b></td>{celdas}<td class="n">{pct(100 * dx[0] / (dx[0] + dx[1])) if dx[0] + dx[1] else "—"}</td></tr>')
+                        tdist = (f'<h3 class="h3">Por distritos</h3><div class="tablewrap"><table class="data"><caption class="vh">Resultados del 29-N por distrito en {esc(nombre)}</caption>'
+                                 '<thead><tr><th>Distrito</th><th>Primera</th><th>Segunda</th><th>Tercera</th><th class="n">Participación</th></tr></thead><tbody>' + ''.join(filas) + '</tbody></table></div>')
+                    s29m = seccion(f'Elecciones generales del 29-N en {nombre}',
+                                   f'<p>{frase}</p>' + tabla_votos(rows29, N, val, f'Votos al Congreso el 29 de noviembre de 2026 en {nombre}')
+                                   + f'<p class="small muted">{fmt(vot)} votantes de {fmt(vot + abst)} electores; {fmt(bla)} votos en blanco y {fmt(nul)} nulos. '
+                                     'Votos al Congreso; resultados provisionales del Ministerio del Interior.</p>' + tdist, '', 'sec-29n')
             cont = (migas_html([('Inicio', '/'), ('Ayuntamientos', '/ayuntamientos/'), (prov, self.url_prov(p)), (nombre, path)])
                     + cabecera(f'{esc(prov)} · {esc(ccaa)}{pob}', f'Ayuntamiento de {nombre}{dup}', txt)
                     + seccion(f'Resultado de las municipales de {y}', cuerpo)
+                    + s29m
                     + (seccion('Elecciones anteriores', '<ul class="enlaces">' + ''.join(hist_items) + '</ul>') if hist_items else '')
                     + seccion('En la provincia', enlaces(links)))
             if tipo == 'C' or escanos < 2:
-                desc = f'{nombre} ({prov}) funciona en concejo abierto: los vecinos eligen directamente al alcalde. Resultados de las elecciones municipales de {y} y anteriores.'
+                desc = f'{nombre} ({prov}) funciona en concejo abierto: los vecinos eligen directamente al alcalde. Resultados de las elecciones municipales de {y} y anteriores.' + gana29
             else:
-                desc = (f'Elecciones municipales de {y} en {nombre} ({prov}): {resumen_corto(rows, N)}. Mayoría absoluta: {escanos // 2 + 1} de {escanos} concejales. '
-                        'Calcula los pactos posibles y consulta todas sus elecciones desde 1979.')
-            out.append(self.pagina(path, f'mun-{ine}', f'Ayuntamiento de {nombre}{dup}: concejales, elecciones municipales y pactos · pactómetro.es', desc, cont,
+                desc = (f'Elecciones municipales de {y} en {nombre} ({prov}): {resumen_corto(rows, N)}. Mayoría absoluta: {escanos // 2 + 1} de {escanos} concejales.'
+                        + (gana29 if gana29 else ' Calcula los pactos posibles y consulta todas sus elecciones desde 1979.'))
+            out.append(self.pagina(path, f'mun-{ine}', (f'Ayuntamiento de {nombre}{dup}: concejales, pactos y resultados del 29-N · pactómetro.es' if gana29
+                                                       else f'Ayuntamiento de {nombre}{dup}: concejales, elecciones municipales y pactos · pactómetro.es'), desc, cont,
                                    [('Inicio', '/'), ('Ayuntamientos', '/ayuntamientos/'), (prov, self.url_prov(p)), (nombre, path)]))
         # search page: provinces → municipalities
         cap = [r for r in self.M['municipios'] if r[0] in set(self.M['capitales'])]
@@ -678,7 +861,7 @@ class Generador:
             orden = sorted(c.items(), key=lambda kv: (-kv[1], kv[0] == 'local'))
             partes = [f'{esc(corto(f))} en {fmt(n)}' for f, n in orden[:6]]
             return f'Con más {unidad}: ' + lista_y(partes) + (' y otras' if len(orden) > 6 else '') + f' {lugar}.'
-        e23 = self.G['congreso']['2023']
+        e23 = self.G['congreso'][self.ULT]
         provs, fams = [], []
         for p, nombre in sorted(self.prov_n.items(), key=lambda kv: slug(kv[1])):
             pv = e23['provincias'][p]
@@ -699,8 +882,8 @@ class Generador:
                 + cabecera('Mapa electoral', 'Mapa electoral de España',
                            'Quién ganó en cada provincia, comunidad, diputación y ayuntamiento. El mapa interactivo recorre todas las elecciones generales desde 1977 '
                            'y las municipales desde 1979: pulsa cualquier lugar para ver su resultado.')
-                + seccion('Quién ganó cada provincia el 23-J', enlaces(provs, 'enlaces col3'),
-                          'Elecciones generales del 23 de julio de 2023: candidatura con más diputados en cada provincia. ' + cuentas(fams, 'diputados', 'provincias'))
+                + seccion('Quién ganó cada provincia el 29-N', enlaces(provs, 'enlaces col3'),
+                          f"Elecciones generales del {fecha(e23['fecha'])}: candidatura con más diputados en cada provincia. " + cuentas(fams, 'diputados', 'provincias'))
                 + seccion('Parlamentos autonómicos', enlaces(auto, 'enlaces col2'), 'Candidatura con más escaños tras las últimas elecciones de cada comunidad. ' + cuentas(fams_a, 'escaños', 'parlamentos'))
                 + seccion('Ayuntamientos', enlaces([('Buscar un municipio', '/ayuntamientos/', ''), ('Diputaciones, cabildos y consells', '/locales/', '')]),
                           f'Elecciones municipales de 2023, en {fmt(len(ay["m"]))} municipios con resultados. ' + cuentas(fams_m, 'concejales', 'municipios'))
@@ -721,7 +904,7 @@ class Generador:
                                                                                      ('Encuesta de pactómetro.es', '/encuesta/', ''), ('Resultados en directo', '/29n/resultados/', '')]))
                 + seccion('Instituciones', enlaces([('Congreso de los Diputados', '/congreso/', ''), ('Parlamentos autonómicos', '/autonomias/', ''), ('Diputaciones, cabildos y consells', '/locales/', ''),
                                                      ('Ayuntamientos', '/ayuntamientos/', ''), ('Mapa electoral de España', '/mapa/', ''), ('Histórico electoral', '/historico/', ''), ('Comparar instituciones', '/comparar/', '')]))
-                + seccion('Tu provincia', enlaces([(n, self.url_prov(k), '') for k, n in provs], 'enlaces col3'), 'Diputados que elige el 29-N, candidatos, resultado del 23-J y todos sus ayuntamientos.')
+                + seccion('Tu provincia', enlaces([(n, self.url_prov(k), '') for k, n in provs], 'enlaces col3'), 'Resultados del 29-N, diputados, senadores electos, candidatos y todos sus ayuntamientos.')
                 + self.seccion_faq('inicio'))
         out.append(self.pagina('/', 'inicio', titulo_inicio, desc_inicio, cont, faq='inicio', app='Pactómetro: calculadora de pactos y mayorías'))
         fijas = [

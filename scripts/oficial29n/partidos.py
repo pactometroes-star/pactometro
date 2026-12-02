@@ -51,6 +51,7 @@ def fila(sigla, votos, esc, listas=None):
     if l:
         nom = l.get('n') or l.get('s') or nom
         if l.get('f'): fam = l['f']
-    if k in ('pp', 'psoe', 'vox', 'fa'): sig = sigla if k in ('psoe', 'fa') and norm(sigla) not in ('PSOE', 'FA') else sig
-    elif k not in INFO: sig = sigla
+    if l and k in ('psoe', 'fa', 'cc', 'pcte', 'mundo', 'podemos') and norm(sigla) not in ('PSOE', 'FA'):
+        sig = l['s']                      # nombre de la candidatura en esa provincia (PSdeG-PSOE, AraMés-Front Ampli…)
+    elif k not in INFO: sig = l['s'] if l else sigla
     return [sig, nom, color, fam, votos, esc], k
