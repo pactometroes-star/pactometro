@@ -267,6 +267,41 @@ class Generador:
         partes = {slug(x) for x in self.prov_n[p].split('/')}
         return [c for c in circ if partes & {slug(x) for x in c['n'].split('/')}]
 
+    def alc(self, p):
+        """Alcaldes por mandato de los municipios de la provincia p (data/alc/p.json, Ministerio de Política Territorial)."""
+        if not hasattr(self, '_alc'): self._alc = {}
+        if p not in self._alc:
+            f = os.path.join(self.D, 'alc', f'{p}.json')
+            self._alc[p] = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else None
+        return self._alc[p]
+
+    def alcaldes_html(self, p, ine, nombre):
+        A = self.alc(p)
+        fs = (A or {}).get('m', {}).get(ine)
+        if not fs: return ''
+        if not hasattr(self, '_fam'): self._fam = json.load(open(os.path.join(self.D, 'resumen.json'), encoding='utf-8'))['familias']
+        F = self._fam
+        color = lambda f: '#8a8f98' if f in ('local', None) else F.get(f, {}).get('color', '#8a8f98')
+        fc = lambda iso: f'{int(iso[8:10])}-{int(iso[5:7])}-{iso[:4]}' if iso else ''
+        grupos = []
+        for r in reversed(fs):
+            if grupos and grupos[-1][0] == r[0]: grupos[-1][1].insert(0, r)
+            else: grupos.append((r[0], [r]))
+        filas = []
+        for y, rs in grupos:
+            for i, r in enumerate(rs):
+                lab, fm = A['l'][r[2]]
+                filas.append('<tr>' + (f'<th scope="row" rowspan="{len(rs)}">{y}-{y + 4}</th>' if i == 0 else '')
+                             + f'<td class="alc-n">{esc(r[1])}</td><td><span class="sw" style="background:{color(fm)}"></span>{esc(lab)}</td>'
+                             + f'<td class="n">{fc(r[3]) or "—"}</td><td class="n">{fc(r[4])}</td><td>{ {1: "Sí", 0: "No"}.get(r[5], "—") }</td></tr>')
+        tabla_a = ('<div class="tablewrap"><table class="data alc-t"><caption class="vh">Alcaldes de ' + esc(nombre) + ' por mandato</caption>'
+                   '<thead><tr><th scope="col">Mandato</th><th scope="col">Alcalde o alcaldesa</th><th scope="col">Lista</th><th scope="col">Toma de posesión</th>'
+                   '<th scope="col">Cese</th><th scope="col">Lista más votada</th></tr></thead><tbody>' + ''.join(filas) + '</tbody></table></div>'
+                   '<p class="small muted">Fuente: Ministerio de Política Territorial, relación de alcaldes por mandato. Sin fecha de cese, el alcalde siguió hasta el final del mandato.</p>')
+        return seccion(f'Alcaldes de {nombre} desde 1979', tabla_a,
+                       'Quién ocupó la alcaldía en cada mandato. «Lista más votada» dice si la candidatura del alcalde fue la más votada en las elecciones de ese mandato; '
+                       'con «—» no se puede saber (listas independientes o sin identificar).', 'sec-alcaldes')
+
     def mun_prov(self, p):
         if p not in self._mun:
             self._mun[p] = json.load(open(os.path.join(self.D, 'mun', p + '.json'), encoding='utf-8'))
@@ -779,6 +814,7 @@ class Generador:
                     + seccion(f'Resultado de las municipales de {y}', cuerpo)
                     + s29m
                     + (seccion('Elecciones anteriores', '<ul class="enlaces">' + ''.join(hist_items) + '</ul>') if hist_items else '')
+                    + self.alcaldes_html(p, ine, nombre)
                     + seccion('En la provincia', enlaces(links)))
             if tipo == 'C' or escanos < 2:
                 desc = f'{nombre} ({prov}) funciona en concejo abierto: los vecinos eligen directamente al alcalde. Resultados de las elecciones municipales de {y} y anteriores.' + gana29
