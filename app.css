@@ -204,6 +204,8 @@ main{padding-block:28px 56px}
 .e-electos.e-sw li{position:relative;padding-left:16px}
 .e-electos.e-sw .sw{position:absolute;left:0;top:.2em;width:8px;height:1.05em;border-radius:2px;display:block}
 .e-electos + p.small{margin:10px 0 0}
+.alc-ext-t{margin:22px 0 4px}
+.alc-ext li{margin:8px 0}
 .alc-box{margin:14px 0 0;padding:14px 16px;border:1px solid var(--rule);border-radius:var(--r);background:var(--sheet)}
 .alc-box .h3{margin:0 0 6px}
 .alc-box p.small{margin:8px 0 0}
