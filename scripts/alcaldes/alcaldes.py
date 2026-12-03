@@ -50,13 +50,15 @@ def etiqueta(l):
     return LISTAS.get(l, (l, LOCAL))
 
 
-def mas_votada(lab, fam, rec, cands):
-    """rec: registro de la elección municipal de ese año en mun/PP.json; cands: lista 'c' de la provincia."""
-    if not rec or lab in SIN_PARTIDO or rec[0] != 'G' or not rec[6]: return None
+def mas_votada(lab, fam, rec, cands, sigla=None):
+    """rec: registro de la elección municipal de ese año en mun/PP.json; cands: lista 'c' de la provincia;
+    sigla: la candidatura exacta del alcalde, si se conoce (listas resueltas por nombre)."""
+    if not rec or (lab in SIN_PARTIDO and not sigla) or rec[0] != 'G' or not rec[6]: return None
     filas = [r for r in rec[6] if r[2] or r[1]]
     if not filas: return None
     top = max(filas, key=lambda r: ((r[1] or 0), r[2]))
     if sum(1 for r in filas if (r[1] or 0, r[2]) == ((top[1] or 0), top[2])) > 1: return None   # empate
+    if sigla: return 1 if cands[top[0]][0] == sigla else 0
     ftop = cands[top[0]][3]
     if fam != LOCAL: return 1 if ftop == fam else 0
     if lab == 'Independiente' and ftop != LOCAL: return 0
@@ -64,6 +66,9 @@ def mas_votada(lab, fam, rec, cands):
 
 
 def main(casados, salida):
+    fr = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'listas_resueltas.json')
+    global RES
+    RES = json.load(open(fr)) if os.path.exists(fr) else {}
     A = json.load(open(casados))
     for x in A:
         if not x['ine'] and x['ine6'][:5] in EXTINGUIDOS: x['ine'] = x['ine6'][:5]
@@ -155,10 +160,14 @@ def main(casados, salida):
             filas = []
             for x in xs:
                 lab, fam = etiqueta(x['lista'])
+                sigla = None
+                if lab in ('Coalición electoral', 'Otros'):      # su lista según las candidaturas oficiales (resolver_listas.py)
+                    v = RES.get(f"{ine}|{x['m']}|{x['_f']}")
+                    if v and v[1]: lab, fam, sigla = v[0], v[1], v[0]; resumen['listas resueltas'] += 1
                 if (lab, fam) not in idx: idx[(lab, fam)] = len(labs); labs.append([lab, fam])
                 m = MUN['m'].get(ine)
                 rec = m and m['e'].get(str(x['m']))
-                mv = mas_votada(lab, fam, rec, MUN['c'])
+                mv = mas_votada(lab, fam, rec, MUN['c'], sigla)
                 resumen['mv=' + str(mv)] += 1
                 filas.append([x['m'], x['_f'], idx[(lab, fam)], x['pos'], x['baja'], mv])
             out[ine] = filas
