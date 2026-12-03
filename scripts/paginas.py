@@ -881,12 +881,19 @@ class Generador:
         N = self.N
         provs = sorted(self.prov_n.items(), key=lambda kv: kv[1])
         out = []
-        cont = (cabecera('pactómetro.es', '¿Quién puede gobernar?', INICIO_LEDE)
+        e_ult = self.G['congreso'][self.ULT]
+        filas_ult = sorted((r for r in e_ult['r'] if r[5] > 0), key=lambda r: -r[5])
+        cont = (cabecera('Elecciones generales del 29 de noviembre de 2026', 'Pactómetro del 29-N',
+                         '¿Quién puede gobernar? Marca el voto de cada partido y comprueba si el candidato logra la investidura: '
+                         '176 síes en la primera votación o más síes que noes en la segunda.')
+                + seccion('El nuevo Congreso', f'<p>{esc(resumen_corto(filas_ult, N, 20))}. Mayoría absoluta: 176 de 350 escaños.</p>'
+                          + enlaces([('Abrir el pactómetro del Congreso', '/congreso/', ''), ('Simulador de pactos: cambia los escaños', '/congreso/simulador/', '')]),
+                          esc(e_ult.get('nota', '')))
                 + seccion('Elecciones generales del 29 de noviembre de 2026', enlaces([('Resultados, diputados y senadores electos y calendario de gobierno', '/29n/', ''),
                                                                                      ('Votos, participación y escaños más ajustados', '/29n/resultados/', ''),
                                                                                      ('Simulador de pactos', '/congreso/simulador/', ''), ('Calculadora D\'Hondt', '/calculadora-dhondt/', '')]))
                 + seccion('Instituciones', enlaces([('Congreso de los Diputados', '/congreso/', ''), ('Parlamentos autonómicos', '/autonomias/', ''), ('Diputaciones, cabildos y consells', '/locales/', ''),
-                                                     ('Ayuntamientos', '/ayuntamientos/', ''), ('Mapa electoral de España', '/mapa/', ''), ('Histórico electoral', '/historico/', ''), ('Comparar instituciones', '/comparar/', '')]))
+                                                     ('Ayuntamientos', '/ayuntamientos/', ''), ('Mapa electoral de España', '/mapa/', ''), ('Histórico electoral', '/historico/', ''), ('Comparar instituciones', '/comparar/', '')]), INICIO_LEDE)
                 + seccion('Tu provincia', enlaces([(n, self.url_prov(k), '') for k, n in provs], 'enlaces col3'), 'Resultados del 29-N, diputados, senadores electos, candidatos y todos sus ayuntamientos.')
                 + self.seccion_faq('inicio'))
         out.append(self.pagina('/', 'inicio', titulo_inicio, desc_inicio, cont, faq='inicio', app='Pactómetro: calculadora de pactos y mayorías'))

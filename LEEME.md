@@ -204,3 +204,8 @@ Si la conexión automática con los datos del Ministerio está disponible, se po
 - `integrar.py` corrige dos erratas evidentes de la proclamación con la grafía de las presentadas (`ERRATAS`: «Juán» → «Juan» Cruz Cigudosa, Navarra; «Urrutía» → «Urrutia», Cantabria). «Luís Javier Santamaría Ruíz» (Valencia) se deja así porque figura igual en los dos BOE.
 - Pendiente: la segunda corrección BOE-A-2026-24503 (21-XI-2026) no se pudo leer; si cambia algún nombre con escaño, corregirlo en `electos_congreso.json`. Cuando se publique la proclamación oficial de electos, poner `"tipo": "electos"` y la nota cambia sola.
 - Presentación: `.e-grid` (rejilla de `details.more`; el abierto ocupa toda la fila) en `/29n/` para diputados y senadores; `.e-electos.e-sw` para las listas con color de partido.
+
+## 18. Portada: lo primero, el pactómetro del 29-N (3-XII-2026)
+- `viewInicio` abre con «Pactómetro del 29-N»: el mismo componente `Pactometro` de `/congreso/` (resultado oficial de `G.congreso[ULT_GEN]`), con `compartir: {path: '/congreso/', ruta: 'congreso'}` para que los enlaces y el código de inserción apunten al Congreso. Debajo, enlaces a electos, resultados y simulador.
+- Fuera de la portada: el aviso de resultados de arriba, la demo (`DemoCongreso`, borrada) y el calendario de campaña. La banda oscura es ahora «De las urnas al nuevo Gobierno» (`calendarioInicio(ol)` a partir de `CAL_GOBIERNO`; los pasos sin fecha salen como «Sin fecha todavía»).
+- El buscador pasa a una segunda sección («¿Quién puede gobernar en tu ayuntamiento?»). La portada estática (paginas.py) sigue el mismo orden.
