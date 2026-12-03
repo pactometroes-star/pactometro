@@ -1306,11 +1306,18 @@ async function viewMunicipio(ine, year){
       <select class="select" id="sel-el" aria-label="Elección">${ys.slice().reverse().map(k => `<option value="${k}" ${k === y ? 'selected' : ''}>Municipales ${k}</option>`).join('')}</select>
       ${dip ? `<a class="tab" href="#dip-${prov}">${esc(nombreLocal('dip', dip))} →</a>` : ''}${cmpLink(`mun:${ine}:${y}`)}<a class="tab" href="/mapa/?nivel=ayuntamientos&id=${ine}&eleccion=${y}">Ver en el mapa</a></div>
     <div class="sheet pad" id="pacto-slot"></div>
+    <div id="mun-alc"></div>
     ${ys.length > 1 ? `<div class="section"><div class="section-head"><h2>Su historia electoral</h2><p>Concejales por candidatura en cada elección municipal. Pulsa una fila para abrirla en el pactómetro.</p></div><div class="hbars" id="hist"></div></div>` : ''}
     <div class="section"><div class="section-head"><h2>Resultado de ${y}</h2></div>${resultsTable(rows, {validos: validos - 0, unit: tipo === 'C' ? 'Electo' : 'Concejales'})}
     <p class="small muted">Votos válidos: ${fmt(validos)} · en blanco: ${fmt(blancos)} · nulos: ${fmt(nulos)}.</p></div>
+    <div id="mun-alcaldes"></div>
     <div id="mun-29n"></div>`;
   load('mun29n/' + prov + '.json').then(X => { const el = app.querySelector('#mun-29n'); if (el) el.innerHTML = bloque29Mun(X, ine, m.n); }).catch(() => {});
+  load('alc/' + prov + '.json').then(X => {
+    const a = app.querySelector('#mun-alc'), t = app.querySelector('#mun-alcaldes');
+    if (a) a.innerHTML = alcMandatoHTML(X, ine, y);
+    if (t) t.innerHTML = alcTablaHTML(X, ine, m.n);
+  }).catch(() => {});
   app.querySelector('#sel-el').addEventListener('change', ev => irA(`mun-${ine}.${ev.target.value}`));
   const slot = app.querySelector('#pacto-slot');
   if (tipo === 'C' || escanos < 2){
@@ -1329,6 +1336,31 @@ async function viewMunicipio(ine, year){
     h.innerHTML = ys.slice().reverse().map(k => { const r = m.e[k]; const rr = r[6].map(([ci, v, s]) => { const c = P.c[ci]; return [c[0], c[1], c[2], c[3], v, s]; }).sort((a, b) => b[5] - a[5]); return hbar(k, r[0] === 'C' ? 'concejo abierto' : r[1] + ' concejales', rr, Math.max(r[1], 1), `#mun-${ine}.${k}`, {noMark: r[0] === 'C'}); }).join('');
     wireBarTips(h, 'concejales');
   }
+}
+
+/* ================================================================ alcaldes por mandato */
+// data/alc/PP.json (Ministerio de Política Territorial): {l: [[lista, familia]], m: {ine: [[mandato, nombre, lista, toma de posesión, cese, más votada]]}}
+// más votada: 1 si la lista del alcalde fue la más votada en las elecciones de ese mandato, 0 si no, null si no se puede saber.
+const alcFilas = (A, ine) => (A && A.m && A.m[ine]) || [];
+const alcLista = (A, r) => { const [lab, fam] = (A.l && A.l[r[2]]) || ['', 'local']; return {lab, fam, color: famColor(fam)}; };
+function alcMandatoHTML(A, ine, y){
+  const fs = alcFilas(A, ine).filter(r => String(r[0]) === String(y)); if (!fs.length) return '';
+  return `<div class="alc-box"><h2 class="h3">Alcaldía del mandato ${y}-${+y + 4}</h2><ul class="e-electos e-sw">${fs.map(r => { const L = alcLista(A, r);
+    return `<li><span class="sw" style="background:${L.color}"></span><b>${esc(r[1])}</b> · ${esc(L.lab)} · ${r[4] ? `del ${fechaCorta(r[3])} al ${fechaCorta(r[4])}` : r[3] ? `desde el ${fechaCorta(r[3])}` : ''}${r[5] === 0 ? ' · <span class="muted">su lista no fue la más votada</span>' : ''}</li>`; }).join('')}</ul>
+    <p class="small"><a href="#sec-alcaldes">Todos los alcaldes desde 1979</a></p></div>`;
+}
+function alcTablaHTML(A, ine, nombre){
+  const fs = alcFilas(A, ine); if (!fs.length) return '';
+  const grupos = []; fs.slice().reverse().forEach(r => { const g = grupos[grupos.length - 1]; if (g && g.y === r[0]) g.f.push(r); else grupos.push({y: r[0], f: [r]}); });
+  grupos.forEach(g => g.f.reverse());
+  const mv = v => v === 1 ? 'Sí' : v === 0 ? 'No' : '—';
+  return `<div class="section" id="sec-alcaldes"><div class="section-head"><h2>Alcaldes de ${esc(nombre)} desde 1979</h2><p>Quién ocupó la alcaldía en cada mandato. «Lista más votada» dice si la candidatura del alcalde fue la más votada en las elecciones de ese mandato; con «—» no se puede saber (listas independientes o sin identificar).</p></div>
+    <div class="tablewrap"><table class="data alc-t"><caption class="vh">Alcaldes de ${esc(nombre)} por mandato</caption>
+    <thead><tr><th scope="col">Mandato</th><th scope="col">Alcalde o alcaldesa</th><th scope="col">Lista</th><th scope="col">Toma de posesión</th><th scope="col">Cese</th><th scope="col">Lista más votada</th></tr></thead><tbody>
+    ${grupos.map(g => g.f.map((r, i) => { const L = alcLista(A, r);
+      return `<tr>${i === 0 ? `<th scope="row" rowspan="${g.f.length}">${g.y}-${g.y + 4}</th>` : ''}<td class="alc-n">${esc(r[1])}</td><td><span class="sw" style="background:${L.color}"></span>${esc(L.lab)}</td><td class="n">${r[3] ? fechaCorta(r[3]) : '—'}</td><td class="n">${r[4] ? fechaCorta(r[4]) : ''}</td><td>${mv(r[5])}</td></tr>`; }).join('')).join('')}
+    </tbody></table></div>
+    <p class="small muted">Fuente: Ministerio de Política Territorial, relación de alcaldes por mandato. Sin fecha de cese, el alcalde siguió hasta el final del mandato.</p></div>`;
 }
 
 /* ================================================================ vista: comparar */
@@ -2160,6 +2192,7 @@ async function viewFuentes(){
       <li><b>Ayuntamientos (1979-2023), diputaciones provinciales (1987-2023), cabildos insulares (1987-2023) y Congreso (1977-2023):</b> ficheros oficiales de resultados del Ministerio del Interior (área de descargas de <a href="https://infoelectoral.interior.gob.es/" target="_blank" rel="noopener">infoelectoral.interior.gob.es</a>), leídos directamente con el formato oficial de registros. Los ficheros de 2023 son los publicados por el Ministerio; los de 1977 a 2019 proceden de la copia íntegra de esos mismos ficheros que mantiene el proyecto <a href="https://github.com/JaimeObregon/infoelectoral" target="_blank" rel="noopener">infoelectoral</a> de Jaime Gómez-Obregón.</li>
       <li><b>Congreso, 1989 y 1993:</b> el Ministerio no ofrece ficheros de totales para esas dos elecciones; los escaños se obtienen de la relación oficial de candidatos electos, decodificada por el proyecto <a href="https://github.com/PucelaBits/listas-electorales" target="_blank" rel="noopener">listas-electorales</a> (licencia CC BY 4.0). No hay votos para esos dos años.</li>
       <li><b>Senado:</b> senadores electos según la relación oficial de candidatos de cada elección.</li>
+      <li><b>Alcaldes (mandatos 1979-2023):</b> relación de alcaldes por mandato del Ministerio de Política Territorial, con su lista, la toma de posesión y el cese. Se han corregido erratas de los ficheros (letras perdidas o mal codificadas, «/» por «ñ»), se ha puesto el nombre antes de los apellidos y, a los nombres de los mandatos antiguos, que vienen en mayúsculas y sin tildes, se les han puesto las tildes que esas palabras llevan casi siempre en su comunidad. «Lista más votada» compara la familia política de la lista del alcalde con la de la candidatura más votada en esas elecciones.</li>
       <li><b>Investiduras y mociones de censura:</b> archivo oficial del <a href="https://www.congreso.es/es/cem/sesiones-de-investidura" target="_blank" rel="noopener">Congreso de los Diputados</a>.</li>
       <li><b>Parlamentos autonómicos:</b> las elecciones autonómicas no las publica el Ministerio del Interior sino cada comunidad. Los escaños de las 201 elecciones autonómicas celebradas entre 1980 y 2026 se han recopilado de fuentes públicas (Wikipedia) y se ha comprobado que cada elección suma exactamente el tamaño de su cámara. Ceuta y Melilla sí son datos oficiales, porque sus asambleas se eligen en las elecciones municipales. Se marcan como «Recopilado».</li>
       <li><b>Juntas Generales vascas y consells de Mallorca, Menorca y Eivissa (2023):</b> resultados recopilados de fuentes públicas. El Consell de Formentera es dato oficial (se elige en las municipales).</li>
