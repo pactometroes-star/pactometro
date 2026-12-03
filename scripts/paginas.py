@@ -291,13 +291,22 @@ class Generador:
         for y, rs in grupos:
             for i, r in enumerate(rs):
                 lab, fm = A['l'][r[2]]
+                nom_html = esc(r[1]) if r[1] else '<span class="muted">Sin nombre en el registro</span>'
                 filas.append('<tr>' + (f'<th scope="row" rowspan="{len(rs)}">{y}-{y + 4}</th>' if i == 0 else '')
-                             + f'<td class="alc-n">{esc(r[1])}</td><td><span class="sw" style="background:{color(fm)}"></span>{esc(lab)}</td>'
+                             + f'<td class="alc-n">{nom_html}</td><td><span class="sw" style="background:{color(fm)}"></span>{esc(lab)}</td>'
                              + f'<td class="n">{fc(r[3]) or "—"}</td><td class="n">{fc(r[4])}</td><td>{ {1: "Sí", 0: "No"}.get(r[5], "—") }</td></tr>')
         tabla_a = ('<div class="tablewrap"><table class="data alc-t"><caption class="vh">Alcaldes de ' + esc(nombre) + ' por mandato</caption>'
                    '<thead><tr><th scope="col">Mandato</th><th scope="col">Alcalde o alcaldesa</th><th scope="col">Lista</th><th scope="col">Toma de posesión</th>'
                    '<th scope="col">Cese</th><th scope="col">Lista más votada</th></tr></thead><tbody>' + ''.join(filas) + '</tbody></table></div>'
                    '<p class="small muted">Fuente: Ministerio de Política Territorial, relación de alcaldes por mandato. Sin fecha de cese, el alcalde siguió hasta el final del mandato.</p>')
+        ext = (A or {}).get('x', {}).get(ine, [])
+        if ext:
+            items = []
+            for viejo, nom, hasta, como in ext:
+                al = ' '.join(f"Alcalde: {esc(r[1]) if r[1] else 'sin nombre en el registro'} ({esc(A['l'][r[2]][0])}), "
+                              + (f'del {fc(r[3])} al {fc(r[4])}.' if r[4] else f'desde el {fc(r[3])}.') for r in A['m'].get(viejo, []))
+                items.append(f'<li><b>{esc(nom)}</b>, municipio hasta {hasta[:4]}: {esc(como)}. {al}</li>')
+            tabla_a += f'<h3 class="h3 alc-ext-t">Antiguos municipios que hoy forman parte de {esc(nombre)}</h3><ul class="e-electos alc-ext">' + ''.join(items) + '</ul>'
         return seccion(f'Alcaldes de {nombre} desde 1979', tabla_a,
                        'Quién ocupó la alcaldía en cada mandato. «Lista más votada» dice si la candidatura del alcalde fue la más votada en las elecciones de ese mandato; '
                        'con «—» no se puede saber (listas independientes o sin identificar).', 'sec-alcaldes')

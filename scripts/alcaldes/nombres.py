@@ -44,6 +44,8 @@ def limpiar(s, C):
     s = re.sub(r'\b[A-Z](?: [A-Z]){3,}\b', lambda m: m.group(0).replace(' ', ''), s)   # J O S E P -> JOSEP
     s = ' '.join(s.split())
     s = re.sub(r'\bM\s*\.?\s*ª', 'Mª', s)                                          # M ª -> Mª
+    s = re.sub(r'Mª\.', 'Mª', s)
+    s = re.sub(r'(^|,\s*)(?:D\.?\s?ª|DÑA\.?|DOÑA|DON|D\.|Dña\.?|Doña|Don)\s+', r'\1', s, flags=re.I)   # Don, Doña, D., Dña.
     s = re.sub(r'(?<=[A-Za-zÁÉÍÓÚÑáéíóúñ])0|0(?=[A-Za-zÁÉÍÓÚÑáéíóúñ])', 'O', s)   # D0MINGO, CASTILL0, J0SE
     for a, b in ARREGLOS.items(): s = re.sub(r'\b%s\b' % a, b, s)
     def tilde(m):
@@ -232,3 +234,173 @@ def rotar(n, G, S):
     while i < len(t) - 1 and t[i].upper() in NOMBRE_PART: i += 1
     if i >= len(t): i = len(t) - 1
     return ' '.join(t[i:] + t[:i])
+
+
+# ---------------------------------------------------------------- una misma persona con grafías distintas en el mismo municipio
+# («María del Carmen Leyte Coello», «Mª Carmen Leyte Coello», «Carmen Leite Coello»): se agrupan y se igualan
+PART_CMP = {'DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'I', 'E', 'DA', 'DO', 'DAS', 'DOS'}
+ABREV = {'MA': 'MARIA', 'Mª': 'MARIA', 'FCO': 'FRANCISCO', 'FCA': 'FRANCISCA', 'FDO': 'FERNANDO', 'JUANJO': 'JUAN JOSE'}
+VARIANTES = {   # formas gallegas, catalanas y vascas del mismo nombre de pila
+    'XOSE': 'JOSE', 'XOAN': 'JUAN', 'XAN': 'JUAN', 'XERARDO': 'GERARDO', 'XESUS': 'JESUS', 'XAVIER': 'JAVIER', 'XABIER': 'JAVIER',
+    'XABI': 'JAVIER', 'XAQUIN': 'JOAQUIN', 'XURXO': 'JORGE', 'XOSEFA': 'JOSEFA', 'XULIO': 'JULIO', 'XAIME': 'JAIME',
+    'PASQUAL': 'PASCUAL', 'JOSEP': 'JOSE', 'JOAN': 'JUAN', 'JORDI': 'JORGE', 'LLUIS': 'LUIS', 'PERE': 'PEDRO', 'MIQUEL': 'MIGUEL',
+    'ANTONI': 'ANTONIO', 'VICENT': 'VICENTE', 'FRANCESC': 'FRANCISCO', 'ENRIC': 'ENRIQUE', 'JOAQUIM': 'JOAQUIN', 'MANEL': 'MANUEL',
+    'CARME': 'CARMEN', 'MERCE': 'MERCEDES', 'ESTEVE': 'ESTEBAN', 'ANDREU': 'ANDRES', 'BARTOMEU': 'BARTOLOME', 'GUILLEM': 'GUILLERMO',
+    'IÑAKI': 'IGNACIO', 'INAKI': 'IGNACIO', 'JOSU': 'JESUS', 'MIKEL': 'MIGUEL', 'JON': 'JUAN', 'PATXI': 'FRANCISCO', 'ANDONI': 'ANTONIO',
+    'JOSEBA': 'JOSE', 'KOLDO': 'LUIS', 'GORKA': 'JORGE', 'XABIER': 'JAVIER', 'IMANOL': 'MANUEL', 'ENEKO': 'IÑIGO',
+}
+
+
+def tokens_cmp(nombre):
+    s = re.sub(r'\([^)]*\)', ' ', nombre)
+    s = sin_tildes(s.upper().replace('Mª', 'MA ').replace('ª', ''))
+    t = [w for w in re.split(r'[\s\-.]+', s) if w]
+    out = []
+    for w in t:
+        w = re.sub(r'[^A-ZÑ]', '', w)
+        if not w or w in PART_CMP: continue
+        w = ABREV.get(w, w)
+        out.extend(VARIANTES.get(x, x) for x in w.split())
+    return out
+
+
+def lev(a, b):
+    if a == b: return 0
+    if abs(len(a) - len(b)) > 1: return 2
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def _apellido_igual(a, b):
+    return a == b or (min(len(a), len(b)) >= 4 and lev(a, b) <= 1)
+
+
+def _nombres_compatibles(ga, gb):
+    """Nombres de pila compatibles: uno contenido en el otro (con iniciales y variantes), o casi iguales."""
+    if not ga or not gb: return False
+    def cubre(corto, largo):
+        resto = list(largo)
+        for w in corto:
+            hit = next((x for x in resto if x == w or (len(w) == 1 and x.startswith(w)) or (len(x) == 1 and w.startswith(x))
+                        or (min(len(w), len(x)) >= 5 and lev(w, x) <= 1)), None)
+            if hit is None: return False
+            resto.remove(hit)
+        return True
+    return cubre(ga, gb) or cubre(gb, ga)
+
+
+def tokens_pegados(nombre):
+    """Como tokens_cmp, pero con las partículas pegadas al apellido que sigue («las Heras» = «Lasheras»)."""
+    s = re.sub(r'\([^)]*\)', ' ', nombre)
+    s = sin_tildes(s.upper().replace('Mª', 'MA ').replace('ª', ''))
+    t = [re.sub(r'[^A-ZÑ]', '', w) for w in re.split(r'[\s.]+', s)]
+    t = [w for w in t if w]
+    out, pend = [], ''
+    for w in t:
+        if w in ('DE', 'DEL', 'LA', 'LAS', 'LOS'): pend += w; continue
+        out.append(VARIANTES.get(ABREV.get(w, w), ABREV.get(w, w)) if not pend else pend + w); pend = ''
+    return [x for w in out for x in w.split()]
+
+
+def misma_persona(a, b):
+    if _misma(tokens_cmp(a), tokens_cmp(b)): return True
+    return _misma(tokens_pegados(a), tokens_pegados(b))
+
+
+def _misma(ta, tb):
+    if len(ta) < 2 or len(tb) < 2: return False
+    if ta == tb: return True
+    corto, largo = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+    if len(corto) >= 3 and largo[:len(corto)] == corto: return True          # falta el segundo apellido
+    if len(ta) >= 3 and len(tb) >= 3:
+        if _apellido_igual(ta[-1], tb[-1]) and _apellido_igual(ta[-2], tb[-2]):
+            return _nombres_compatibles(ta[:-2], tb[:-2])
+    return False
+
+
+MARIA = re.compile(r'^(María|Maria|Mª\.?|M\.|Ma\.?)[\s-]+(?:(?:del|de la|de las|de los|de)\s+)?', re.I)
+
+
+def con_maria(f):
+    return bool(MARIA.match(f))
+
+
+def forma_maria(f):
+    """«María del Carmen Leyte Coello» -> «Mª Carmen Leyte Coello» (si tras María viene otro nombre de pila)."""
+    m = MARIA.match(f)
+    resto = f[m.end():] if m else f
+    if len(unidades(resto.split())) < 3: return f        # solo «María» de nombre: se deja
+    return 'Mª ' + resto
+
+
+def _palabras(f):
+    return re.findall(r"[A-Za-zÁÉÍÓÚÜÑÀÈÌÒÙÇÏáéíóúüñàèìòùçï'·]+", f)
+
+
+def enriquecer(R, otras):
+    """Pone a las palabras de R las tildes con que aparecen en las otras grafías de la misma persona."""
+    con = {}
+    for f in otras:
+        for w in _palabras(f):
+            if re.search(r'[ÁÉÍÓÚÀÈÌÒÙáéíóúàèìòù]', w): con.setdefault(quitar_acentos(w).upper(), w)
+    def una(m):
+        w = m.group(0)
+        if re.search(r'[ÁÉÍÓÚÀÈÌÒÙáéíóúàèìòù]', w): return w
+        x = con.get(w.upper())
+        return ''.join(c2.lower() if c1.islower() else c2.upper() for c1, c2 in zip(w, x)) if x and len(x) == len(w) else w
+    return re.sub(r"[A-Za-zÁÉÍÓÚÜÑÀÈÌÒÙÇÏáéíóúüñàèìòùçï]+", una, R)
+
+
+def corregir_apellidos(R, otras, frec_ap):
+    """Si un apellido de R difiere en una letra del de otra grafía y aquel es raro y este corriente (Delgrado/Delgado), se corrige."""
+    tr = tokens_cmp(R)
+    for f in otras:
+        tf = tokens_cmp(f)
+        if len(tr) < 3 or len(tf) < 3: continue
+        for i in (-1, -2):
+            a, b = tr[i], tf[i]
+            if a != b and lev(a, b) == 1 and frec_ap.get(a, 0) < 5 and frec_ap.get(b, 0) >= 20 * max(frec_ap.get(a, 0), 1):
+                fw = next((w for w in _palabras(f) if quitar_acentos(sin_tildes(w)).upper() == b), None)
+                if fw:
+                    R = _cambiar_palabra(R, a, fw)
+                    tr = tokens_cmp(R)
+    return R
+
+
+def _cambiar_palabra(R, normal, nueva):
+    out, hecho = [], False
+    for w in re.split(r"(\s+|-)", R):
+        if not hecho and w and sin_tildes(w).upper() == normal:
+            out.append(nueva if not nueva.isupper() else nueva.capitalize()); hecho = True
+        else:
+            out.append(w)
+    return ''.join(out)
+
+
+def unificar(formas, frec_ap=None):
+    """formas: {grafía: (veces, último mandato, mandatos)}. Devuelve {grafía: grafía elegida} para las que cambian.
+    No junta dos grafías que aparecen en el mismo mandato (serían dos personas que se sucedieron)."""
+    frec_ap = frec_ap or {}
+    fs = list(formas)
+    grupos = []
+    for f in sorted(fs, key=lambda f: (-formas[f][0], -len(f))):
+        for g in grupos:
+            if all(misma_persona(f, h) and not (formas[f][2] & formas[h][2]) for h in g): g.append(f); break
+        else:
+            grupos.append([f])
+    cambio = {}
+    for g in grupos:
+        if len(g) < 2: continue
+        R = max(g, key=lambda f: (formas[f][0], len(f), formas[f][1]))
+        if any(con_maria(f) for f in g):
+            R = forma_maria(R) if con_maria(R) else (R if re.search(r'\bMar[ií]a\b|Mª', R) else forma_maria('María ' + R))
+        otras = [f for f in g if f != R]
+        R = corregir_apellidos(enriquecer(R, otras), otras, frec_ap)
+        for f in g:
+            if f != R: cambio[f] = R
+    return cambio

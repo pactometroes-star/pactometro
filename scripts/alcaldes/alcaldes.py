@@ -7,7 +7,7 @@ Escribe <salida_dir>/PP.json por provincia: {"p", "l": [[etiqueta, familia]], "m
 """
 import json, os, re, sys, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nombres import limpiar, ordenar, candidatos_giro, propio, clave, corpus, mejor_forma, diccionario_tildes, poner_tildes, frecuencias_nombre, orden_sin_coma, rotar, fijar_frecuencias
+from nombres import limpiar, ordenar, candidatos_giro, propio, clave, corpus, mejor_forma, diccionario_tildes, poner_tildes, frecuencias_nombre, orden_sin_coma, rotar, fijar_frecuencias, unificar, tokens_cmp
 
 DATA = '/home/claude/site/data'
 LOCAL = 'local'
@@ -29,6 +29,18 @@ LISTAS = {
     'NO CONSTA': ('No consta', LOCAL), 'P.RIOJANO': ('Partido Riojano', LOCAL), 'P.P.SO.': ('PPSO', LOCAL), 'PREX/CE': ('PREX-CE', LOCAL),
     'AxSI': ('AxSí', LOCAL), 'AHORA': ('Ahora', LOCAL), 'AHORA DECIDE': ('Ahora Decide', LOCAL), 'GANEMOS': ('Ganemos', LOCAL),
     'GUANYEM': ('Guanyem', LOCAL), 'CONTIGO': ('Contigo', LOCAL), 'COMPROMISO CON ARAGÓN': ('Compromiso con Aragón', LOCAL), 'EL PI': ('El Pi', LOCAL),
+}
+# Municipios que ya no existen y que no tienen resultados en la web: se muestran en la página del municipio del que hoy forman parte,
+# con su fecha de extinción. Fuentes: «Variaciones de los municipios de España desde 1842» (Ministerio de Administraciones Públicas, 2008)
+# y los reales decretos citados (BOE).
+EXTINGUIDOS = {
+    '09081': ('Castil de Lences', '09272', '1979-07-27', 'se incorporó a Poza de la Sal (BOE del 27-7-1979)'),
+    '09187': ('Junta de Río de Losa', '09908', '1981-03-09', 'se fusionó con otros municipios en el nuevo de Valle de Losa (9-3-1981)'),
+    '09188': ('Junta de San Martín de Losa', '09908', '1981-03-09', 'se fusionó con otros municipios en el nuevo de Valle de Losa (9-3-1981)'),
+    '40137': ('El Muyo', '40170', '1979-07-27', 'se incorporó a Riaza (Real Decreto 1822/1979, de 8 de junio; BOE del 27-7-1979)'),
+    '40147': ('El Negredo', '40170', '1979-07-27', 'se incorporó a Riaza (Real Decreto 1822/1979, de 8 de junio; BOE del 27-7-1979)'),
+    '42138': ('Peñalcázar', '42148', '1980-02-07', 'se incorporó a Quiñonería (Real Decreto 3090/1979, de 17 de diciembre; BOE del 7-2-1980)'),
+    '19315': ('Villacadima', '19065', '1980-11-27', 'se incorporó a Cantalojas (Real Decreto 2562/1980, de 31 de julio; BOE del 27-11-1980)'),
 }
 SIN_PARTIDO = {'Otros', 'No adscrito', 'Coalición electoral', 'Comisión gestora', 'No consta'}   # no dicen qué lista era
 
@@ -53,6 +65,8 @@ def mas_votada(lab, fam, rec, cands):
 
 def main(casados, salida):
     A = json.load(open(casados))
+    for x in A:
+        if not x['ine'] and x['ine6'][:5] in EXTINGUIDOS: x['ine'] = x['ine6'][:5]
     C = corpus(x['nombre'] for x in A)
     # 1) limpiar y ordenar nombres
     for x in A:
@@ -109,11 +123,27 @@ def main(casados, salida):
         if x['_n'] and x['ine']:
             k = x.get('_k') or clave(x['_n'])
             x['_f'] = propio(poner_tildes(mejor_forma(formas[x['ine']][k]), TIL.get(CA.get(x['ine'][:2]), {})))
+    # 3b) una misma persona escrita de varias formas en el mismo municipio («María del Carmen», «Mª Carmen», «Carmen»; «Xosé»/«José»;
+    #     sin el segundo apellido; erratas de una letra): se iguala a la grafía más repetida, con «Mª» si alguna lleva María
+    porm = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, set()]))
+    frec_ap = collections.Counter()
+    for x in A:
+        if x.get('_f'):
+            c = porm[x['ine']][x['_f']]; c[0] += 1; c[1] = max(c[1], x['m']); c[2].add(x['m'])
+            t = tokens_cmp(x['_f'])
+            if len(t) >= 3: frec_ap.update(t[-2:])
+    igualados = 0
+    for ine, fs in porm.items():
+        cambio = unificar({f: tuple(v) for f, v in fs.items()}, frec_ap)
+        for x in A:
+            if x['ine'] == ine and x.get('_f') in cambio: x['_f'] = cambio[x['_f']]; igualados += 1
+    for x in A:
+        if x['ine'] and not x.get('_f'): x['_f'] = ''          # sin nombre en el fichero
     json.dump([[x['m'], x['ine'], x['_orig'], x.get('_f')] for x in A if x.get('_orig')], open(os.path.join(salida, '..', 'girados.json'), 'w'), ensure_ascii=False)
     # 4) por provincia
     P = collections.defaultdict(lambda: collections.defaultdict(list))
     for x in A:
-        if x['ine'] and x.get('_f'): P[x['ine'][:2]][x['ine']].append(x)
+        if x['ine'] and '_f' in x: P[x['ine'][:2]][x['ine']].append(x)
     os.makedirs(salida, exist_ok=True)
     resumen = collections.Counter()
     for prov, muns in sorted(P.items()):
@@ -132,9 +162,14 @@ def main(casados, salida):
                 resumen['mv=' + str(mv)] += 1
                 filas.append([x['m'], x['_f'], idx[(lab, fam)], x['pos'], x['baja'], mv])
             out[ine] = filas
-        json.dump({'p': prov, 'l': labs, 'm': out}, open(f'{salida}/{prov}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+        ext = collections.defaultdict(list)
+        for viejo, (nom, nuevo, hasta, como) in EXTINGUIDOS.items():
+            if viejo[:2] == prov and viejo in out: ext[nuevo].append([viejo, nom, hasta, como])
+        datos = {'p': prov, 'l': labs, 'm': out}
+        if ext: datos['x'] = dict(ext)
+        json.dump(datos, open(f'{salida}/{prov}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
         resumen['municipios'] += len(out); resumen['filas'] += sum(len(v) for v in out.values())
-    print(dict(resumen), '| girados sin coma', girados, '| nombres completados', completados, file=sys.stderr)
+    print(dict(resumen), '| girados sin coma', girados, '| nombres completados', completados, '| filas igualadas', igualados, file=sys.stderr)
 
 
 if __name__ == '__main__':
