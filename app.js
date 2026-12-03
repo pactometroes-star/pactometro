@@ -652,10 +652,10 @@ function Pactometro(cfg){
     const base = q.toString();
     return [base, extra].filter(Boolean).join('&');
   }
-  const enlaceEscenario = () => { const qq = consultaEscenario(); return 'https://pactometro.es' + location.pathname + (qq ? '?' + qq : ''); };
+  const enlaceEscenario = () => { const qq = consultaEscenario(); return 'https://pactometro.es' + ((cfg.compartir && cfg.compartir.path) || location.pathname) + (qq ? '?' + qq : ''); };
   function codigoInsertar(){
     const qq = consultaEscenario().replace(/(^|&)eleccion=[^&]*/, '').replace(/^&/, '');
-    const src = 'https://pactometro.es/widget/?i=' + encodeURIComponent(rutaActual()) + (qq ? '&' + qq : '');
+    const src = 'https://pactometro.es/widget/?i=' + encodeURIComponent((cfg.compartir && cfg.compartir.ruta) || rutaActual()) + (qq ? '&' + qq : '');
     const tit = (cfg.exportar && cfg.exportar.institucion) || 'pactómetro.es';
     return `<iframe src="${src}" title="Pactómetro: ${esc(tit)}" width="100%" height="480" style="border:0;max-width:680px" loading="lazy"></iframe>`;
   }
@@ -2217,11 +2217,17 @@ async function viewInicio(){
   document.title = 'Resultados elecciones generales 29N: escaños, pactos y mayorías · Pactómetro';
   app.className = 'home';
   app.innerHTML = `
-  <section class="h-hero" aria-labelledby="h-titulo"><div class="wrap">
-    ${avisoElecciones()}
+  <section class="h-pacto" aria-labelledby="h-titulo"><div class="wrap">
+    <div class="page-head"><span class="eyebrow">Elecciones generales del 29 de noviembre de 2026</span><h1 id="h-titulo">Pactómetro del 29-N</h1>
+      <p class="lede">¿Quién puede gobernar? Marca el voto de cada partido y comprueba si el candidato logra la investidura: 176 síes en la primera votación o más síes que noes en la segunda.</p></div>
+    <div class="sheet pad" id="h-pacto-slot"><p class="loading">Cargando el pactómetro…</p></div>
+    <p class="small muted h-pacto-src" id="h-pacto-src"></p>
+    <div class="h-pacto-links"><a class="btn lg solid" href="#29n">Diputados y senadores electos</a><a class="btn lg ghost" href="#directo">Votos y participación</a><a class="btn lg ghost" href="#congreso-simulador">Simulador: cambia los escaños</a></div>
+  </div></section>
+  <section class="h-hero h-busca" aria-labelledby="h-buscar"><div class="wrap">
     <div class="h-intro">
-      <h1 class="h-title" id="h-titulo">¿Quién puede gobernar?</h1>
-      <p class="h-lede">Calculadora de pactos y mayorías: suma los escaños de los partidos y comprueba si llegan a la mayoría absoluta en el Congreso, los parlamentos autonómicos, las diputaciones, los cabildos y los más de 8.000 ayuntamientos de España, con los resultados oficiales desde 1977.</p>
+      <h2 class="h-title h-title-2" id="h-buscar">¿Quién puede gobernar en tu ayuntamiento?</h2>
+      <p class="h-lede">Calculadora de pactos y mayorías: suma los escaños de los partidos y comprueba si llegan a la mayoría absoluta en los parlamentos autonómicos, las diputaciones, los cabildos y los más de 8.000 ayuntamientos de España, con los resultados oficiales desde 1977.</p>
       <form class="h-search" id="h-search" role="search" autocomplete="off" novalidate>
         <label for="h-q">Busca tu ayuntamiento, tu diputación o tu parlamento</label>
         <div class="h-sbox">
@@ -2235,26 +2241,13 @@ async function viewInicio(){
       </form>
       <div class="h-try"><span>Prueba con</span>${INICIO_EJEMPLOS.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
     </div>
-    <div class="h-demo" role="group" aria-labelledby="h-demo-t">
-      <div class="h-demo-head"><h2 id="h-demo-t">Pruébalo con el Congreso</h2><span>Escaños del 23 de julio de 2023</span></div>
-      <div class="h-hemi" id="h-hemi"><p class="loading">Cargando el Congreso…</p></div>
-      <p class="h-status" id="h-status" aria-live="polite"></p>
-      <div class="h-chips" id="h-chips" role="group" aria-label="Partidos del Congreso: púlsalos para sumar sus escaños"></div>
-      <p class="h-demo-src" id="h-demo-src" hidden></p>
-      <div class="h-demo-foot"><a href="#congreso" id="h-demo-link">Abrir el pactómetro del Congreso</a><button class="btn ghost" type="button" id="h-vaciar" hidden>Vaciar la suma</button></div>
-    </div>
   </div></section>
-  <section class="h-band" aria-labelledby="h-29n"><div class="wrap">
+  <section class="h-band" aria-labelledby="h-gob"><div class="wrap">
     <div class="h-band-top">
-      <div class="h-band-txt"><h2 id="h-29n">Calendario del 29-N</h2><p>De la disolución de las Cortes a la constitución de las nuevas. La campaña va del 13 al 27 de noviembre y el domingo 29 se vota de 9:00 a 20:00, hora local.</p></div>
-      <div class="h-band-acts">
-        ${encPromo() ? `<a class="btn lg btn-l" href="#encuesta">${encModo() === 'previa' ? 'Ver la encuesta' : 'Responder la encuesta'}</a>` : ''}
-        <a class="btn lg ${encPromo() ? 'btn-o' : 'btn-l'}" href="#congreso-simulador">Simular el 29-N</a>
-        <a class="btn lg btn-o" href="#29n">Calendario completo y cómo se vota</a>
-        <a class="btn lg btn-o" href="#congreso-disolucion">El Congreso al disolverse</a>
-      </div>
+      <div class="h-band-txt"><h2 id="h-gob">De las urnas al nuevo Gobierno</h2><p>Las nuevas Cortes se constituyen el 23 de diciembre. Después, el Rey consulta a los grupos y propone un candidato a la investidura.</p></div>
+      <div class="h-band-acts"><a class="btn lg btn-l" href="/29n/#sec-calendario">Calendario completo</a></div>
     </div>
-    <ol class="h-cal" id="h-cal" aria-label="Calendario electoral"></ol>
+    <ol class="h-cal" id="h-cal" aria-label="Calendario hasta el nuevo Gobierno"></ol>
   </div></section>
   <section class="h-sec" aria-labelledby="h-niveles"><div class="wrap">
     <div class="h-sec-head"><h2 id="h-niveles">Del Congreso a tu ayuntamiento</h2><p>Cada institución tiene su propia mayoría absoluta: la mitad de sus miembros más uno. Elige dónde quieres calcularla.</p></div>
@@ -2305,97 +2298,23 @@ async function viewInicio(){
   iniciarCuenta();
   mapaInicio(app.querySelector('#h-mapa'));
   const aviso = (el, txt) => e => { console.error(e); if (el) el.innerHTML = `<p class="small muted">${txt} Recarga la página para intentarlo de nuevo.</p>`; };
-  // la demo de la portada muestra el resultado del 29-N en cuanto hay escrutinio
-  Promise.all([load('generales.json'), ahoraReal().getTime() >= DIRECTO_DESDE ? datosDirecto().catch(() => null) : null]).then(([G, C]) => {
-    DemoCongreso(G, app.querySelector('.h-demo'), C);
+  // lo primero de la portada: el pactómetro del Congreso salido del 29-N (el mismo de /congreso/)
+  load('generales.json').then(G => {
+    const slot = app.querySelector('#h-pacto-slot'); if (!slot || !slot.isConnected) return;
+    const data = G.congreso[ULT_GEN], partidos = data.r.map(rowToParty), keys = Object.keys(G.congreso).sort();
+    slot.innerHTML = '';
+    slot.appendChild(Pactometro({total: 350, partidos, regla: 'congreso', preset: presetLargest(partidos),
+      presetNota: 'Empieza con la candidatura más votada a favor. Usa las combinaciones de abajo para probar mayorías.',
+      editable: false, votosValidos: data.votantes - data.nulos, recuento: recuentoDe(data), compartir: {path: '/congreso/', ruta: 'congreso'},
+      exportar: {institucion: 'Congreso de los Diputados', eleccion: 'Elecciones del 29 de noviembre de 2026', fecha: data.fecha, fuente: 'oficial', archivo: 'congreso-' + ULT_GEN, provincias: data.provincias,
+        historico: keys.slice().reverse().map(k => ({eleccion: 'Generales ' + LEYENDA_ELECCION(k), fecha: G.congreso[k].fecha, total: 350, r: G.congreso[k].r, rc: recuentoDe(G.congreso[k])}))}}));
+    if (data.nota) app.querySelector('#h-pacto-src').textContent = data.nota;
     ganadoresCongreso(G, app.querySelector('#h-wins'), app.querySelector('#h-l1'));
-    calendarioInicio(G, app.querySelector('#h-cal'));
-  }).catch(aviso(app.querySelector('#h-hemi'), 'No se pudo cargar el Congreso.'));
+  }).catch(aviso(app.querySelector('#h-pacto-slot'), 'No se pudo cargar el pactómetro.'));
+  calendarioInicio(app.querySelector('#h-cal'));
   load('autonomicas.json').then(A => autonomiasInicio(A, app.querySelector('#h-auto'))).catch(aviso(app.querySelector('#h-auto'), 'No se pudieron cargar los parlamentos.'));
   load('locales.json').then(L => localesInicio(L, app.querySelector('#h-pick'), app.querySelector('#h-l3'))).catch(aviso(app.querySelector('#h-pick'), 'No se pudo cargar la lista.'));
   Promise.all([load('municipios.json'), load('resumen.json')]).then(([M, R]) => ciudadesInicio(M, R, app.querySelector('#h-cities'), app.querySelector('#h-l4'))).catch(aviso(app.querySelector('#h-cities'), 'No se pudieron cargar los municipios.'));
-}
-
-// Hemiciclo del Congreso: los partidos elegidos se colocan a la izquierda con su color y el resto pasa a gris.
-// Muestra el resultado del 29-N (D, escrutinio provisional) en cuanto lo hay; si no, la última elección general.
-function DemoCongreso(G, box, D){
-  if (!box || !box.isConnected) return;
-  const ult = Object.keys(G.congreso).sort((a, b) => G.congreso[a].fecha.localeCompare(G.congreso[b].fecha)).pop();   // newest general election
-  const e = G.congreso[ult];
-  const dir = D && Array.isArray(D.partidos) && D.partidos.some(p => +p.esc > 0);
-  let total, P;
-  if (dir){
-    total = 350;
-    const col = {}; G.congreso['2023'].r.concat(G.disolucion.r).forEach(r => { if (!col[norm(niceSig(r[0]))]) col[norm(niceSig(r[0]))] = r[2]; }); col[norm('Frente Amplio')] = '#e5007e';
-    P = D.partidos.filter(p => +p.esc > 0).map((p, i) => ({id: 'p' + i, sig: niceSig(p.sig), nom: p.nom || '', color: /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : (col[norm(niceSig(p.sig))] || '#8a8f98'), esc: +p.esc})).sort((a, b) => b.esc - a.esc);
-    box.querySelector('#h-demo-t').textContent = 'Pactómetro del 29-N: resultados';
-    box.querySelector('.h-demo-head span').textContent = 'Escrutinio provisional al ' + fmtEscr(+D.escrutado || 0);
-    const src = box.querySelector('#h-demo-src'), lk = box.querySelector('#h-demo-link');
-    src.textContent = 'Escaños del escrutinio provisional de las elecciones generales del 29 de noviembre de 2026. Suma los de los partidos que quieras y comprueba si llegan a 176.';
-    src.hidden = false;
-    lk.href = '#directo'; lk.textContent = 'Ver los resultados del 29-N y probar pactos';
-  } else {
-    total = e.escanos || 350;
-    P = e.r.filter(r => r[5] > 0).map((r, i) => ({id: 'p' + i, sig: niceSig(r[0]), nom: r[1] ? nice(r[1]) : '', color: r[2], esc: r[5]})).sort((a, b) => b.esc - a.esc);
-    box.querySelector('.h-demo-head span').textContent = 'Escaños del ' + fecha(e.fecha);
-  }
-  const maj = Math.floor(total / 2) + 1;
-  const sel = [];
-  const $h = box.querySelector('#h-hemi'), $st = box.querySelector('#h-status'), $ch = box.querySelector('#h-chips'), $vac = box.querySelector('#h-vaciar');
-  const {pos, rad} = seatLayout(total);
-  const cx = 200, cy = 204, S = 192 / 1.75, r = Math.max(1.3, rad * S * .84);
-  const Rmin = Math.min(...pos.map(q => q[1])), Rmax = Math.max(...pos.map(q => q[1]));
-  let svg = `<svg viewBox="0 0 400 222" aria-hidden="true" focusable="false">`;
-  pos.forEach(([a, R]) => {
-    const x = cx + R * Math.cos(a) * S, y = cy - R * Math.sin(a) * S;
-    svg += `<circle class="hs" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r.toFixed(2)}" style="--d:${((Math.PI - a) / Math.PI * .6 + (R - Rmin) * .12).toFixed(3)}s"/>`;
-  });
-  const am = (pos[maj - 1][0] + pos[maj][0]) / 2, pt = R => [cx + R * Math.cos(am) * S, cy - R * Math.sin(am) * S];
-  const [x0, y0] = pt(Rmin - rad * 1.6), [x1, y1] = pt(Rmax + rad * 1.8);
-  svg += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>`;
-  svg += `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="${Math.min(72, Rmin * S * .76).toFixed(1)}" font-weight="800" style="font-variation-settings:'wdth' 125;letter-spacing:-.03em">${maj}</text>`;
-  svg += `<text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="13" style="fill:var(--muted)">escaños para la mayoría absoluta</text></svg>`;
-  $h.innerHTML = svg; $h.classList.add('intro');
-  setTimeout(() => $h.classList.remove('intro'), 1700);
-  const svgEl = $h.querySelector('svg'), seats = [...svgEl.querySelectorAll('.hs')];
-  $ch.innerHTML = P.map(p => `<button type="button" class="hchip" data-id="${p.id}" aria-pressed="false"${p.nom && norm(p.nom) !== norm(p.sig) ? ` title="${esc(p.nom)}"` : ''}>${ICO_OK}<span class="dot" style="background:${p.color}" aria-hidden="true"></span>${esc(p.sig)}<span class="n">${p.esc}<span class="vh"> escaños</span></span></button>`).join('');
-  const byId = id => P.find(p => p.id === id);
-  function paint(){
-    const on = new Set(sel);
-    const order = sel.map(byId).concat(P.filter(p => !on.has(p.id)));
-    let i = 0;
-    for (const p of order) for (let k = 0; k < p.esc && i < seats.length; k++, i++){
-      seats[i].style.fill = !sel.length || on.has(p.id) ? p.color : 'var(--seat-empty)';
-      seats[i].dataset.p = p.id;
-    }
-    for (; i < seats.length; i++) seats[i].style.fill = 'var(--seat-empty)';
-    const s = sel.reduce((a, id) => a + byId(id).esc, 0), quien = esc(listaY(sel.map(id => byId(id).sig))), verbo = sel.length > 1 ? 'suman' : 'tiene';
-    $st.innerHTML = !sel.length ? `Pulsa los partidos para sumar sus escaños. Para gobernar hacen falta <b>${maj}</b> de ${total}.`
-      : s >= maj ? `<span class="pill on">Mayoría absoluta</span>${quien} ${verbo} <b>${s}</b> escaños, ${s === maj ? 'justo los necesarios' : `${s - maj} más de los necesarios`}.`
-      : `${quien} ${verbo} <b>${s}</b> escaños. Faltan <b>${maj - s}</b> para la mayoría absoluta.`;
-    $ch.querySelectorAll('.hchip').forEach(b => b.setAttribute('aria-pressed', on.has(b.dataset.id)));
-    $vac.hidden = !sel.length;
-  }
-  function resaltar(id){
-    svgEl.classList.toggle('dim', !!id);
-    seats.forEach(c => c.classList.toggle('hi', !!id && c.dataset.p === id));
-  }
-  // with a mouse, hovering a party shows where its seats are; a click clears it so the sum is visible at once
-  let pausa = null;
-  $ch.addEventListener('click', ev => {
-    const b = ev.target.closest('.hchip'); if (!b) return;
-    const i = sel.indexOf(b.dataset.id);
-    if (i >= 0) sel.splice(i, 1); else sel.push(b.dataset.id);
-    pausa = b.dataset.id; resaltar(null); paint();
-  });
-  $ch.addEventListener('pointerover', ev => {
-    if (ev.pointerType !== 'mouse') return;
-    const b = ev.target.closest('.hchip'), id = b ? b.dataset.id : null;
-    if (id !== pausa){ pausa = null; resaltar(id); }
-  });
-  $ch.addEventListener('pointerleave', () => { pausa = null; resaltar(null); });
-  $vac.addEventListener('click', () => { sel.length = 0; paint(); $ch.querySelector('.hchip').focus(); });
-  paint();
 }
 
 function ganadoresCongreso(G, box, txt){
@@ -2438,29 +2357,29 @@ function ciudadesInicio(M, R, ul, txt){
   txt.textContent = `Los ${miles(M.municipios.length)} municipios con resultados y todas sus elecciones municipales desde 1979.${m23 ? ` En 2023 se eligieron ${miles(m23.concejales)} concejales.` : ''}`;
 }
 
-function calendarioInicio(G, ol){
-  const c = (G && G.convocatoria) || {};
-  const campana = c.campana || ['2026-11-13', '2026-11-27'];
-  const items = [
-    {ini: c.decreto_boe || '2026-10-06', t: 'Disolución de las Cortes'},
-    {ini: campana[0], fin: campana[1], t: `Campaña electoral, hasta el ${+campana[1].slice(8)} de noviembre`},
-    {ini: '2026-11-22', t: 'Cierra la encuesta de pactómetro.es, a las 20:00'},     // misma fecha que ENC.cierre
-    {ini: '2026-11-28', t: 'Jornada de reflexión'},
-    {ini: c.fecha_eleccion || '2026-11-29', t: 'Votación, de 9:00 a 20:00'},
-    {ini: c.constitucion_cortes || '2026-12-23', t: 'Se constituyen las nuevas Cortes'},
-  ];
+function calendarioInicio(ol){
+  if (!ol) return;
+  const CORTO = {'Elecciones': 'Elecciones generales', 'Escrutinio general': 'Escrutinio general y proclamación de los electos',
+    'Constitución de las Cortes': 'Se constituyen el Congreso y el Senado', 'Consultas del Rey': 'Consultas del Rey con los grupos',
+    'Debate de investidura': 'Investidura: 176 síes o, 48 horas después, más síes que noes', 'Nuevo Gobierno': 'Nombramiento del presidente y del Gobierno'};
+  const items = CAL_GOBIERNO.filter(c => CORTO[c[2]]).map(([ini, fin, t]) => ({ini, fin, t: CORTO[t]}));
   const dia = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const ahora = ahoraReal().getTime();
-  const siguiente = items.findIndex(it => ahora < dia(it.ini).getTime());
+  const siguiente = items.findIndex(it => !it.ini || ahora < dia(it.ini).getTime());
   ol.innerHTML = items.map((it, i) => {
-    const ini = dia(it.ini).getTime(), fin = dia(it.fin || it.ini).getTime() + 864e5;
-    const nxt = items[i + 1] ? dia(items[i + 1].ini).getTime() : null;
-    const estado = ahora >= fin ? 'past' : ahora >= ini ? 'past now' : i === siguiente ? 'next' : '';
-    const f = nxt === null ? 0 : ahora >= nxt ? 100 : ahora <= ini ? 0 : 100 * (ahora - ini) / (nxt - ini);
-    const hoy = nxt !== null && ahora > ini && ahora < nxt;
-    const [, mm, dd] = it.ini.split('-').map(Number);
+    const sig = items[i + 1];
+    let estado = i === siguiente ? 'next' : '', f = 0, hoy = false, cuando = 'Sin fecha todavía';
+    if (it.ini){
+      const ini = dia(it.ini).getTime(), fin = dia(it.fin || it.ini).getTime() + 864e5;
+      const nxt = sig && sig.ini ? dia(sig.ini).getTime() : null;
+      estado = ahora >= fin ? 'past' : ahora >= ini ? 'past now' : estado;
+      f = nxt === null ? 0 : ahora >= nxt ? 100 : ahora <= ini ? 0 : 100 * (ahora - ini) / (nxt - ini);
+      hoy = nxt !== null && ahora > ini && ahora < nxt;
+      const [, m1, d1] = it.ini.split('-').map(Number);
+      cuando = it.fin ? `${d1} al ${+it.fin.slice(8)} de ${MESES[+it.fin.slice(5, 7) - 1]}` : `${d1} de ${MESES[m1 - 1]}`;
+    }
     const extra = estado.includes('now') ? ' (hoy)' : estado === 'next' ? ' (lo próximo)' : estado === 'past' ? ' (ya pasó)' : '';
-    return `<li class="${estado}" style="--f:${f.toFixed(1)}%">${hoy ? '<span class="hoy" aria-hidden="true">Hoy</span>' : ''}<time datetime="${it.ini}">${dd} de ${MESES[mm - 1]}</time><span class="d">${esc(it.t)}<span class="vh">${extra}</span></span></li>`;
+    return `<li class="${estado}" style="--f:${f.toFixed(1)}%">${hoy ? '<span class="hoy" aria-hidden="true">Hoy</span>' : ''}${it.ini ? `<time datetime="${it.ini}">${cuando}</time>` : `<span class="t">${cuando}</span>`}<span class="d">${esc(it.t)}<span class="vh">${extra}</span></span></li>`;
   }).join('');
 }
 

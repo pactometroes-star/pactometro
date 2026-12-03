@@ -567,6 +567,17 @@ table.cmp-gen td{text-align:right}
 .h-live-list li{display:flex;align-items:center;gap:7px;font-size:17px}
 .h-live-list i{width:12px;height:12px;border-radius:3px}
 .h-live-acts{margin-top:6px}
+.h-pacto > .wrap{display:grid;gap:14px;padding-block:clamp(18px,2.6vw,32px) clamp(32px,4.5vw,56px)}
+.h-pacto .page-head{margin-bottom:6px}
+.h-pacto-src{margin:0;max-width:90ch}
+.h-pacto-src:empty{display:none}
+.h-pacto-links{display:flex;flex-wrap:wrap;gap:10px}
+.h-hero.h-busca{border-top:1px solid var(--rule)}
+.h-busca > .wrap{grid-template-columns:minmax(0,1fr);padding-block:clamp(32px,4.5vw,60px)}
+.h-busca .h-intro{max-width:780px}
+.h-title-2{font-size:clamp(32px,3.9vw,52px);line-height:1.02}
+.h-cal .t{font-weight:700;font-size:15px;color:#fff}
+.h-cal li.past .t{color:#93a3ba}
 .h-band{background:var(--band);color:#fff}
 .h-band > .wrap{padding-block:clamp(38px,5.5vw,68px);display:grid;gap:clamp(30px,4vw,48px)}
 .h-band :focus-visible{outline-color:#fff}
