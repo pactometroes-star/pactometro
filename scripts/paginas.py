@@ -898,9 +898,16 @@ class Generador:
             fams.append(w[3] or 'local')
             provs.append((nombre, self.url_prov(p), esc(f'· {N.sig(w[0])}, {w[5]} de {pv["escanos"]}')))
         auto, fams_a = [], []
+        fg = os.path.join(self.D, 'gobiernos.json')
+        GB = json.load(open(fg, encoding='utf-8')) if os.path.exists(fg) else {}
         for k in sorted(self.A, key=lambda k: self.A[k]['n']):
             a = self.A[k]
             e = a['elecciones'][-1]
+            g = (GB.get(k) or {}).get('actual')
+            if g:   # el color del mapa es el del partido del presidente
+                fams_a.append(g[2] or 'local')
+                auto.append((a['n'], f'/parlamento/{k}/', esc(f'· gobierna {g[1]} ({g[0]})')))
+                continue
             w = sorted(e['r'], key=lambda r: (-r[5], -(r[4] or 0)))[0]
             fams_a.append(w[3] or 'local')
             auto.append((a['n'], f'/parlamento/{k}/', esc(f'· {fecha(e["fecha"])}: {N.sig(w[0])}, {w[5]} de {e["escanos"]}')))
@@ -912,7 +919,7 @@ class Generador:
                            'y las municipales desde 1979: pulsa cualquier lugar para ver su resultado.')
                 + seccion('Quién ganó cada provincia el 29-N', enlaces(provs, 'enlaces col3'),
                           f"Elecciones generales del {fecha(e23['fecha'])}: candidatura con más diputados en cada provincia. " + cuentas(fams, 'diputados', 'provincias'))
-                + seccion('Parlamentos autonómicos', enlaces(auto, 'enlaces col2'), 'Candidatura con más escaños tras las últimas elecciones de cada comunidad. ' + cuentas(fams_a, 'escaños', 'parlamentos'))
+                + seccion('Comunidades autónomas', enlaces(auto, 'enlaces col2'), 'Partido del presidente de cada comunidad. ' + cuentas(fams_a, 'escaños', 'parlamentos').replace('Con más escaños', 'Presidencias'))
                 + seccion('Ayuntamientos', enlaces([('Buscar un municipio', '/ayuntamientos/', ''), ('Diputaciones, cabildos y consells', '/locales/', '')]),
                           f'Elecciones municipales de 2023, en {fmt(len(ay["m"]))} municipios con resultados. ' + cuentas(fams_m, 'concejales', 'municipios'))
                 + '<p class="small muted">Límites: © Instituto Geográfico Nacional (CC BY 4.0), vía es-atlas. Resultados: Ministerio del Interior; autonómicas recopiladas de fuentes públicas.</p>')
