@@ -851,6 +851,9 @@ function badge(fuente){
     ? '<span class="badge compilado" title="Resultados recopilados de fuentes públicas y verificados (sumas de escaños)">Recopilado</span>'
     : '<span class="badge" title="Ficheros oficiales del Ministerio del Interior o del Congreso">Dato oficial</span>';
 }
+// Pactómetro del 29-N: de partida votan sí PP, Vox y UPN (132 + 52 + 2 = 186 escaños)
+const PRESET_29N = ['pp', 'vox', 'upn'];
+const PRESET_29N_NOTA = 'Empieza con PP, Vox y UPN a favor (186 escaños). Cambia el voto de cada partido para probar otras mayorías.';
 function presetByFam(partidos, siFams, absFams = []){
   const pr = {};
   partidos.forEach(p => { if (siFams.includes(p.fam)) pr[p.id] = 'si'; else if (absFams.includes(p.fam)) pr[p.id] = 'abs'; });
@@ -925,6 +928,9 @@ async function viewCongreso(modo, clave){
     if (k === '2023'){
       preset = presetByFam(partidos, ['psoe', 'sumar', 'erc', 'junts', 'bildu', 'pnv', 'bng', 'cc']);
       presetNota = 'Votación real de la investidura de Pedro Sánchez (16-11-2023): 179 sí y 171 no.';
+    } else if (k === ULT_GEN){
+      preset = presetByFam(partidos, PRESET_29N);
+      presetNota = PRESET_29N_NOTA;
     } else {
       preset = presetLargest(partidos);
       presetNota = 'Empieza con la candidatura más votada a favor. Usa las combinaciones de abajo para probar mayorías.';
@@ -2343,8 +2349,8 @@ async function viewInicio(){
     const slot = app.querySelector('#h-pacto-slot'); if (!slot || !slot.isConnected) return;
     const data = G.congreso[ULT_GEN], partidos = data.r.map(rowToParty), keys = Object.keys(G.congreso).sort();
     slot.innerHTML = '';
-    slot.appendChild(Pactometro({total: 350, partidos, regla: 'congreso', preset: presetLargest(partidos),
-      presetNota: 'Empieza con la candidatura más votada a favor. Usa las combinaciones de abajo para probar mayorías.',
+    slot.appendChild(Pactometro({total: 350, partidos, regla: 'congreso', preset: presetByFam(partidos, PRESET_29N),
+      presetNota: PRESET_29N_NOTA,
       editable: false, votosValidos: data.votantes - data.nulos, recuento: recuentoDe(data), compartir: {path: '/congreso/', ruta: 'congreso'},
       exportar: {institucion: 'Congreso de los Diputados', eleccion: 'Elecciones del 29 de noviembre de 2026', fecha: data.fecha, fuente: 'oficial', archivo: 'congreso-' + ULT_GEN, provincias: data.provincias,
         historico: keys.slice().reverse().map(k => ({eleccion: 'Generales ' + LEYENDA_ELECCION(k), fecha: G.congreso[k].fecha, total: 350, r: G.congreso[k].r, rc: recuentoDe(G.congreso[k])}))}}));
@@ -2644,6 +2650,7 @@ async function viewDirecto(){
 // (scripts/build_dist.py). Se dibuja aquí en SVG, sin bibliotecas.
 const PROV_CCAA = {"01": "14", "02": "07", "03": "17", "04": "01", "05": "08", "06": "10", "07": "04", "08": "09", "09": "08", "10": "10", "11": "01", "12": "17", "13": "07", "14": "01", "15": "11", "16": "07", "17": "09", "18": "01", "19": "07", "20": "14", "21": "01", "22": "02", "23": "01", "24": "08", "25": "09", "26": "16", "27": "11", "28": "12", "29": "01", "30": "15", "31": "13", "32": "11", "33": "03", "34": "08", "35": "05", "36": "11", "37": "08", "38": "05", "39": "06", "40": "08", "41": "01", "42": "08", "43": "09", "44": "02", "45": "07", "46": "17", "47": "08", "48": "14", "49": "08", "50": "02", "51": "18", "52": "19"};   // provincia → comunidad (códigos del Ministerio); lo pone build_dist.py
 const MUNICIPALES = ['2023', '2019', '2015', '2011', '2007', '2003', '1999', '1995', '1991', '1987', '1983', '1979'];
+const ALC_MANDATOS = ['2019', '2015', '2011', '2007', '2003', '1999', '1995', '1991', '1987', '1983', '1979'];   // mandatos con alcaldes en data/mapa/alc-AAAA.json (falta 2023-2027)
 const AUTONOMICAS_CORTE = ['2023', '2019', '2015', '2011', '2007', '2003', '1999', '1995', '1991', '1987', '1983'];
 const PROV_ISLAS = ['07', '35', '38'];                                    // un consell o un cabildo por isla
 const PROV_JJGG = {'01': 'araba', '48': 'bizkaia', '20': 'gipuzkoa'};
@@ -2689,7 +2696,7 @@ function mapaFicha(r, o){
   const hay = r.rows.some(x => x[5] > 0);
   return `<div class="mapa-ficha-top"><span class="eyebrow">${esc(o.eyebrow)}</span><button type="button" class="mapa-x" data-mapa="resumen" aria-label="Quitar la selección y volver al resumen de España" title="Volver al resumen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
     <h2 id="mapa-panel-t" tabindex="-1">${esc(r.n)}</h2>${o.sub ? `<p class="small muted">${o.sub}</p>` : ''}${o.extra || ''}
-    ${hay ? `${r.sig ? `<p class="mapa-gana"><i style="background:${famColor(r.fam)}"></i><span>${mapaFraseGana(r, o.unidad.toLowerCase())}</span></p>` : ''}${miniBar(r.rows, r.total)}${mapaTablaFicha(r, o.unidad)}`
+    ${hay ? `${r.gob ? `<p class="small">${mapaFraseGana(r, o.unidad.toLowerCase())}</p>` : r.sig ? `<p class="mapa-gana"><i style="background:${famColor(r.fam)}"></i><span>${mapaFraseGana(r, o.unidad.toLowerCase())}</span></p>` : ''}${miniBar(r.rows, r.total)}${mapaTablaFicha(r, o.unidad)}`
       : `<p class="muted">${esc(o.vacio || r.nota || 'No hay datos de esta elección.')}</p>`}
     ${o.nota ? `<p class="small muted">${o.nota}</p>` : ''}
     ${o.enlaces && o.enlaces.length ? `<div class="mapa-acts">${o.enlaces.map(([h, t], i) => `<a class="btn${i ? ' ghost' : ''}" href="${h}">${esc(t)}</a>`).join('')}</div>` : ''}`;
@@ -2708,7 +2715,16 @@ function mapaCuentas(m, soloMay){
   const c = {}; m.regiones.forEach(r => { if (r.fam && (!soloMay || r.may)) c[r.fam] = (c[r.fam] || 0) + 1; });
   return Object.keys(c).sort((a, b) => c[b] - c[a] || (a === 'local') - (b === 'local')).map(f => [f, c[f]]);
 }
-const mapaFraseCuentas = (m, unidad) => { const c = mapaCuentas(m); return c.length ? `Con más ${unidad}: ${listaY(c.slice(0, 6).map(([f, n]) => `${famCorto(f)} en ${miles(n)}`))}${c.length > 6 ? ' y otras' : ''}.` : ''; };
+const mapaFraseCuentas = (m, unidad) => { const c = mapaCuentas(m); return c.length ? `${m.gobierno ? (m.nivel === 'ayuntamientos' ? 'Alcaldías' : 'Presidencias') : 'Con más ' + unidad}: ${listaY(c.slice(0, 6).map(([f, n]) => `${famCorto(f)} en ${miles(n)}`))}${c.length > 6 ? ' y otras' : ''}.` : ''; };
+// línea del partido que gobierna (presidente autonómico o alcalde) para la ficha
+function mapaGobiernoHTML(r){
+  if (!r.gob || !r.fam) return '';
+  const quien = r.persona ? `<b>${esc(r.persona)}</b> (${esc(r.sig)}${r.inferido ? `: el registro lo anota como «${esc(r.inferido)}» y esa lista tenía mayoría absoluta` : ''})` : `gobierno de ${esc(r.sig)} en funciones`;
+  const cargo = r.cargo || 'Gobierna';
+  const desde = r.desde ? `, desde el ${fechaCorta(r.desde)}` : '';
+  const luego = (r.cambios || []).length ? `; después, ${r.cambios.map(([l, n, d]) => `${esc(n)} (${esc(l)})${d ? ' desde el ' + fechaCorta(d) : ''}`).join('; ')}` : '';
+  return `<p class="mapa-gana"><i style="background:${famColor(r.fam)}"></i><span>${cargo}: ${quien}${desde}${luego}.${r.gnota ? ' ' + esc(r.gnota) : ''}</span></p>`;
+}
 
 async function mapaGeneral(k){
   const [geo, G] = await Promise.all([mapaGeo('espana.json'), load('generales.json')]);
@@ -2730,26 +2746,32 @@ async function mapaGeneral(k){
   return m;
 }
 async function mapaComunidades(k){
-  const [geo, A] = await Promise.all([mapaGeo('espana.json'), load('autonomicas.json')]);
+  const [geo, A, GB] = await Promise.all([mapaGeo('espana.json'), load('autonomicas.json'), load('gobiernos.json').catch(() => null)]);
   const porCa = {}; Object.values(A).forEach(a => { if (a.ccaa) porCa[a.ccaa] = a; });
   const opciones = [['ultimas', 'Últimas elecciones'], ...AUTONOMICAS_CORTE.map(y => [y, `Tras las autonómicas de ${y}`])];
   if (!opciones.some(o => o[0] === k)) k = 'ultimas';
   const corte = k === 'ultimas' ? '9999' : k + '-07-01', capa = geo.capas.comunidades;
   const regiones = capa.ids.map((id, i) => {
     const a = porCa[id], els = a ? a.elecciones.filter(x => x.fecha < corte) : [], e = els[els.length - 1];
-    return mapaRegion({id, n: a ? a.n : id, lugar: a ? a.n : id, d: capa.d[i], rows: e ? ordenarFilas(e.r) : [], total: e ? e.escanos : 0, a, e,
+    const r = mapaRegion({id, n: a ? a.n : id, lugar: a ? a.n : id, d: capa.d[i], rows: e ? ordenarFilas(e.r) : [], total: e ? e.escanos : 0, a, e,
       ultima: !!e && e === a.elecciones[a.elecciones.length - 1], nota: a && !e ? `Sus primeras elecciones fueron en ${a.elecciones[0].fecha.slice(0, 4)}.` : ''});
+    // color: partido del presidente (gobiernos.json): el gobierno de hoy en «Últimas elecciones»; si no, el que salió de esa elección
+    const gb = a && GB && own(GB, a.id), g = gb && e && (k === 'ultimas' ? gb.actual : (own(gb.e, e.fecha) || (r.ultima ? gb.actual : null)));
+    if (g && g[2]) Object.assign(r, {gob: true, cargo: 'Presidencia', sig: g[1], persona: g[0], gnota: g[3] || '', may: !!r.may && r.fam === g[2], fam: g[2]});
+    return r;
   });
   const m = {nivel: 'comunidades', el: k, opciones, etiqueta: k === 'ultimas' ? 'Últimas elecciones autonómicas' : `Tras las autonómicas de ${k}`, corto: k === 'ultimas' ? 'últimas elecciones' : `tras las autonómicas de ${k}`, geo, regiones,
     unidad: 'escaños', irA: 'Comunidad', leyenda: 'Candidatura con más escaños en cada parlamento', lugares: 'parlamentos'};
+  if (regiones.some(r => r.gob)) Object.assign(m, {gobierno: true, leyenda: 'Partido del presidente de cada comunidad', lugares: 'comunidades'});
   m.resumen = () => `<span class="eyebrow">17 parlamentos y 2 asambleas</span><h2 id="mapa-panel-t" tabindex="-1">${esc(m.etiqueta)}</h2>
     <p class="small">${esc(mapaFraseCuentas(m, 'escaños'))}</p>
+    ${m.gobierno ? `<p class="small">El color es el del partido del presidente de cada comunidad: ${k === 'ultimas' ? 'el gobierno de hoy' : 'el que salió elegido tras esas elecciones'}, gane o no su partido las elecciones. En Ceuta y Melilla, el alcalde-presidente.</p>` : ''}
     <p class="small">${k === 'ultimas' ? 'Cada comunidad con su última elección: las fechas no coinciden, porque Andalucía, Cataluña, Galicia, el País Vasco y algunas más votan en su propio calendario.' : `Cada comunidad con el parlamento que tenía en junio de ${k}, tras las elecciones autonómicas de mayo. Las que votan en otro calendario muestran su elección anterior.`} Pulsa una comunidad para ver su parlamento.</p>
     <div class="mapa-acts"><a class="btn" href="#autonomias">Todos los parlamentos</a></div>`;
   m.enlace = r => r.a ? `#auto-${r.a.id}${r.e && !r.ultima ? '.' + r.e.fecha : ''}` : '';
   m.ficha = r => !r.e ? mapaFicha(r, {eyebrow: 'Comunidad autónoma', unidad: 'Escaños', enlaces: r.a ? [[`#auto-${r.a.id}`, `${r.a.camara}: todas sus elecciones`]] : []})
     : mapaFicha(r, {eyebrow: `${r.a.camara} · ${fecha(r.e.fecha)}`, sub: `${r.total} escaños · mayoría absoluta ${Math.floor(r.total / 2) + 1}`, unidad: 'Escaños',
-      extra: r.ultima && r.a.gobierno && r.a.gobierno.presidente ? `<p class="small">Presidencia: <b>${esc(r.a.gobierno.presidente)}</b></p>` : '',
+      extra: r.gob ? mapaGobiernoHTML(r) : r.ultima && r.a.gobierno && r.a.gobierno.presidente ? `<p class="small">Presidencia: <b>${esc(r.a.gobierno.presidente)}</b></p>` : '',
       nota: r.e.fuente === 'compilada' ? 'Resultado recopilado de fuentes públicas.' : '',
       enlaces: [[`#auto-${r.a.id}${r.ultima ? '' : '.' + r.e.fecha}`, `${r.a.camara}: pactos y elecciones`]]});
   return m;
@@ -2797,8 +2819,8 @@ async function mapaProvincias(k){
   return m;
 }
 async function mapaAyuntamientos(k){
-  if (!MUNICIPALES.includes(k)) k = MUNICIPALES[0];
-  const [geo, W, M] = await Promise.all([mapaGeo('municipios.json'), load(`mapa/ayto-${k}.json`), load('municipios.json')]);
+  if (!MUNICIPALES.includes(k)) k = ALC_MANDATOS[0] || MUNICIPALES[0];   // de partida, el último mandato con alcaldes
+  const [geo, W, M, AL] = await Promise.all([mapaGeo('municipios.json'), load(`mapa/ayto-${k}.json`), load('municipios.json'), ALC_MANDATOS.includes(k) ? load(`mapa/alc-${k}.json`).catch(() => null) : null]);
   if (!M._ine){ M._ine = {}; M.municipios.forEach(r => { M._ine[r[0]] = r; }); }
   const capa = geo.capas.municipios;
   const regiones = capa.ids.map((id, i) => {
@@ -2807,35 +2829,48 @@ async function mapaAyuntamientos(k){
     if (w){ const c = W.c[w[0]] || ['', 'local'], f = w[3] || 0;   // f: 1 concejo abierto, 2 empate en concejales
       Object.assign(r, {sig: niceSig(c[0]), fam: c[1] || 'local', esc: w[1], total: w[2], abierto: !!(f & 1), empate: !!(f & 2), may: !!(f & 1) || w[1] > w[2] / 2}); }
     else r.nota = ix ? `Sin resultados en las municipales de ${k}` : 'Territorio compartido por varios municipios';
+    // color: partido del alcalde que salió elegido tras esas elecciones (Ministerio de Política Territorial)
+    const al = AL && own(AL.m, id);
+    if (al){ const [li, nom, pos, inf] = al[0]; let [lab, fam] = AL.l[li] || ['', 'local'];
+      // el registro solo dice «Coalición electoral» u «Otros» y una lista tuvo mayoría absoluta: su color (de ella sale el alcalde)
+      const inferido = inf && inf[1] ? lab : '';
+      if (inferido){ lab = niceSig(inf[0]); fam = inf[1]; }
+      Object.assign(r, {gob: true, cargo: 'Alcaldía', sig: lab, inferido, persona: nom || 'sin nombre en el registro', desde: pos, cambios: al.slice(1).map(x => [(AL.l[x[0]] || [''])[0], x[1] || 'sin nombre', x[2]]),
+        may: !!r.abierto || (!!r.may && r.fam === fam), fam: fam || 'local'}); }
+    else if (AL && ix){ r.fam = null; r.nota = `Sin datos del alcalde del mandato ${k}-${+k + 4}`; }
     return r;
   });
-  const m = {nivel: 'ayuntamientos', el: k, opciones: MUNICIPALES.map(y => [y, `Municipales de ${y}`]), etiqueta: `Elecciones municipales de ${k}`, corto: `municipales de ${k}`, geo, regiones,
+  const m = {nivel: 'ayuntamientos', el: k, opciones: MUNICIPALES.map(y => [y, ALC_MANDATOS.includes(y) ? `Alcaldes ${y}-${+y + 4}` : `Municipales de ${y} (alcaldes pendientes)`]), etiqueta: `Elecciones municipales de ${k}`, corto: `municipales de ${k}`, geo, regiones,
     unidad: 'concejales', irA: 'Provincia', leyenda: 'Candidatura con más concejales en cada municipio', lugares: 'municipios'};
+  if (AL) Object.assign(m, {gobierno: true, leyenda: 'Partido del alcalde en cada municipio', etiqueta: `Alcaldes tras las municipales de ${k}`, corto: `alcaldes del mandato ${k}-${+k + 4}`});
   const conDatos = regiones.filter(r => r.fam).length;
-  m.resumen = () => `<span class="eyebrow">${miles(conDatos)} municipios con resultados</span><h2 id="mapa-panel-t" tabindex="-1">Municipales de ${k}</h2>
+  m.resumen = () => `<span class="eyebrow">${miles(conDatos)} municipios ${AL ? 'con alcalde en los datos' : 'con resultados'}</span><h2 id="mapa-panel-t" tabindex="-1">${AL ? `Alcaldes del mandato ${k}-${+k + 4}` : `Municipales de ${k}`}</h2>
     <p class="small">${esc(mapaFraseCuentas(m, 'concejales'))}</p>
-    <p class="small">El color es el de la candidatura con más concejales, que no siempre gobierna: si nadie tiene mayoría absoluta, el alcalde sale de la votación de investidura. Amplía el mapa y pulsa tu municipio, o elígelo en las listas de arriba.</p>
+    <p class="small">${AL ? 'El color es el del partido del alcalde que salió elegido tras las elecciones, gane o no su lista; si cambió durante el mandato, la ficha lo dice. Cuando el registro solo dice «Coalición electoral» u «Otros», se usa el color de la lista que tuvo mayoría absoluta, de la que sale el alcalde; si ninguna la tuvo, va en gris, como los independientes. Fuente: Ministerio de Política Territorial.'
+      : `Los alcaldes del mandato ${k}-${+k + 4} aún no están en pactómetro.es: aquí el color es el de la candidatura con más concejales, que no siempre gobierna. Elige un año anterior para ver el partido de cada alcalde.`} Amplía el mapa y pulsa tu municipio, o elígelo en las listas de arriba.</p>
     <div class="mapa-acts"><a class="btn" href="#ayuntamientos">Buscar un municipio</a></div>`;
   m.enlace = r => r.ix ? `#mun-${r.id}${r.fam && String(r.ix[3]) !== k ? '.' + k : ''}` : '';
   m.ficha = async r => {
-    const pv = PROV_NOMBRE[r.prov] || '', base = {eyebrow: `${pv} · Municipales de ${k}`, unidad: 'Concejales'};
+    const pv = PROV_NOMBRE[r.prov] || '', base = {eyebrow: `${pv} · Municipales de ${k}`, unidad: 'Concejales', extra: mapaGobiernoHTML(r)};
     if (!r.ix) return mapaFicha(r, {...base, eyebrow: pv, vacio: 'Territorio compartido por varios municipios: no tiene ayuntamiento propio.'});
     const todas = [`#mun-${r.id}`, `${r.n}: todas sus elecciones`];
-    if (!r.fam) return mapaFicha(r, {...base, vacio: `No hay resultados de ${r.n} en las municipales de ${k}.`, enlaces: [todas]});
+    if (!r.fam) return mapaFicha(r, {...base, vacio: r.nota || `No hay resultados de ${r.n} en las municipales de ${k}.`, enlaces: [todas]});
     const P = await load('mun/' + r.prov + '.json'), mm = P.m[r.id], rec = mm && own(mm.e, k);
     if (!rec) return mapaFicha(r, {...base, enlaces: [todas]});
     const ult = Object.keys(mm.e).sort().pop();
     const f = {...r, rows: ordenarFilas(rec[6].map(([ci, v, s]) => { const c = P.c[ci]; return [c[0], c[1], c[2], c[3], v, s]; })), total: rec[1]};
     const abierto = rec[0] === 'C' || rec[1] < 2;
-    return mapaFicha(f, {...base, unidad: abierto ? 'Electos' : 'Concejales',
+    return mapaFicha(f, {...base, unidad: abierto ? 'Electos' : 'Concejales', extra: mapaGobiernoHTML(r),
       sub: (abierto ? 'Concejo abierto' : `${rec[1]} concejales · mayoría absoluta ${Math.floor(rec[1] / 2) + 1}`) + (r.ix[4] ? ` · ${fmt(r.ix[4])} habitantes` : ''),
       enlaces: [[`#mun-${r.id}${k === ult ? '' : '.' + k}`, `${r.n}: pactos y elecciones`]]});
   };
   return m;
 }
 const mapaNivel = (nivel, el) => nivel === 'comunidades' ? mapaComunidades(el) : nivel === 'provincias' ? mapaProvincias(el) : nivel === 'ayuntamientos' ? mapaAyuntamientos(el) : mapaGeneral(el);
-const mapaTextoRegion = (m, r) => r.fam ? `${r.n}: ${r.sig}, ${r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total} ${m.unidad}`}${r.empate ? ', empate en escaños' : r.may ? ', mayoría absoluta' : ''}` : `${r.n}: ${r.nota || 'sin datos'}`;
-const mapaTipHTML = (m, r) => `<strong>${esc(r.n)}</strong>${r.fam ? `${esc(r.sig)} · ${r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total} ${m.unidad}`}${r.empate ? ' (empate en escaños; más votada)' : r.may && !r.abierto ? ' (mayoría absoluta)' : ''}` : esc(r.nota || 'Sin datos')}`;
+const mapaTextoRegion = (m, r) => r.gob && r.fam ? `${r.n}: gobierna ${r.sig}${r.persona ? ` (${r.persona})` : ''}${r.may && !r.abierto ? ', con mayoría absoluta' : ''}`
+  : r.fam ? `${r.n}: ${r.sig}, ${r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total} ${m.unidad}`}${r.empate ? ', empate en escaños' : r.may ? ', mayoría absoluta' : ''}` : `${r.n}: ${r.nota || 'sin datos'}`;
+const mapaTipHTML = (m, r) => r.gob && r.fam ? `<strong>${esc(r.n)}</strong>${esc(r.sig)}${r.persona ? ` · ${esc(r.persona)}` : ''}${(r.cambios || []).length ? ' (cambió en el mandato)' : ''}`
+  : `<strong>${esc(r.n)}</strong>${r.fam ? `${esc(r.sig)} · ${r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total} ${m.unidad}`}${r.empate ? ' (empate en escaños; más votada)' : r.may && !r.abierto ? ' (mayoría absoluta)' : ''}` : esc(r.nota || 'Sin datos')}`;
 
 // Zoom and pan of an SVG group: buttons, Ctrl + wheel (and trackpad pinch), drag with the mouse, two fingers on a
 // touch screen (one finger still scrolls the page), keyboard. State in map units: scale k, translation x, y.
@@ -2963,8 +2998,8 @@ async function viewMapa(){
         <div class="mapa-pie">
           <div class="mapa-ley-cab"><p class="mapa-ley-t" id="mapa-ley-t"></p><label class="mapa-may"><input type="checkbox" id="mapa-may"${st.may ? ' checked' : ''}> Solo mayorías absolutas</label></div>
           <div class="mapa-ley" id="mapa-ley" role="group" aria-labelledby="mapa-ley-t"></div>
-          <p class="small muted" id="mapa-ayuda">Pulsa una candidatura de la leyenda para ver solo dónde ganó. Amplía con + y −, con Ctrl y la rueda del ratón o pellizcando con dos dedos, y arrastra para moverte; con el teclado, sobre el mapa: + y − para ampliar, flechas para moverte y 0 para ver toda España.</p>
-          <p class="small muted">Límites: © <a href="https://www.ign.es/" target="_blank" rel="noopener">Instituto Geográfico Nacional<span class="vh"> (se abre en una pestaña nueva)</span></a> (CC BY 4.0), vía es-atlas. Resultados: Ministerio del Interior; autonómicas, juntas generales y consells de 2023 recopilados de fuentes públicas.</p>
+          <p class="small muted" id="mapa-ayuda">Pulsa un partido de la leyenda para ver solo sus lugares. Amplía con + y −, con Ctrl y la rueda del ratón o pellizcando con dos dedos, y arrastra para moverte; con el teclado, sobre el mapa: + y − para ampliar, flechas para moverte y 0 para ver toda España.</p>
+          <p class="small muted">Límites: © <a href="https://www.ign.es/" target="_blank" rel="noopener">Instituto Geográfico Nacional<span class="vh"> (se abre en una pestaña nueva)</span></a> (CC BY 4.0), vía es-atlas. Resultados: Ministerio del Interior; autonómicas, juntas generales y consells de 2023 recopilados de fuentes públicas. Alcaldes: Ministerio de Política Territorial; presidentes autonómicos: recopilados de fuentes públicas.</p>
         </div>
       <section class="mapa-panel sheet pad" id="mapa-panel" aria-labelledby="mapa-panel-t"><h2 id="mapa-panel-t" class="vh">Resultado</h2><p class="muted">Cargando el mapa…</p></section>
     </div>
@@ -3011,7 +3046,7 @@ async function viewMapa(){
     const ocultas = !st.leyendaToda && c.length > 12 ? c.length - 10 : 0;
     if (ocultas) c = c.filter(([f], i) => i < 10 || f === st.filtro);
     mod.regiones.forEach(r => { if (!r.fam){ if (r.tipo === 'sin') sd++; else nd++; } else if (!r.may) nm++; });
-    $('#mapa-ley-t').textContent = `${st.may ? mod.leyenda.replace(/^Candidatura con más \S+/, 'Mayorías absolutas') : mod.leyenda} · ${mod.corto}`;
+    $('#mapa-ley-t').textContent = `${st.may ? (mod.gobierno ? 'Gobiernos con mayoría absoluta' : mod.leyenda.replace(/^Candidatura con más \S+/, 'Mayorías absolutas')) : mod.leyenda} · ${mod.corto}`;
     $('#mapa-ley').innerHTML = c.map(([f, n]) => `<button type="button" class="mapa-ley-b" data-f="${esc(f)}" aria-pressed="${st.filtro === f}"><i style="background:${famColor(f)}"></i>${esc(famCorto(f))}<b>${miles(n)}<span class="vh"> ${mod.lugares}</span></b></button>`).join('')
       + (ocultas ? `<button type="button" class="mapa-ley-mas" data-mapa="leyenda" aria-expanded="false">${ocultas} más</button>` : st.leyendaToda && mapaCuentas(mod, st.may).length > 12 ? '<button type="button" class="mapa-ley-mas" data-mapa="leyenda" aria-expanded="true">Ver menos</button>' : '')
       + (st.may && nm ? `<span class="mapa-ley-x"><i class="nm"></i>Sin mayoría absoluta<b>${miles(nm)}</b></span>` : '')
@@ -3023,7 +3058,7 @@ async function viewMapa(){
     mod.regiones.forEach((r, i) => paths[i].classList.toggle('dim', !!st.filtro && r.fam !== st.filtro));
     app.querySelectorAll('.mapa-ley-b').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === st.filtro)));
     const n = st.filtro ? mod.regiones.filter(r => r.fam === st.filtro).length : 0;
-    $('#mapa-estado').textContent = st.filtro ? `Resaltados los ${miles(n)} ${mod.lugares} donde ${famCorto(st.filtro)} tiene más ${mod.unidad}.` : 'Se muestran todas las candidaturas.';
+    $('#mapa-estado').textContent = st.filtro ? `Resaltados los ${miles(n)} ${mod.lugares} donde ${mod.gobierno ? 'gobierna ' + famCorto(st.filtro) : famCorto(st.filtro) + ' tiene más ' + mod.unidad}.` : 'Se muestran todos los partidos.';
   }
   let munDe = null;   // province whose municipalities fill the second list
   function opciones(){
@@ -3091,7 +3126,7 @@ async function viewMapa(){
     }
     rs = rs.slice().sort((a, b) => a.lugar.localeCompare(b.lugar, 'es'));
     box.innerHTML = `<div class="tablewrap"><table class="data"><caption class="vh">${esc(mod.leyenda)} · ${esc(mod.etiqueta)}</caption><thead><tr><th scope="col">${esc(mod.irA === 'Provincia' && mod.nivel === 'ayuntamientos' ? 'Municipio' : mod.irA)}</th><th scope="col">Candidatura con más ${mod.unidad}</th><th scope="col" class="n">${mayus(mod.unidad)}</th></tr></thead><tbody>
-      ${rs.map(r => { const h = mod.enlace(r); return `<tr><td>${h ? `<a href="${h}">${esc(r.n)}</a>` : esc(r.n)}</td><td>${r.fam ? `<span class="sw" style="background:${famColor(r.fam)}"></span>${esc(r.sig)}${r.may && !r.abierto ? ' <span class="small muted">(mayoría absoluta)</span>' : ''}` : `<span class="muted">${esc(r.nota || 'Sin datos')}</span>`}</td><td class="n">${r.fam ? (r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total}`) : '—'}</td></tr>`; }).join('')}</tbody></table></div>`;
+      ${rs.map(r => { const h = mod.enlace(r); return `<tr><td>${h ? `<a href="${h}">${esc(r.n)}</a>` : esc(r.n)}</td><td>${r.fam ? `<span class="sw" style="background:${famColor(r.fam)}"></span>${esc(r.sig)}${r.gob && r.persona ? ` · ${esc(r.persona)}` : ''}${r.may && !r.abierto ? ' <span class="small muted">(mayoría absoluta)</span>' : ''}` : `<span class="muted">${esc(r.nota || 'Sin datos')}</span>`}</td><td class="n">${r.fam ? (r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total}`) : '—'}</td></tr>`; }).join('')}</tbody></table></div>`;
   }
   async function cargar(o = {}){
     const n = ++cargaN, aviso = setTimeout(() => { $('#mapa-carga').hidden = false; }, 150);
@@ -3151,7 +3186,7 @@ async function viewMapa(){
     if (st.filtro && st.may && !mod.regiones.some(r => r.fam === st.filtro && r.may)) st.filtro = null;
     mod.regiones.forEach((r, i) => pintar(paths[i], r)); leyenda(); guardarURL();
     const n = mod.regiones.filter(r => r.may).length;
-    $('#mapa-estado').textContent = st.may ? `Mayoría absoluta en ${miles(n)} de ${miles(mod.regiones.filter(r => r.fam).length)} ${mod.lugares}.` : 'Se muestra la candidatura con más escaños en cada lugar.';
+    $('#mapa-estado').textContent = st.may ? `Mayoría absoluta en ${miles(n)} de ${miles(mod.regiones.filter(r => r.fam).length)} ${mod.lugares}.` : mod.gobierno ? 'Se muestra el partido que gobierna en cada lugar.' : 'Se muestra la candidatura con más escaños en cada lugar.';
   });
   $('#mapa-ley').addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (b) filtrar(b.dataset.f); });
   app.querySelector('.mapa-zoom').addEventListener('click', ev => {
