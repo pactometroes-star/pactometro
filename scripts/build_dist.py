@@ -42,8 +42,10 @@ gen = Generador(DATA, js)
 js = (js.replace('__ACTUALIZADO_ISO__', HOY.isoformat()).replace('__ACTUALIZADO__', f'{HOY.day} de {MESES[HOY.month - 1]} de {HOY.year}')
         .replace('__SLUG_PROV__', json.dumps(gen.slug_prov, ensure_ascii=False, sort_keys=True))
         .replace('__PROV_NOMBRE__', json.dumps(gen.prov_n, ensure_ascii=False, sort_keys=True))
-        .replace('__PROV_CCAA__', json.dumps(gen.M['prov_ccaa'], ensure_ascii=False, sort_keys=True)))
-assert '__ACTUALIZADO' not in js and '__SLUG_PROV__' not in js and '__PROV_NOMBRE__' not in js and '__PROV_CCAA__' not in js
+        .replace('__PROV_CCAA__', json.dumps(gen.M['prov_ccaa'], ensure_ascii=False, sort_keys=True))
+        # logos de los partidos (scripts/logos.py): {id: [ancho, alto, transparente]}
+        .replace('__LOGOS__', open(os.path.join(SITE, 'logos', 'logos.json'), encoding='utf-8').read().strip()))
+assert '__ACTUALIZADO' not in js and '__SLUG_PROV__' not in js and '__PROV_NOMBRE__' not in js and '__PROV_CCAA__' not in js and '__LOGOS__' not in js
 
 # Content Security Policy (GitHub Pages can't send headers, so it goes in a <meta>). Only our own scripts run
 # (no inline code); the poll and the election night may only talk to Google Apps Script.
@@ -109,7 +111,8 @@ def documento(pg):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#051e3e">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 {ICONOS}
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -184,7 +187,8 @@ os.makedirs(os.path.join(DIST, 'data', 'mapa'), exist_ok=True)
 for y, d in gen.mapa_ayuntamientos().items():
     json.dump(d, open(os.path.join(DIST, 'data', 'mapa', f'ayto-{y}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
-shutil.copytree(os.path.join(SITE, 'fonts'), os.path.join(DIST, 'fonts'))   # self-hosted Archivo and Ibarra Real Nova (OFL)
+shutil.copytree(os.path.join(SITE, 'fonts'), os.path.join(DIST, 'fonts'), ignore=shutil.ignore_patterns('ibarra-*', 'OFL-Ibarra*'))   # self-hosted Archivo (OFL)
+shutil.copytree(os.path.join(SITE, 'logos'), os.path.join(DIST, 'logos'), ignore=shutil.ignore_patterns('*.json'))   # party logos sent by the owner
 for f in ['logo.png', 'logo-oscuro.png', 'icono-32.png', 'icono-48.png', 'icono-64.png', 'icono-96.png', 'icono-144.png', 'icono-192.png', 'icono-512.png',
           'apple-touch-icon.png', 'og-image.png', 'og-encuesta.png', 'og-simulador.png']:
     shutil.copy(os.path.join(BRAND, f), os.path.join(DIST, 'img', f))
@@ -192,7 +196,7 @@ shutil.copy(os.path.join(BRAND, 'favicon.ico'), os.path.join(DIST, 'favicon.ico'
 shutil.copy(os.path.join(SITE, 'config.js'), os.path.join(DIST, 'config.js'))
 json.dump({
     'name': 'pactómetro.es', 'short_name': 'pactómetro', 'lang': 'es', 'start_url': '/', 'display': 'standalone',
-    'background_color': '#f2f4f7', 'theme_color': '#051e3e',
+    'background_color': '#ffffff', 'theme_color': '#000000',
     'icons': [{'src': '/img/icono-192.png', 'sizes': '192x192', 'type': 'image/png'},
               {'src': '/img/icono-512.png', 'sizes': '512x512', 'type': 'image/png'}],
 }, open(os.path.join(DIST, 'site.webmanifest'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

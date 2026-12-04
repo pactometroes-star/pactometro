@@ -357,7 +357,7 @@ class Generador:
             txt = (f"Elecciones generales del {fecha(e['fecha'])} ({leg(e)}). {esc(N.sig(ganador[0]))} obtuvo {ganador[5]} de los 350 escaños"
                    + (f" con {fmt(ganador[4])} votos" if ganador[4] else '') + f".{part} " + frase_pactos(rows, 350, N))
             cont = (migas_html([('Inicio', '/'), ('Congreso', '/congreso/'), (f'Generales {nombre(k)}', path)])
-                    + cabecera('Congreso de los Diputados · 350 escaños · mayoría absoluta 176', f"Elecciones generales del {fecha(e['fecha'])}" if k in (ULT, '2023') else f'Elecciones generales de {nombre(k)}', txt)
+                    + cabecera('Congreso de los Diputados: 350 escaños, mayoría absoluta de 176', f"Elecciones generales del {fecha(e['fecha'])}" if k in (ULT, '2023') else f'Elecciones generales de {nombre(k)}', txt)
                     + seccion('Resultados por candidatura', tabla(rows, N, validos, caption=f'Resultados de las elecciones generales de {nombre(k)}'),
                               'Totales nacionales oficiales del Ministerio del Interior.' if e.get('fuente') == 'oficial' else esc(e.get('nota') or ''))
                     + (seccion('Resultados por provincia', enlaces([(self.prov_n[pc], self.url_prov(pc), esc(f"· {N.sig(sorted(pv['r'], key=lambda r: (-r[5], -(r[4] or 0)))[0][0])}, {sorted(pv['r'], key=lambda r: -r[5])[0][5]} de {pv['escanos']}"))
@@ -379,14 +379,14 @@ class Generador:
         d = G['disolucion']
         rows = sorted(d['r'], key=lambda r: -r[5])
         cont = (migas_html([('Inicio', '/'), ('Congreso', '/congreso/'), ('Al disolverse las Cortes', '/congreso/disolucion/')])
-                + cabecera('Congreso de los Diputados · 350 escaños', 'Composición al disolverse las Cortes',
+                + cabecera('Congreso de los Diputados, 350 escaños', 'Composición al disolverse las Cortes',
                            f"Así estaba el Congreso cuando se disolvieron las Cortes, el 6 de octubre de 2026, con los cambios de la legislatura. {frase_pactos(rows, 350, N)}")
                 + seccion('Escaños por grupo', tabla(rows, N, caption='Composición del Congreso al disolverse las Cortes'), esc(d.get('nota') or '')))
         out.append(self.pagina('/congreso/disolucion/', 'congreso-disolucion', 'El Congreso al disolverse las Cortes (octubre de 2026) · pactómetro.es',
                                f"Composición del Congreso al disolverse las Cortes en octubre de 2026: {resumen_corto(rows, N)}. Prueba qué mayorías eran posibles.", cont,
                                [('Inicio', '/'), ('Congreso', '/congreso/'), ('Al disolverse las Cortes', '/congreso/disolucion/')]))
         cont = (migas_html([('Inicio', '/'), ('Congreso', '/congreso/'), ('Simulador 29-N', '/congreso/simulador/')])
-                + cabecera('Congreso de los Diputados · 350 escaños · mayoría absoluta 176', 'Simulador de pactos', SIMULADOR_LEDE)
+                + cabecera('Congreso de los Diputados: 350 escaños, mayoría absoluta de 176', 'Simulador de pactos', SIMULADOR_LEDE)
                 + seccion('Cómo funciona la calculadora de pactos', '<ul class="enlaces"><li>Cambia los escaños de cada candidatura con − y + o escribiendo el número.</li><li>Marca el voto de cada una en la investidura: sí, abstención o no.</li>'
                           '<li>El pactómetro calcula si hay investidura en primera votación (176 síes) o en segunda (más síes que noes).</li><li>Comparte tu escenario con un enlace o una imagen.</li></ul>')
                 + self.seccion_faq('simulador'))
@@ -419,7 +419,7 @@ class Generador:
                 + (f" Participación del {pct(R['espana']['part'])}." if R else '')
                 + ' Las nuevas Cortes se constituyen el 23 de diciembre de 2026; después llegan las consultas del Rey y la investidura.')
         cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/')])
-                + cabecera('Elecciones generales · 29 de noviembre de 2026', 'Elecciones generales del 29-N: resultados y formación de gobierno', lede)
+                + cabecera('Elecciones generales del 29 de noviembre de 2026', 'Elecciones generales del 29-N: resultados y formación de gobierno', lede)
                 + res + dip + sen
                 + seccion('De las urnas al nuevo Gobierno', cal, 'Fechas oficiales y pasos que marca la Constitución hasta que haya presidente del Gobierno.', 'sec-calendario'))
         out.append(self.pagina('/29n/', '29n', 'Elecciones generales del 29-N: resultados, diputados y senadores electos · pactómetro.es',
@@ -428,7 +428,7 @@ class Generador:
         if R:
             res_c = resumen_corto(rows26, N, 20)
             cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados', '/29n/resultados/')])
-                    + cabecera('Elecciones generales · 29 de noviembre de 2026 · resultados provisionales del Ministerio del Interior', 'Resultados de las elecciones generales del 29-N',
+                    + cabecera('Elecciones generales del 29 de noviembre de 2026: resultados provisionales del Ministerio del Interior', 'Resultados de las elecciones generales del 29-N',
                                f"Con el {pct_escr(R['totalizado'])} escrutado: {esc(res_c)}. Participación del {pct(R['espana']['part'])}. {frase_pactos(rows26, 350, N)}")
                     + self.analisis_29n())
             out.append(self.pagina('/29n/resultados/', 'directo', 'Resultados de las elecciones generales del 29-N: escaños, votos y participación · pactómetro.es',
@@ -457,7 +457,7 @@ class Generador:
         for c in sorted(C, key=lambda c: slug(c['n'])):
             el = sorted((x for x in c['candidatos'] if x[4]), key=lambda x: -x[2])
             out.append(f'<details class="more"><summary><span><b>{esc(c["n"])}</b> <span class="e-n">· {len(el)} {"senador" if len(el) == 1 else "senadores"}</span></span></summary><div><ul class="e-electos">'
-                       + ''.join(f'<li><b>{esc(x[0])}</b> · {esc(x[1])} · {fmt(x[2])} votos</li>' for x in el) + '</ul></div></details>')
+                       + ''.join(f'<li><b>{esc(x[0])}</b> ({esc(x[1])}), {fmt(x[2])} votos</li>' for x in el) + '</ul></div></details>')
         return '<div class="e-grid">' + ''.join(out) + '</div>'
 
     def analisis_29n(self):
@@ -490,7 +490,7 @@ class Generador:
                '<th>Reparto</th><th class="n">Participación</th></tr></thead><tbody>' + ''.join(filas) + '</tbody></table></div>')
         S = A['senado']
         sen = ('<ul class="enlaces">' + ''.join(f'<li><span class="sw" style="background:{r[2]}"></span><b>{esc(r[0])}</b>: {r[5]} {"senador" if r[5] == 1 else "senadores"}'
-                                               f'{(" · " + esc(r[1])) if r[1] and r[0] in ("SDP", "ERC-EH Bildu") else ""}</li>' for r in S['r']) + '</ul>')
+                                               f'{(" (" + esc(r[1]) + ")") if r[1] and r[0] in ("SDP", "ERC-EH Bildu") else ""}</li>' for r in S['r']) + '</ul>')
         return (seccion('Votos y escaños', tvot, 'Resultado de cada candidatura en el Congreso y cambio de escaños respecto a las elecciones de 2023.', 'sec-votos')
                 + seccion('Participación', part, '', 'sec-participacion')
                 + seccion('Los escaños más ajustados', ajus, 'Provincias donde el último diputado se decidió por menos votos: los que le faltaron a la candidatura siguiente para quitárselo.', 'sec-ajustados')
@@ -499,7 +499,7 @@ class Generador:
 
     def seccion_candidaturas(self):
         C = self.cand
-        fuentes = lambda f: ' · '.join(f'<a href="{esc(u)}" rel="noopener">{esc(t)}</a>' for t, u in (f or []))
+        fuentes = lambda f: ', '.join(f'<a href="{esc(u)}" rel="noopener">{esc(t)}</a>' for t, u in (f or []))
         prov = sorted((C.get('provincias') or {}).items(), key=lambda kv: self.prov_n[kv[0]])
         rejilla = ''
         if prov:
@@ -539,7 +539,7 @@ class Generador:
             pie.append('* Anunciado por el partido; falta comprobarlo en el BOE.')
         src = [f'<a href="{esc(boe["url"])}" rel="noopener">BOE del {fecha(boe["fecha"])} ({esc(boe["id"])})</a>'] if boe.get('url') else []
         src += [f'<a href="{esc(u)}" rel="noopener">{esc(t)}</a>' for t, u in d.get('fuentes', [])]
-        pie.append('Fuentes: ' + ' · '.join(src) + '.')
+        pie.append('Fuentes: ' + ', '.join(src) + '.')
         n = len(d['listas'])
         intro = (f'{n} candidaturas presentadas en {esc(nombre)} según el BOE del {fecha(boe.get("fecha", C["revisado"]))}. Todavía no son definitivas: '
                  'las juntas electorales las proclaman el 2 de noviembre y el BOE publica las listas proclamadas el 3. '
@@ -628,12 +628,12 @@ class Generador:
                 for c in sen:
                     el = sorted((x for x in c['candidatos'] if x[4]), key=lambda x: -x[2])
                     bloques.append((f'<h3 class="h3">{esc(c["n"])}</h3>' if len(sen) > 1 else '')
-                                   + '<ul class="e-electos">' + ''.join(f'<li><b>{esc(x[0])}</b> · {esc(x[1])} · {fmt(x[2])} votos</li>' for x in el) + '</ul>')
+                                   + '<ul class="e-electos">' + ''.join(f'<li><b>{esc(x[0])}</b> ({esc(x[1])}), {fmt(x[2])} votos</li>' for x in el) + '</ul>')
                 n_sen = sum(c['escanos'] for c in sen)
                 s_sen = seccion(f'Senadores electos por {nombre}', ''.join(bloques),
                                 f"{n_sen} {'senador' if n_sen == 1 else 'senadores'}. En el Senado se vota a personas, no a listas: salen elegidos los candidatos más votados.", 'sec-senado')
             cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), (nombre, self.url_prov(p))])
-                    + cabecera(f'Provincia · {esc(self.ccaa.get(ca, ""))}', f'{nombre}: elecciones generales y municipios', lede)
+                    + cabecera(f'{esc(self.ccaa.get(ca, ""))}', f'{nombre}: elecciones generales y municipios', lede)
                     + s29
                     + (seccion(f'Diputados electos por {nombre}', self.electos_html(p), 'Los primeros de cada lista, tantos como escaños obtuvo. ' + esc((self.R29 or {}).get('electos_nota', '')), 'sec-diputados')
                        if self.electos_html(p) else '')
@@ -674,7 +674,7 @@ class Generador:
                     + (f" Presidencia actual: {esc(gob.get('presidente'))}." if gob.get('presidente') else ''))
             fuente = 'Datos recopilados de fuentes públicas.' if e.get('fuente') == 'compilada' else 'Datos oficiales.'
             cont = (migas_html([('Inicio', '/'), ('Autonomías', '/autonomias/'), (a['n'], f'/parlamento/{k}/')])
-                    + cabecera(f"{esc(a['camara'])} · {e['escanos']} escaños", a['n'], lede)
+                    + cabecera(f"{esc(a['camara'])}, {e['escanos']} escaños", a['n'], lede)
                     + seccion(f"Resultado de las elecciones del {fecha(e['fecha'])}", tabla(rows, N, caption=f"{a['camara']}: elecciones del {fecha(e['fecha'])}"), fuente)
                     + seccion('Todas sus elecciones', hist))
             out.append(self.pagina(f'/parlamento/{k}/', f'auto-{k}', f"{a['camara']}: escaños, mayoría absoluta y pactos · pactómetro.es",
@@ -716,7 +716,7 @@ class Generador:
                 if t == 'dip':
                     extra = [(f'Elecciones generales y ayuntamientos de {x["n"]}', self.url_prov(k), '')]
                 cont = (migas_html([('Inicio', '/'), ('Diputaciones y cabildos', '/locales/'), (nombre, path)])
-                        + cabecera(f"{tipo_txt} · {e['escanos']} escaños", nombre, lede)
+                        + cabecera(f"{tipo_txt}, {e['escanos']} escaños", nombre, lede)
                         + seccion('Resultado', tabla(rows, N, caption=f'{nombre}: {cuando}'))
                         + (seccion('Todas sus elecciones', hist) if len(ys) > 1 else '')
                         + (seccion('En la provincia', enlaces(extra)) if extra else ''))
@@ -784,7 +784,7 @@ class Generador:
             links = [(f'Elecciones generales y ayuntamientos de {prov}', self.url_prov(p), ''), (f'{nombre} en el mapa electoral', f'/mapa/?nivel=ayuntamientos&amp;id={ine}', '')]
             if p in dips:
                 links.insert(0, (self.nombre_dip(p, dips[p]), f'/diputacion/{self.slug_prov[p]}/', ''))
-            pob = f' · {fmt(r[4])} habitantes' if r[4] else ''
+            pob = f', {fmt(r[4])} habitantes' if r[4] else ''
             # ---- elecciones generales del 29-N en el municipio (informe oficial, Congreso)
             s29m, gana29 = '', ''
             M29 = self.m29(p)
@@ -819,7 +819,7 @@ class Generador:
                                    + f'<p class="small muted">{fmt(vot)} votantes de {fmt(vot + abst)} electores; {fmt(bla)} votos en blanco y {fmt(nul)} nulos. '
                                      'Votos al Congreso; resultados provisionales del Ministerio del Interior.</p>' + tdist, '', 'sec-29n')
             cont = (migas_html([('Inicio', '/'), ('Ayuntamientos', '/ayuntamientos/'), (prov, self.url_prov(p)), (nombre, path)])
-                    + cabecera(f'{esc(prov)} · {esc(ccaa)}{pob}', f'Ayuntamiento de {nombre}{dup}', txt)
+                    + cabecera(f'{esc(prov)} ({esc(ccaa)}){pob}', f'Ayuntamiento de {nombre}{dup}', txt)
                     + seccion(f'Resultado de las municipales de {y}', cuerpo)
                     + s29m
                     + (seccion('Elecciones anteriores', '<ul class="enlaces">' + ''.join(hist_items) + '</ul>') if hist_items else '')
@@ -935,8 +935,8 @@ class Generador:
         out = []
         e_ult = self.G['congreso'][self.ULT]
         filas_ult = sorted((r for r in e_ult['r'] if r[5] > 0), key=lambda r: -r[5])
-        cont = (cabecera('Elecciones generales del 29 de noviembre de 2026', 'Pactómetro del 29-N',
-                         '¿Quién puede gobernar? Marca el voto de cada partido y comprueba si el candidato logra la investidura: '
+        cont = (cabecera('Pactómetro del 29-N', '¿Quién puede gobernar?',
+                         'El Congreso que salió de las urnas el 29 de noviembre. Marca el voto de cada partido y comprueba si el candidato logra la investidura: '
                          '176 síes en la primera votación o más síes que noes en la segunda.')
                 + seccion('El nuevo Congreso', f'<p>{esc(resumen_corto(filas_ult, N, 20))}. Mayoría absoluta: 176 de 350 escaños.</p>'
                           + enlaces([('Abrir el pactómetro del Congreso', '/congreso/', ''), ('Simulador de pactos: cambia los escaños', '/congreso/simulador/', '')]),

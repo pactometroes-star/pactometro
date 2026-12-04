@@ -64,7 +64,7 @@ async function datos(){
     if (!D || !Array.isArray(D.partidos) || !D.partidos.length) return {vacio: 'Los resultados del 29-N aparecerán aquí a partir del cierre de los colegios, el domingo 29 de noviembre.', enlace: '/29n/resultados/', titulo: 'Resultados del 29-N en directo'};
     const G = await load('generales.json').catch(() => null);
     const col = {'frenteamplio': '#e5007e', 'salf': '#5b4b8a'}; if (G) G.congreso['2023'].r.concat(G.disolucion.r).forEach(r => { if (!col[clave(r[0])]) col[clave(r[0])] = r[2]; });
-    return {titulo: 'Elecciones generales del 29-N · resultados provisionales', sub: `Escrutado el ${(+D.escrutado >= 99.9 && +D.escrutado < 100) ? (+D.escrutado).toFixed(2).replace('.', ',') + ' %' : fmtPct(+D.escrutado || 0)}${D.actualizado ? ' · ' + new Date(D.actualizado).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : ''}`,
+    return {titulo: 'Elecciones generales del 29-N: resultados provisionales', sub: `Escrutado el ${(+D.escrutado >= 99.9 && +D.escrutado < 100) ? (+D.escrutado).toFixed(2).replace('.', ',') + ' %' : fmtPct(+D.escrutado || 0)}${D.actualizado ? ' · ' + new Date(D.actualizado).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : ''}`,
       total: 350, rows: D.partidos.map(p => [p.sig, p.nom || '', p.color || col[clave(p.sig)] || '#8a8f98', '', p.votos || null, +p.esc || 0]), enlace: '/29n/resultados/' + extra(), fuente: D.fuente || 'Ministerio del Interior (escrutinio provisional)', directo: true};
   }
   if (ruta === 'congreso-simulador'){
@@ -73,7 +73,7 @@ async function datos(){
     const pal = ['#8d6e63', '#5c7a99', '#7e8f3a', '#8c6f8f', '#9e7a4a', '#5f8a8b'];
     const filas = lista('p').map(x => x.split('~')).filter(x => x[0]).slice(0, 40);
     filas.forEach(([s, , v]) => { if (v === 's') SI.add(clave(s)); else if (v === 'a') ABS.add(clave(s)); });
-    return {titulo: 'Congreso de los Diputados · simulación para el 29-N', sub: 'Escenario hecho con el simulador de pactómetro.es: no es un resultado electoral ni una encuesta.',
+    return {titulo: 'Congreso de los Diputados: simulación para el 29-N', sub: 'Escenario hecho con el simulador de pactómetro.es: no es un resultado electoral ni una encuesta.',
       total: 350, rows: filas.map(([s, n], i) => { const r = ref[clave(s)]; return [r ? r[0] : s, r ? r[1] : '', r ? r[2] : pal[i % pal.length], r ? r[3] : 'local', null, Math.max(0, Math.min(350, parseInt(n, 10) || 0))]; }),
       enlace: '/congreso/simulador/' + extra(), fuente: 'Simulación de pactómetro.es'};
   }
@@ -108,7 +108,7 @@ async function datos(){
     const ix = M.municipios.find(r => r[0] === m[1]);
     const rows = rec[6].map(([ci, v, s]) => { const c = P.c[ci]; return [c[0], c[1], c[2], c[3], v, s]; });
     const ex = extra();
-    return {titulo: 'Ayuntamiento de ' + mm.n, sub: `${M.provincias[m[1].slice(0, 2)]} · elecciones municipales de ${y}`, total: Math.max(rec[1], 1), rows, abierto: rec[0] === 'C',
+    return {titulo: 'Ayuntamiento de ' + mm.n, sub: `${M.provincias[m[1].slice(0, 2)]}, elecciones municipales de ${y}`, total: Math.max(rec[1], 1), rows, abierto: rec[0] === 'C',
       enlace: (ix && ix[7] ? `/ayuntamiento/${ix[7]}/` : '/ayuntamientos/') + (m[2] ? `?eleccion=${m[2]}` + (ex ? '&' + ex.slice(1) : '') : ex), fuente: 'Ministerio del Interior'};
   }
   return null;
@@ -119,7 +119,7 @@ function pintar(d){
   if (!d){ $w.innerHTML = '<p class="w-error">Este pactómetro no está disponible. <a href="https://pactometro.es/" target="_blank" rel="noopener">Ir a pactómetro.es</a></p>'; return; }
   const url = 'https://pactometro.es' + d.enlace;
   const cab = `<div class="w-head"><div><h1 class="w-t">${esc(d.titulo)}</h1>${d.sub ? `<p class="w-s">${esc(d.sub)}</p>` : ''}</div><a class="w-marca" href="https://pactometro.es/" target="_blank" rel="noopener">pactómetro.es<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> (se abre en una pestaña nueva)</span></a></div>`;
-  if (d.vacio){ $w.innerHTML = cab + `<p class="w-cargando">${esc(d.vacio)}</p><div class="w-pie"><span></span><a href="${esc(url)}" target="_blank" rel="noopener">Abrir en pactómetro.es →</a></div>`; return avisarAltura(); }
+  if (d.vacio){ $w.innerHTML = cab + `<p class="w-cargando">${esc(d.vacio)}</p><div class="w-pie"><span></span><a href="${esc(url)}" target="_blank" rel="noopener">Abrir en pactómetro.es</a></div>`; return avisarAltura(); }
   const total = d.total, maj = Math.floor(total / 2) + 1;
   const rows = d.rows.filter(r => r[5] > 0).slice().sort((a, b) => b[5] - a[5]);
   const voto = r => SI.has(clave(r[0])) ? 'si' : ABS.has(clave(r[0])) ? 'abs' : 'no';
@@ -132,20 +132,20 @@ function pintar(d){
   const seats = []; orden.forEach(r => { for (let k = 0; k < r[5]; k++) seats.push(r); });
   let svg = `<svg viewBox="0 0 360 200" role="img" aria-label="${esc(`${d.titulo}: ${rows.map(r => sig(r[0]) + ' ' + r[5]).join(', ')}. Mayoría absoluta: ${maj} de ${total}.`)}">`;
   // with a coalition: its seats in colour, abstentions in grey, the rest empty (as on the home page of the site)
-  const relleno = r => !r ? 'var(--empty)' : !hayCoal ? r[2] : voto(r) === 'si' ? r[2] : voto(r) === 'abs' ? '#9aa5b5' : 'var(--empty)';
+  const relleno = r => !r ? 'var(--empty)' : !hayCoal ? r[2] : voto(r) === 'si' ? r[2] : voto(r) === 'abs' ? `color-mix(in srgb, ${r[2]} 38%, var(--sheet))` : 'var(--empty)';
   pos.forEach(([a, R], i) => { const r = seats[i]; svg += `<circle cx="${(cx + R * Math.cos(a) * S).toFixed(2)}" cy="${(cy - R * Math.sin(a) * S).toFixed(2)}" r="${rr.toFixed(2)}" fill="${relleno(r)}"/>`; });
   if (!d.abierto && maj < pos.length){
     const a = (pos[maj - 1][0] + pos[maj][0]) / 2, R0 = Math.min(...pos.map(p => p[1])) - rad * 1.7, R1 = Math.max(...pos.map(p => p[1])) + rad * 1.9;
-    svg += `<line x1="${(cx + R0 * Math.cos(a) * S).toFixed(1)}" y1="${(cy - R0 * Math.sin(a) * S).toFixed(1)}" x2="${(cx + R1 * Math.cos(a) * S).toFixed(1)}" y2="${(cy - R1 * Math.sin(a) * S).toFixed(1)}" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>`;
+    svg += `<line x1="${(cx + R0 * Math.cos(a) * S).toFixed(1)}" y1="${(cy - R0 * Math.sin(a) * S).toFixed(1)}" x2="${(cx + R1 * Math.cos(a) * S).toFixed(1)}" y2="${(cy - R1 * Math.sin(a) * S).toFixed(1)}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/>`;
   }
   const big = Math.min(46, Math.min(...pos.map(p => p[1])) * S * 0.62);
-  svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="${big.toFixed(1)}" font-weight="700">${maj}</text><text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="9.5" fill="var(--muted)" style="letter-spacing:.12em">PARA LA MAYORÍA · ${total}</text></svg>`;
+  svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="${(big * 1.25).toFixed(1)}" font-weight="800" style="font-stretch:62%">${hayCoal ? si : maj}</text><text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="10" font-weight="600">${hayCoal ? 'a favor' : 'para la mayoría'}</text></svg>`;
   const unidad = /^mun-/.test(ruta) ? 'concejales' : 'escaños';
   const fig = hayCoal
     ? `<span>Sí <b>${si}</b></span><span class="w-ver${si >= maj ? ' on' : ''}">${si >= maj ? 'Mayoría absoluta' : `Faltan ${maj - si}`}</span>`
     : `<span>Mayoría absoluta <b>${maj}</b> de ${total}</span>${rows[0] && rows[0][5] >= maj ? `<span class="w-ver on">${esc(sig(rows[0][0]))}, en solitario</span>` : ''}`;
   const ley = `<ul class="w-ley">${rows.map(r => `<li${hayCoal && voto(r) === 'no' ? ' class="fuera"' : ''}><i style="background:${r[2]}"></i>${esc(sig(r[0]))} ${r[5]}</li>`).join('')}</ul>`;
-  $w.innerHTML = cab + `<div class="w-hemi">${svg}</div><div class="w-fig">${fig}</div>${ley}<div class="w-pie"><span>Fuente: ${esc(d.fuente)}${d.directo ? ' · se actualiza cada minuto' : ''}</span><a href="${esc(url)}" target="_blank" rel="noopener">Probar pactos en pactómetro.es →<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> (se abre en una pestaña nueva)</span></a></div>`;
+  $w.innerHTML = cab + `<div class="w-hemi">${svg}</div><div class="w-fig">${fig}</div>${ley}<div class="w-pie"><span>Fuente: ${esc(d.fuente)}${d.directo ? '. Se actualiza cada minuto' : ''}</span><a href="${esc(url)}" target="_blank" rel="noopener">Probar pactos en pactómetro.es<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> (se abre en una pestaña nueva)</span></a></div>`;
   avisarAltura();
 }
 // the embedding page can listen to this to adjust the iframe height: {tipo: 'pactometro-altura', altura}

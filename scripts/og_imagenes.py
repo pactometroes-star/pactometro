@@ -1,5 +1,5 @@
-"""Social preview images (og:image, 1200 × 630) for pages that are shared on their own: the 29-N poll and the
-pact simulator. Rendered with the site's own fonts and logo. Run: python3 scripts/og_imagenes.py
+"""Social preview images (og:image, 1200 × 630) for pages that are shared on their own: the 29-N results (file
+og-encuesta.png, the old poll address) and the pact simulator. Rendered with the site's own fonts and logo. Run: python3 scripts/og_imagenes.py
 (writes site/brand/out/og-encuesta.png and og-simulador.png; build_dist.py copies them to /img/)."""
 import asyncio, os
 from playwright.async_api import async_playwright
@@ -7,31 +7,29 @@ from playwright.async_api import async_playwright
 SITE = '/home/claude/site'
 OUT = os.path.join(SITE, 'brand', 'out')
 F = 'file://' + os.path.join(SITE, 'fonts')
-LOGO = 'file://' + os.path.join(OUT, 'logo-oscuro.png')
+LOGO = 'file://' + os.path.join(OUT, 'logo.png')
 
+# Mismo diseño que la web: papel blanco, tinta negra, Archivo ancha en el titular y el color solo en el logo.
 BASE = f'''<!doctype html><html lang="es"><head><meta charset="utf-8"><style>
 @font-face{{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url({F}/archivo-latin-wdth-normal.woff2) format('woff2')}}
-@font-face{{font-family:Ibarra;font-weight:600;src:url({F}/ibarra-real-nova-latin-600-normal.woff2) format('woff2')}}
 html,body{{margin:0;width:1200px;height:630px;overflow:hidden}}
-body{{background:#051e3e;color:#fff;font-family:Archivo,sans-serif;box-sizing:border-box;padding:64px 72px 52px;display:flex;flex-direction:column}}
-.k{{font-weight:650;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:#9fb3cc}}
-h1{{font:600 96px/1.02 Ibarra,Georgia,serif;margin:26px 0 0;letter-spacing:-.01em}}
-p{{font-weight:500;font-size:31px;line-height:1.35;color:#dfe6ef;margin:26px 0 0;max-width:980px}}
-.pie{{margin-top:auto;display:flex;align-items:center;justify-content:space-between}}
-.pie img{{height:52px}}
-.pie span{{font-weight:650;font-size:27px;color:#fff}}
-.bar{{position:absolute;right:72px;top:64px;display:flex;gap:10px;align-items:flex-end}}
-.bar i{{display:block;width:22px;border-radius:5px}}
+body{{background:#fff;color:#000;font-family:Archivo,sans-serif;box-sizing:border-box;padding:64px 72px 44px;display:flex;flex-direction:column}}
+.k{{font-weight:600;font-size:26px;color:#4d5560}}
+h1{{font-weight:800;font-stretch:125%;font-size:88px;line-height:.96;letter-spacing:-.03em;margin:22px 0 0}}
+p{{font-weight:500;font-size:30px;line-height:1.35;color:#2c3239;margin:26px 0 0;max-width:1000px}}
+.pie{{margin-top:auto;display:flex;align-items:center;justify-content:space-between;border-top:3px solid #000;padding-top:22px}}
+.pie img{{height:44px}}
+.pie span{{font-weight:700;font-size:26px}}
 </style></head><body>__CUERPO__</body></html>'''
 
 IMAGENES = {
-    'og-encuesta.png': '''<div class="k">Encuesta · elecciones generales del 29-N</div>
-<h1>¿A quién piensas<br>votar el 29-N?</h1>
-<p>Anónima, en un minuto y en tu provincia, solo con las candidaturas que se presentan allí.</p>
-<div class="pie"><img src="__LOGO__" alt=""><span>pactometro.es/encuesta</span></div>''',
-    'og-simulador.png': '''<div class="k">Calculadora de pactos · Congreso · 29-N</div>
+    'og-encuesta.png': '''<div class="k">Elecciones generales del 29 de noviembre de 2026</div>
+<h1>Resultados<br>del 29-N</h1>
+<p>Votos, escaños y participación en cada provincia, y quién puede gobernar con los nuevos diputados.</p>
+<div class="pie"><img src="__LOGO__" alt=""><span>pactometro.es/29n/resultados</span></div>''',
+    'og-simulador.png': '''<div class="k">Simulador de pactos del Congreso</div>
 <h1>¿Qué pactos suman<br>176 escaños?</h1>
-<p>Simula el resultado del 29-N, reparte los 350 escaños y comprueba qué mayorías permiten la investidura.</p>
+<p>Reparte los 350 escaños como creas que quedarán y comprueba qué mayorías permiten la investidura.</p>
 <div class="pie"><img src="__LOGO__" alt=""><span>pactometro.es/congreso/simulador</span></div>''',
 }
 
@@ -46,7 +44,7 @@ async def main():
             open(tmp, 'w', encoding='utf-8').write(BASE.replace('__CUERPO__', cuerpo.replace('__LOGO__', LOGO)))
             await pg.goto('file://' + tmp)
             await pg.evaluate('document.fonts.ready')
-            ok = await pg.evaluate("[document.fonts.check('600 96px Ibarra'), document.fonts.check('500 31px Archivo'), document.querySelector('.pie img').naturalWidth]")
+            ok = await pg.evaluate("[document.fonts.check('800 88px Archivo'), document.querySelector('.pie img').naturalWidth]")
             print(nombre, 'fuentes y logo:', ok)
             os.remove(tmp)
             await pg.wait_for_timeout(300)
