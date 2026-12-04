@@ -18,8 +18,8 @@ document.getElementById('saltar').insertAdjacentHTML('afterend', `<section class
     </div>
     <fieldset class="ck-cfg" id="ck-cfg" hidden>
       <legend class="vh">Elige qué puede guardar la web</legend>
-      <label class="ck-op"><input type="checkbox" checked disabled><span><b>Necesarios</b> · siempre activos. Recuerdan tu elección en este aviso.</span></label>
-      <label class="ck-op"><input type="checkbox" id="ck-pref"><span><b>Preferencias</b> · opcionales. Guardan tu escenario del simulador.</span></label>
+      <label class="ck-op"><input type="checkbox" checked disabled><span><b>Necesarios</b>, siempre activos. Recuerdan tu elección en este aviso.</span></label>
+      <label class="ck-op"><input type="checkbox" id="ck-pref"><span><b>Preferencias</b>, opcionales. Guardan tu escenario del simulador.</span></label>
     </fieldset>
     <div class="ck-acts">
       <button class="btn ck-b" type="button" data-ck="si">Aceptar</button>
@@ -120,6 +120,40 @@ function load(path){
 }
 let FAM = {};
 const rowToParty = (r, i) => ({ id: String(i), sig: r[0], nom: r[1], color: r[2], fam: r[3], votos: r[4], esc: r[5] });
+// Logos de los partidos: archivos enviados por el titular y preparados con scripts/logos.py ({id: [ancho, alto, transparente]}).
+// Solo se ponen cuando la candidatura es la marca de ese partido: las coaliciones con otro nombre se quedan con su color.
+const LOGOS = {"adelante-andalucia": [84, 84, true], "bng": [92, 84, true], "coalicion-canaria": [89, 84, true], "compromis": [89, 84, false], "eaj-pnv": [84, 84, true], "eh-bildu": [139, 84, false], "erc": [168, 43, false], "frente-amplio": [168, 58, true], "junts": [105, 84, true], "podemos": [84, 84, false], "pp": [120, 84, true], "psoe": [84, 84, false], "upn": [79, 84, true], "vox": [168, 81, true]};
+const LOGO_SIG = {
+  'PP': ['pp', 'pp'],
+  'PSOE': ['psoe', 'psoe'], 'PSOE-A': ['psoe', 'psoe'], 'PSDEG-PSOE': ['psoe', 'psoe'], 'PSE-EE': ['psoe', 'psoe'], 'PSE-EE (PSOE)': ['psoe', 'psoe'],
+  'PSN-PSOE': ['psoe', 'psoe'], 'PSIB-PSOE': ['psoe', 'psoe'], 'PSPV-PSOE': ['psoe', 'psoe'], 'PSV-PSOE': ['psoe', 'psoe'],
+  'VOX': ['vox', 'vox'],
+  'ERC': ['erc', 'erc'], 'ESQUERRA': ['erc', 'erc'], 'ERC-CATSI': ['erc', 'erc'], 'ERC-CATSÍ': ['erc', 'erc'], 'ERC-SOBIRAN': ['erc', 'erc'],
+  'ERC-SOBIRANISTES': ['erc', 'erc'], 'ERC - AM': ['erc', 'erc'], 'ERC-AM': ['erc', 'erc'], 'AM': ['erc', 'erc'],
+  'FRENTE AMPLIO': ['frente-amplio', 'sumar'],
+  'EH BILDU': ['eh-bildu', 'bildu'], 'BILDU': ['eh-bildu', 'bildu'],
+  'JUNTS': ['junts', 'junts'], 'JUNTS+': ['junts', 'junts'], 'JXCAT - JUNTS': ['junts', 'junts'], 'JXCAT-JUNTS': ['junts', 'junts'], 'CM': ['junts', 'junts'],
+  'ADELANTE ANDALUCÍA': ['adelante-andalucia', 'aa'],
+  'COMPROMÍS': ['compromis', 'compromis'], 'COMPROMIS': ['compromis', 'compromis'], 'COMPROMÍS-Q': ['compromis', 'compromis'], 'ACORD PER GUANYAR': ['compromis', 'compromis'],
+  'BNG': ['bng', 'bng'],
+  'EAJ-PNV': ['eaj-pnv', 'pnv'], 'PNV': ['eaj-pnv', 'pnv'],
+  'CC': ['coalicion-canaria', 'cc'], 'CCA': ['coalicion-canaria', 'cc'], 'CC-PNC': ['coalicion-canaria', 'cc'], 'CCA-PNC': ['coalicion-canaria', 'cc'],
+  'UPN': ['upn', 'upn'], 'UPN-PP': ['upn', 'upn'],
+  'PODEMOS': ['podemos', 'podemos'],
+};
+function logoDe(p){
+  if (!p || !p.sig) return null;
+  for (const s of [p.sig, niceSig(p.sig)]){
+    const x = LOGO_SIG[String(s).trim().toUpperCase()];
+    if (x && (!p.fam || x[1] === p.fam) && LOGOS[x[0]]) return x[0];
+  }
+  return null;
+}
+const logoHTML = (id, cls = '') => { const d = id && LOGOS[id]; return d ? `<img class="logo${cls ? ' ' + cls : ''}${d[2] ? ' tr' : ''}" src="/logos/${id}.webp" width="${d[0]}" height="${d[1]}" alt="" loading="lazy" decoding="async">` : ''; };
+// en una tabla, el hueco del logo se reserva en todas las filas si alguna lo tiene (así los nombres quedan alineados)
+const tlogo = (todas, p) => todas.some(q => logoDe(q)) ? `<span class="tlogo">${logoHTML(logoDe(p), 't')}</span>` : '';
+const imgLogos = {};
+const cargaLogo = id => imgLogos[id] || (imgLogos[id] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = '/logos/' + id + '.webp'; }));
 
 /* ================================================================ recuento de votos */
 // Devuelve {censo, votantes, validos, blancos, nulos, cand} con lo que haya en los datos, o null si no hay recuento.
@@ -327,54 +361,58 @@ function Pactometro(cfg){
     base: cfg.simEstado ? cfg.simEstado.base : null, mod: !!(cfg.simEstado && cfg.simEstado.mod) };
   st.partidos.forEach(p => st.voto.set(p.id, (cfg.preset && cfg.preset[p.id]) || 'no'));
   const total = cfg.total, maj = Math.floor(total / 2) + 1;
+  const ICO_COMP = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="4" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12.5" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.8 7 10.2 4.5M5.8 9l4.4 2.5" stroke="currentColor" stroke-width="1.7"/></svg>';
+  const ICO_XLSX = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 12v2.5h12V12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   root.innerHTML = `
-    <div class="stage">
-      <div class="hemi"></div>
-      <div class="stack" style="gap:8px">
-        <div class="tally" aria-hidden="true"></div>
-        <div class="tally-legend"></div>
-      </div>
+    <div class="pacto-main">
+      ${cfg.cabeza ? `<div class="cabeza">${cfg.cabeza}</div>` : ''}
+      <div class="stage"><figure class="hemi"></figure></div>
       <div class="verdict" aria-live="polite"></div>
-    </div>
-    <div class="side">
-      ${cfg.simBases ? `<div class="simctl" role="group" aria-labelledby="simctl-t">
-        <h2 class="h3" id="simctl-t">Punto de partida</h2>
-        <div class="simctl-b">
-          ${cfg.simBases.map(b => `<button class="btn ghost" type="button" data-act="base" data-base="${b.k}" aria-pressed="false">${esc(b.label)}</button>`).join('')}
-          <button class="btn ghost" type="button" data-act="ceros" data-base="cero" aria-pressed="false"><span class="cero" aria-hidden="true">0</span>Empezar de cero</button>
-        </div>
-        <p class="simctl-o" aria-live="polite"></p>
-      </div>` : ''}
-      <div class="side-head">
-        <h2 class="h3">Votos por candidatura</h2>
-        <div class="row">
-          <button class="btn ghost" type="button" data-act="nadie">Todos «no»</button>
-          ${cfg.preset ? '<button class="btn ghost" type="button" data-act="preset">Restaurar</button>' : ''}
-          <button class="btn" type="button" data-act="compartir" aria-expanded="false" aria-controls="share-${uid}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12.5" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.8 7 10.2 4.5M5.8 9l4.4 2.5" stroke="currentColor" stroke-width="1.6"/></svg>Compartir</button>
-          ${cfg.exportar ? '<button class="btn" type="button" data-act="xlsx" title="Descarga los resultados, tu escenario, las mayorías posibles y el histórico en una hoja de Excel"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 12v2.5h12V12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Excel</button>' : ''}
-        </div>
+      <div class="acciones">
+        <button class="btn" type="button" data-act="compartir" aria-expanded="false" aria-controls="share-${uid}">${ICO_COMP}Compartir</button>
+        ${cfg.exportar ? `<button class="btn" type="button" data-act="xlsx" title="Descarga los resultados, tu escenario, las mayorías posibles y el histórico en una hoja de Excel">${ICO_XLSX}Descargar Excel</button>` : ''}
       </div>
       <div class="share" id="share-${uid}" hidden></div>
       <div class="share-aviso" hidden></div>
-      ${cfg.presetNota ? `<p class="preset-note">${esc(cfg.presetNota)}</p>` : ''}
-      <div class="plist" role="list"></div>
-      ${cfg.editable ? `<div class="sumline"></div>
-        <form class="addform" autocomplete="off">
-          <input type="text" id="sim-nombre" placeholder="Nueva candidatura (p. ej. SALF)" maxlength="40" aria-label="Nombre de la nueva candidatura" required>
-          <input type="number" id="sim-escanos" min="0" max="${total}" value="1" aria-label="Escaños de la nueva candidatura">
-          <button class="btn" type="submit">Añadir</button>
-        </form>` : ''}
+      <div class="side">
+        ${cfg.simBases ? `<div class="simctl" role="group" aria-labelledby="simctl-t">
+          <h2 class="h3" id="simctl-t">Punto de partida</h2>
+          <div class="simctl-b">
+            ${cfg.simBases.map(b => `<button class="btn ghost" type="button" data-act="base" data-base="${b.k}" aria-pressed="false">${esc(b.label)}</button>`).join('')}
+            <button class="btn ghost" type="button" data-act="ceros" data-base="cero" aria-pressed="false"><span class="cero" aria-hidden="true">0</span>Empezar de cero</button>
+          </div>
+          <p class="simctl-o" aria-live="polite"></p>
+        </div>` : ''}
+        <div class="side-head">
+          <h2 class="h3">Voto de cada candidatura</h2>
+          <div class="row">
+            ${cfg.preset ? '<button class="texto" type="button" data-act="preset">Restaurar</button>' : ''}
+            <button class="texto" type="button" data-act="nadie">Todos en contra</button>
+          </div>
+        </div>
+        ${cfg.presetNota ? `<p class="preset-note">${esc(cfg.presetNota)}</p>` : ''}
+        <div class="plist" role="list"></div>
+        ${cfg.editable ? `<div class="sumline"></div>
+          <form class="addform" autocomplete="off">
+            <input type="text" id="sim-nombre" placeholder="Nueva candidatura (p. ej. SALF)" maxlength="40" aria-label="Nombre de la nueva candidatura" required>
+            <input type="number" id="sim-escanos" min="0" max="${total}" value="1" aria-label="Escaños de la nueva candidatura">
+            <button class="btn" type="submit">Añadir</button>
+          </form>` : ''}
+        <p class="law small muted"></p>
+      </div>
     </div>
-    ${cfg.recuento ? `<div class="rec-wrap" style="grid-column:1/-1"><h2 class="h3">Recuento de votos</h2>${recuentoHTML(cfg.recuento)}</div>` : ''}
-    <div class="coal" style="grid-column:1/-1"></div>`;
-  const $hemi = root.querySelector('.hemi'), $tally = root.querySelector('.tally'), $tleg = root.querySelector('.tally-legend');
+    ${cfg.recuento ? `<div class="rec-wrap"><h2 class="h3">Recuento de votos</h2>${recuentoHTML(cfg.recuento)}</div>` : ''}
+    <div class="coal"></div>
+    <div class="marcador" aria-hidden="true"><b></b><span class="m-cuerpo"><span class="m-txt"></span><span class="m-barra"></span></span></div>`;
+  const $hemi = root.querySelector('.hemi'), $law = root.querySelector('.law'), $mar = root.querySelector('.marcador');
   const $ver = root.querySelector('.verdict'), $list = root.querySelector('.plist'), $coal = root.querySelector('.coal');
   const $sum = root.querySelector('.sumline'), $orig = root.querySelector('.simctl-o');
 
   const seatsOf = p => Math.max(0, Math.round(+p.esc || 0));
   const votosTot = cfg.editable ? 0 : (cfg.votosValidos || 0);
   const hayVotos = !cfg.editable && st.partidos.some(p => p.votos);
-  const votosTexto = v => hayVotos && v ? `${fmt(v)} votos${votosTot ? ' · ' + fmtPct(100 * v / votosTot) : ''}` : '';
+  const votosTexto = v => hayVotos && v ? `${fmt(v)} votos${votosTot ? ` (${fmtPct(100 * v / votosTot)})` : ''}` : '';
+  const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function totals(){
     let si = 0, no = 0, ab = 0;
     for (const p of st.partidos){ const s = seatsOf(p), v = st.voto.get(p.id); if (v === 'si') si += s; else if (v === 'abs') ab += s; else no += s; }
@@ -384,52 +422,79 @@ function Pactometro(cfg){
     const rank = {si: 0, abs: 1, no: 2};
     return st.partidos.filter(p => seatsOf(p) > 0).slice().sort((a, b) => rank[st.voto.get(a.id)] - rank[st.voto.get(b.id)] || seatsOf(b) - seatsOf(a));
   }
+  // ---------------------------------------------------------------- hemiciclo: se monta una vez y luego solo cambian los colores
+  // Los síes van a la izquierda con el color de su partido, las abstenciones en un tono claro y el resto en gris: si el color
+  // cruza la línea discontinua, hay mayoría absoluta. El número del centro son los votos a favor.
+  const {pos, rad} = seatLayout(total);
+  const rMin = pos.reduce((m, q) => Math.min(m, q[1]), 9), rMax = pos.reduce((m, q) => Math.max(m, q[1]), 0);
+  (function montarHemi(){
+    const pad = rad * 1.3, arriba = rMax + pad, abajo = rad + .34;
+    const vbX = -(rMax + pad), vbW = 2 * (rMax + pad), vbY = -arriba, vbH = arriba + abajo;
+    const pc = (x, y) => [((x - vbX) / vbW * 100).toFixed(3) + '%', ((y - vbY) / vbH * 100).toFixed(3) + '%'];
+    const conLinea = maj < pos.length, am = conLinea ? (pos[maj - 1][0] + pos[maj][0]) / 2 : Math.PI / 2;
+    const R0 = rMin - rad * 1.05, R1 = rMax + rad * 1.6, [ex, ey] = pc(R1 * Math.cos(am), -R1 * Math.sin(am)), [, cy0] = pc(0, rad * .55);
+    $hemi.className = 'hemi ' + (total <= 15 ? 'h-s' : total <= 41 ? 'h-m' : 'h-l');
+    [['--fc', (88 * (rMin - rad) / vbW).toFixed(2) + 'cqw'], ['--paso', Math.min(40, 780 / total).toFixed(2) + 'ms'], ['--ola', Math.min(18, 260 / total).toFixed(2) + 'ms'],
+     ['--trazo', (rad * .07).toFixed(4)]].forEach(([k, v]) => $hemi.style.setProperty(k, v));
+    const f = n => n.toFixed(4);
+    $hemi.innerHTML = `<svg viewBox="${f(vbX)} ${f(vbY)} ${f(vbW)} ${f(vbH)}" role="img">${pos.map(([a, R], i) =>
+        `<circle class="seat" cx="${f(R * Math.cos(a))}" cy="${f(-R * Math.sin(a))}" r="${f(rad * .84)}" style="--i:${i}"></circle>`).join('')}${conLinea
+        ? `<line class="mayoria" x1="${f(R0 * Math.cos(am))}" y1="${f(-R0 * Math.sin(am))}" x2="${f(R1 * Math.cos(am))}" y2="${f(-R1 * Math.sin(am))}" stroke-width="${f(rad * .16)}" stroke-dasharray="${f(rad * .55)} ${f(rad * .42)}"></line>` : ''}</svg>
+      ${conLinea ? `<span class="etq" style="left:${ex};top:${ey}" aria-hidden="true">Mayoría: ${maj}</span>` : ''}
+      <p class="cuenta" style="top:${cy0}" aria-hidden="true">0</p><p class="cuenta-pie" style="top:${cy0}" aria-hidden="true">a favor</p>`;
+  })();
+  const $svg = $hemi.querySelector('svg'), sillas = [...$svg.querySelectorAll('.seat')], $cuenta = $hemi.querySelector('.cuenta');
+  $svg.addEventListener('pointerover', ev => {
+    const id = ev.target.dataset && ev.target.dataset.p; if (!id) return;
+    highlight(id);
+    const p = st.partidos.find(q => q.id === id); if (!p) return;
+    const v = {si: 'a favor', abs: 'se abstiene', no: 'en contra'}[st.voto.get(id)];
+    const vt = votosTexto(p.votos);
+    showTip(ev, `<strong>${esc(niceSig(p.sig))}</strong>${fmt(seatsOf(p))} escaños, vota ${v}${vt ? '<br>' + vt : ''}${p.nota ? '<br>' + esc(p.nota) : ''}`);
+  });
+  $svg.addEventListener('pointermove', ev => { if (!tip.hidden) moveTip(ev); });
+  $svg.addEventListener('pointerout', ev => { if (ev.target.dataset && ev.target.dataset.p) { highlight(null); hideTip(); } });
+  let primeraVez = true;
+  function contar(dest){
+    const de = parseInt($cuenta.textContent, 10) || 0, inicial = primeraVez; primeraVez = false;
+    $cuenta.dataset.n = dest;
+    if (sinMovimiento() || de === dest){ $cuenta.textContent = dest; return; }
+    const dur = inicial ? 1150 : 420, t0 = performance.now() + (inicial ? 180 : 0);
+    const paso = t => { if (+$cuenta.dataset.n !== dest) return;
+      const x = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - x, 3);
+      $cuenta.textContent = Math.round(de + (dest - de) * e); if (x < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  }
+  const tono = (c, v) => v === 'si' ? c : v === 'abs' ? `color-mix(in srgb, ${c} 38%, var(--paper))` : cfg.editable ? `color-mix(in srgb, ${c} 26%, var(--paper))` : 'var(--seat-empty)';
   function drawHemi(){
-    const {pos, rad} = seatLayout(total);
-    const cx = 180, cy = 178, S = 168 / 1.75, r = Math.max(1.2, rad * S * 0.86);
-    const seats = [];
-    for (const p of ordered()) for (let k = 0; k < seatsOf(p); k++) seats.push(p);
+    const seats = []; for (const p of ordered()) for (let k = 0; k < seatsOf(p); k++) seats.push(p);
     const t = totals();
-    let svg = `<svg viewBox="0 0 360 200" role="img" aria-label="Hemiciclo de ${total} escaños: ${t.si} sí, ${t.ab} abstención, ${t.no} no. Mayoría absoluta: ${maj}.">`;
-    pos.forEach(([a, R], i) => {
-      const x = cx + R * Math.cos(a) * S, y = cy - R * Math.sin(a) * S, p = seats[i];
-      svg += `<circle class="seat${p ? '' : ' empty'}" ${p ? `data-p="${p.id}"` : ''} cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r.toFixed(2)}" fill="${p ? p.color : 'var(--seat-empty)'}" stroke="var(--seat-ring)" stroke-width="0.8"/>`;
-    });
-    if (maj < pos.length){
-      const a = (pos[maj - 1][0] + pos[maj][0]) / 2, R0 = pos.reduce((m, q) => Math.min(m, q[1]), 9) - rad * 1.7, R1 = pos.reduce((m, q) => Math.max(m, q[1]), 0) + rad * 1.9;
-      const x0 = cx + R0 * Math.cos(a) * S, y0 = cy - R0 * Math.sin(a) * S, x1 = cx + R1 * Math.cos(a) * S, y1 = cy - R1 * Math.sin(a) * S;
-      const xl = cx + (R1 + 0.06) * Math.cos(a) * S, yl = cy - (R1 + 0.06) * Math.sin(a) * S;
-      svg += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>`;
-      svg += `<text x="${xl.toFixed(1)}" y="${(yl - 2).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700">${maj}</text>`;
-    }
-    const innerR = pos.reduce((m, q) => Math.min(m, q[1]), 9) * S;
-    const big = Math.min(46, innerR * 0.62);
-    svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="${big.toFixed(1)}" font-weight="700" style="font-variation-settings:'wdth' 112;letter-spacing:-.02em">${maj}</text>`;
-    svg += `<text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="9.5" fill="var(--muted)" style="letter-spacing:.12em">PARA LA MAYORÍA · ${total}</text></svg>`;
-    $hemi.innerHTML = svg;
-    const s = $hemi.querySelector('svg');
-    s.addEventListener('pointerover', ev => {
-      const id = ev.target.getAttribute && ev.target.getAttribute('data-p'); if (!id) return;
-      highlight(id, true);
-      const p = st.partidos.find(q => q.id === id);
-      const v = {si: 'Sí', abs: 'Abstención', no: 'No'}[st.voto.get(id)];
-      const vt = votosTexto(p.votos);
-      showTip(ev, `<strong>${fmt(seatsOf(p))} escaños</strong>${esc(niceSig(p.sig))} · vota ${v}${vt ? '<br>' + vt : ''}${p.nota ? '<br>' + esc(p.nota) : ''}`);
-    });
-    s.addEventListener('pointermove', ev => { if (!tip.hidden) moveTip(ev); });
-    s.addEventListener('pointerout', ev => { if (ev.target.getAttribute && ev.target.getAttribute('data-p')) { highlight(null); hideTip(); } });
+    sillas.forEach((c, i) => { const p = seats[i];
+      if (p){ c.style.fill = tono(p.color, st.voto.get(p.id)); c.dataset.p = p.id; c.classList.remove('empty'); }
+      else { c.style.fill = 'var(--seat-empty)'; delete c.dataset.p; c.classList.add('empty'); } });
+    $svg.setAttribute('aria-label', `Hemiciclo de ${total} escaños: ${t.si} a favor, ${t.ab} abstenciones y ${t.no} en contra. Mayoría absoluta: ${maj}.`);
+    contar(t.si);
   }
   function highlight(id){
-    const s = $hemi.querySelector('svg'); if (!s) return;
-    s.classList.toggle('dim', !!id);
-    s.querySelectorAll('.seat.hi').forEach(c => c.classList.remove('hi'));
-    if (id) s.querySelectorAll(`.seat[data-p="${id}"]`).forEach(c => c.classList.add('hi'));
+    $svg.classList.toggle('dim', !!id);
+    sillas.forEach(c => c.classList.toggle('hi', !!id && c.dataset.p === id));
   }
-  function drawTally(){
-    const t = totals(), pc = x => (100 * x / Math.max(total, t.asig)).toFixed(3) + '%';
-    $tally.innerHTML = `<i class="t-si" style="width:${pc(t.si)}"></i><i class="t-ab" style="width:${pc(t.ab)}"></i><i class="t-no" style="width:${pc(t.no)}"></i><span class="mark" style="left:${(100 * maj / Math.max(total, t.asig)).toFixed(3)}%"></span>`;
-    $tleg.innerHTML = `<span>Sí <b>${t.si}</b></span><span>Abstención <b>${t.ab}</b></span><span>No <b>${t.no}</b></span>${total - t.asig > 0 ? `<span>Sin asignar <b>${total - t.asig}</b></span>` : ''}<span>Mayoría absoluta <b>${maj}</b></span>`;
+  // marcador fijo del móvil: el resultado a la vista mientras se vota con el hemiciclo fuera de la pantalla
+  function drawMarcador(){
+    const t = totals(), o = ordered();
+    $mar.querySelector('b').textContent = t.si;
+    $mar.querySelector('.m-txt').textContent = st.titulo || '';
+    $mar.querySelector('.m-barra').innerHTML = o.filter(p => st.voto.get(p.id) !== 'no').map(p => `<i style="flex:${seatsOf(p)} 1 0;background:${tono(p.color, st.voto.get(p.id))}"></i>`).join('')
+      + `<i style="flex:${Math.max(0, Math.max(total, t.asig) - t.si - t.ab)} 1 0"></i><span class="m" style="left:${(100 * maj / Math.max(total, t.asig)).toFixed(3)}%"></span>`;
   }
+  if ('IntersectionObserver' in window){
+    let hemiVisible = true, listaVisible = false;
+    const io = new IntersectionObserver(es => { for (const e of es){ if (e.target === $hemi) hemiVisible = e.isIntersecting; else listaVisible = e.isIntersecting; }
+      $mar.classList.toggle('ver', !hemiVisible && listaVisible); });
+    io.observe($hemi); io.observe($list);
+  }
+  // entrada: la primera vez, los escaños se sientan uno a uno de izquierda a derecha
+  if (!sinMovimiento()) $hemi.classList.add('entra');
   function nombres(){
     const si = ordered().filter(p => st.voto.get(p.id) === 'si');
     if (!si.length) return 'Ninguna candidatura';
@@ -438,45 +503,46 @@ function Pactometro(cfg){
   }
   function drawVerdict(){
     const t = totals(), abs = t.si >= maj, simple = t.si > t.no, falta = Math.max(0, maj - t.si);
-    let pill, why = '', law = '';
-    const who = nombres();
+    let titulo, why = '', law = '', falla;
+    const who = nombres(), varios = ordered().filter(p => st.voto.get(p.id) === 'si').length > 1;
     if (cfg.regla === 'municipal'){
       const mv = cfg.masVotada;
-      pill = abs ? '<span class="pill on">Mayoría absoluta</span>' : '<span class="pill off">Sin mayoría absoluta</span>';
-      why = abs ? `${esc(who)} ${who.includes(' y ') ? 'suman' : 'suma'} ${t.si} de ${total} concejales: su candidato sería elegido alcalde o alcaldesa en la sesión constitutiva.`
+      titulo = abs ? 'Alcaldía con mayoría absoluta' : 'Sin mayoría absoluta'; falla = !abs;
+      why = abs ? `${esc(who)} ${varios ? 'suman' : 'suma'} ${t.si} de ${total} concejales: su candidato sería elegido alcalde o alcaldesa en la sesión constitutiva.`
                 : `Con ${t.si} concejales a favor faltan ${falta} para la mayoría absoluta (${maj}). Si ningún cabeza de lista la alcanza, es proclamado alcalde el de la lista más votada${mv ? `: <b>${esc(niceSig(mv.sig))}</b> (${fmt(mv.votos)} votos)` : ''}.`;
       law = 'Elección del alcalde: art. 196 de la Ley Orgánica del Régimen Electoral General (LOREG).';
     } else if (cfg.regla === 'diputacion'){
-      pill = abs ? '<span class="pill on">Presidencia en 1.ª votación</span>' : simple ? '<span class="pill on">Presidencia en 2.ª votación</span>' : '<span class="pill off">Sin mayoría</span>';
-      why = abs ? `${esc(who)} reúne ${t.si} de ${total} diputados provinciales: mayoría absoluta.` : simple ? `Faltan ${falta} para la mayoría absoluta, pero en la segunda votación basta la mayoría simple (${t.si} frente a ${t.no}).` : `No hay mayoría absoluta (faltan ${falta}) ni simple: los votos en contra (${t.no}) igualan o superan a los favorables (${t.si}).`;
+      titulo = abs ? 'Presidencia en la primera votación' : simple ? 'Presidencia en la segunda votación' : 'Sin mayoría'; falla = !abs && !simple;
+      why = abs ? `${esc(who)} ${varios ? 'reúnen' : 'reúne'} ${t.si} de ${total} diputados provinciales: mayoría absoluta.` : simple ? `Faltan ${falta} para la mayoría absoluta, pero en la segunda votación basta la mayoría simple (${t.si} frente a ${t.no}).` : `No hay mayoría absoluta (faltan ${falta}) ni simple: los votos en contra (${t.no}) igualan o superan a los favorables (${t.si}).`;
       law = 'Elección del presidente de la diputación: mayoría absoluta en primera votación y simple en segunda (art. 207 LOREG).';
     } else if (cfg.regla === 'insular'){
-      pill = abs ? '<span class="pill on">Mayoría absoluta</span>' : '<span class="pill off">Sin mayoría absoluta</span>';
-      why = abs ? `${esc(who)} reúne ${t.si} de ${total} escaños.` : `Faltan ${falta} escaños para la mayoría absoluta (${maj}). ${simple ? `Hay mayoría simple: ${t.si} a favor frente a ${t.no} en contra.` : ''}`;
+      titulo = abs ? 'Mayoría absoluta' : 'Sin mayoría absoluta'; falla = !abs;
+      why = abs ? `${esc(who)} ${varios ? 'reúnen' : 'reúne'} ${t.si} de ${total} escaños.` : `Faltan ${falta} escaños para la mayoría absoluta (${maj}). ${simple ? `Hay mayoría simple: ${t.si} a favor frente a ${t.no} en contra.` : ''}`;
       law = 'Cada institución insular o foral tiene su propio procedimiento de elección de presidencia; aquí se calcula la mayoría del pleno.';
     } else {
-      pill = abs ? '<span class="pill on">Investidura en 1.ª votación</span>' : simple ? '<span class="pill on">Investidura en 2.ª votación</span>' : '<span class="pill off">Investidura fallida</span>';
-      why = abs ? `${esc(who)} ${who.includes(' y ') ? 'reúnen' : 'reúne'} ${t.si} síes: mayoría absoluta (${maj}) en la primera votación.`
-          : simple ? `En la primera votación faltan ${falta} síes. En la segunda basta con más síes que noes: ${t.si} frente a ${t.no}.`
-          : `Faltan ${falta} síes para la mayoría absoluta y en la segunda votación los noes (${t.no}) ${t.no === t.si ? 'empatan con' : 'superan a'} los síes (${t.si}).`;
+      titulo = !t.si ? 'No hay investidura' : abs ? 'Investidura en la primera votación' : simple ? 'Investidura en la segunda votación' : 'No hay investidura'; falla = !abs && !simple;
+      why = !t.si ? 'Ninguna candidatura vota a favor.'
+          : abs ? `${esc(who)} ${varios ? 'suman' : 'suma'} ${t.si} síes, ${t.si === maj ? 'justo los' : `${t.si - maj} más de los`} ${maj} que hacen falta.`
+          : simple ? `En la primera votación faltan ${falta} síes. En la segunda, 48 horas después, basta con más síes que noes: ${t.si} frente a ${t.no}.`
+          : `Faltan ${falta} síes para la mayoría absoluta, y en la segunda votación los noes (${t.no}) ${t.no === t.si ? 'empatan con' : 'superan a'} los síes (${t.si}).`;
       law = cfg.regla === 'congreso'
         ? 'Art. 99 de la Constitución: mayoría absoluta en la primera votación; simple en la segunda, 48 horas después. Si en dos meses nadie es investido, se disuelven las Cortes.'
         : 'Regla general de los estatutos de autonomía: mayoría absoluta en la primera votación y simple en las siguientes. Algunos parlamentos tienen procedimientos propios.';
     }
     const siVotos = hayVotos ? st.partidos.filter(p => st.voto.get(p.id) === 'si').reduce((a, p) => a + (p.votos || 0), 0) : 0;
     const votosLinea = siVotos ? `<p class="small">Las candidaturas del sí sumaron <b>${fmt(siVotos)} votos</b>${votosTot ? `: el ${fmtPct(100 * siVotos / votosTot)} de los votos válidos` : ''}.</p>` : '';
-    $ver.innerHTML = `<div class="figures">
-        <div class="fig"><span class="v">${maj}</span><span class="k">Mayoría absoluta</span></div>
-        <div class="fig minor"><span class="v">${t.si}</span><span class="k">Sí</span></div>
-        <div class="fig minor"><span class="v">${t.ab}</span><span class="k">Abstención</span></div>
-        <div class="fig minor"><span class="v">${t.no}</span><span class="k">No</span></div>
-        <div style="margin-left:auto">${pill}</div>
-      </div>
-      <p class="why">${why}</p>${votosLinea}<p class="law">${law}</p>`;
-    st.veredicto = textoPlano(pill) + '. ' + textoPlano(why);
+    const sinAsignar = total - t.asig;
+    $ver.className = 'verdict' + (falla ? ' falla' : '');
+    $ver.innerHTML = `<p class="v-t">${titulo}</p><p class="why">${why}</p>
+      <div class="figures"><div class="fig"><span class="v">${t.si}</span><span class="k">a favor</span></div><div class="fig"><span class="v">${t.ab}</span><span class="k">abstención</span></div><div class="fig"><span class="v">${t.no}</span><span class="k">en contra</span></div>${sinAsignar > 0 ? `<div class="fig"><span class="v">${sinAsignar}</span><span class="k">sin asignar</span></div>` : ''}</div>${votosLinea}`;
+    $law.textContent = law;
+    st.titulo = titulo;
+    st.veredicto = titulo + '. ' + textoPlano(why);
   }
   function drawList(){
     const parts = st.partidos.slice().sort((a, b) => seatsOf(b) - seatsOf(a) || (b.votos || 0) - (a.votos || 0));
+    const conLogos = parts.some(p => (cfg.editable || seatsOf(p) > 0) && logoDe(p));
+    $list.classList.toggle('con-logos', conLogos);
     $list.innerHTML = '';
     for (const p of parts){
       if (!cfg.editable && seatsOf(p) === 0) continue;
@@ -485,17 +551,17 @@ function Pactometro(cfg){
       row.className = 'prow'; row.setAttribute('role', 'listitem'); row.dataset.p = p.id;
       const pct = hayVotos && votosTot && p.votos ? fmtPct(100 * p.votos / votosTot) : '';
       const vts = hayVotos && p.votos ? fmt(p.votos) + ' votos' : '';
-      row.innerHTML = `<span class="sw" style="background:${p.color}"></span>
+      row.innerHTML = `<span class="sw" style="background:${p.color}"></span>${conLogos ? `<span class="plogo">${logoHTML(logoDe(p))}</span>` : ''}
         <div class="pname"><b></b><small></small></div>
         ${cfg.editable ? `<div class="pseats step">
           <button type="button" class="stp" data-step="-1" tabindex="-1" aria-label="Un escaño menos para ${esc(niceSig(p.sig))}">−</button>
           <input type="number" inputmode="numeric" min="0" max="${total}" value="${seatsOf(p)}" id="esc-${p.id}" aria-label="Escaños de ${esc(niceSig(p.sig))}">
           <button type="button" class="stp" data-step="1" tabindex="-1" aria-label="Un escaño más para ${esc(niceSig(p.sig))}">+</button>
-        </div>` : `<div class="pseats"><span class="e">${seatsOf(p)}</span>${vts ? `<small>${vts}</small>` : ''}${pct ? `<small>${pct}</small>` : ''}</div>`}
-        <div class="seg" role="radiogroup" aria-label="Voto de ${esc(p.sig)}">
-          <button type="button" role="radio" class="v-si" data-v="si" aria-checked="${v === 'si'}" tabindex="${v === 'si' ? 0 : -1}">Sí</button>
-          <button type="button" role="radio" class="v-abs" data-v="abs" aria-checked="${v === 'abs'}" tabindex="${v === 'abs' ? 0 : -1}" aria-label="Abstención">Abs.</button>
-          <button type="button" role="radio" class="v-no" data-v="no" aria-checked="${v === 'no'}" tabindex="${v === 'no' ? 0 : -1}">No</button>
+        </div>` : `<div class="pseats"${vts ? ` title="${vts}${pct ? ` (${pct})` : ''}"` : ''}><span class="e">${seatsOf(p)}<span class="vh"> escaños</span></span>${vts ? `<small class="pv">${vts}</small>` : ''}${pct ? `<small class="pp">${pct}</small>` : ''}</div>`}
+        <div class="seg" role="radiogroup" aria-label="Voto de ${esc(niceSig(p.sig))}">
+          <button type="button" role="radio" data-v="si" aria-checked="${v === 'si'}" tabindex="${v === 'si' ? 0 : -1}">Sí</button>
+          <button type="button" role="radio" data-v="abs" aria-checked="${v === 'abs'}" tabindex="${v === 'abs' ? 0 : -1}" aria-label="Abstención">Abst.</button>
+          <button type="button" role="radio" data-v="no" aria-checked="${v === 'no'}" tabindex="${v === 'no' ? 0 : -1}">No</button>
         </div>`;
       row.querySelector('b').textContent = niceSig(p.sig);
       const nm = p.nota ? p.nota : p.nom && norm(p.nom) !== norm(p.sig) ? nice(p.nom) : '';
@@ -521,26 +587,31 @@ function Pactometro(cfg){
     const o = txt + (st.mod && st.base !== null ? ' Incluye tus cambios.' : '');
     if ($orig.textContent !== o) $orig.textContent = o;
   }
+  // mayorías posibles: cada coalición mínima es una barra que cruza la línea de la mayoría
   function drawCoal(){
     const parts = st.partidos.map(p => ({...p, esc: seatsOf(p)}));
     const sol = parts.find(p => p.esc >= maj);
-    const list = minimalWinning(parts, maj);
-    const shown = st.showAll ? list.slice(0, 120) : list.slice(0, 9);
-    $coal.innerHTML = `<div class="coal-head"><h2 class="h3">Mayorías absolutas posibles</h2><span class="small muted">${list.length ? `${list.length} combinaciones mínimas (si sale cualquiera de sus miembros, se pierde la mayoría)` : 'Ninguna combinación alcanza la mayoría absoluta'}</span></div>
-      ${sol ? `<p class="small">${esc(niceSig(sol.sig))} tiene mayoría absoluta en solitario (${sol.esc} de ${total}).</p>` : ''}
-      <div class="coal-list"></div>
-      ${list.length > 9 ? `<div><button class="btn ghost" type="button" data-act="todas">${st.showAll ? 'Ver menos' : `Ver las ${Math.min(list.length, 120)}${list.length > 120 ? ' primeras' : ''}`}</button></div>` : ''}`;
-    const box = $coal.querySelector('.coal-list');
+    const list = minimalWinning(parts, maj), n = list.length;
+    const shown = st.showAll ? list.slice(0, 120) : list.slice(0, 8);
+    $coal.innerHTML = `<div class="coal-head"><h2>Mayorías absolutas posibles</h2><p class="small muted">${n === 1 ? 'Solo una combinación llega a la mayoría absoluta. Púlsala para probarla.'
+        : n ? `${miles(n)} combinaciones mínimas: si se va cualquiera de sus miembros, se pierde la mayoría. Pulsa una para probarla.` : 'Ninguna combinación alcanza la mayoría absoluta.'}</p>
+        ${sol ? `<p class="small">${esc(niceSig(sol.sig))} tiene mayoría absoluta en solitario (${sol.esc} de ${total}).</p>` : ''}</div>
+      ${n ? '<ul class="coal-list"></ul>' : ''}
+      ${n > 8 ? `<div><button class="btn ghost" type="button" data-act="todas">${st.showAll ? 'Ver menos' : `Ver las ${Math.min(n, 120)}${n > 120 ? ' primeras' : ''}`}</button></div>` : ''}`;
+    const box = $coal.querySelector('.coal-list'), mk = (100 * maj / total).toFixed(3);
     for (const c of shown){
-      const b = document.createElement('button');
+      const li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.className = 'cbox';
       const cv = hayVotos ? c.members.reduce((a, m) => a + (m.votos || 0), 0) : 0;
-      b.innerHTML = `<span class="chips"></span><span class="tot"><span><b>${c.s}</b> escaños</span><span>${c.k === 1 ? 'en solitario' : c.k + ' candidaturas'} · ${c.s === maj ? 'justo la mayoría' : (c.s - maj) + ' por encima'}</span>${cv ? `<span class="cv">${votosTexto(cv)}</span>` : ''}</span>`;
-      const chips = b.querySelector('.chips');
-      for (const m of c.members){ const ch = document.createElement('span'); ch.className = 'chip'; ch.innerHTML = `<i style="background:${m.color}"></i>`; ch.appendChild(document.createTextNode(`${niceSig(m.sig)} ${m.esc}`)); chips.appendChild(ch); }
-      b.setAttribute('aria-label', 'Probar esta coalición: ' + c.members.map(m => m.sig).join(', '));
-      b.addEventListener('click', () => { editado(); st.partidos.forEach(p => st.voto.set(p.id, c.members.some(m => m.id === p.id) ? 'si' : 'no')); refresh(false); root.querySelector('.stage').scrollIntoView({behavior: 'smooth', block: 'start'}); });
-      box.appendChild(b);
+      const lgs = c.members.map(m => logoHTML(logoDe(m))).join('');
+      b.innerHTML = `<span class="c-nom">${lgs ? `<span class="c-logos" aria-hidden="true">${lgs}</span>` : ''}<span class="c-txt"></span></span>${cv ? `<span class="c-cv">${votosTexto(cv)}</span>` : ''}<span class="c-n">${c.s}<small>${c.s === maj ? 'justo la mayoría' : `${c.s - maj} de margen`}</small></span>
+        <span class="c-barra" aria-hidden="true">${c.members.map(m => `<i style="flex:${m.esc} 1 0;background:${m.color}"></i>`).join('')}<i style="flex:${Math.max(0, total - c.s)} 1 0"></i><span class="m" style="left:${mk}%"></span></span>`;
+      const nombresC = c.members.map(m => niceSig(m.sig));
+      b.querySelector('.c-txt').textContent = nombresC.join(' + ');
+      b.setAttribute('aria-label', `Probar esta coalición: ${nombresC.join(', ')}, ${c.s} escaños`);
+      b.addEventListener('click', () => { editado(); st.partidos.forEach(p => st.voto.set(p.id, c.members.some(m => m.id === p.id) ? 'si' : 'no')); refresh(false);
+        const r = $hemi.getBoundingClientRect(); if (r.bottom < 60 || r.top > innerHeight - 60) $hemi.scrollIntoView({behavior: sinMovimiento() ? 'auto' : 'smooth', block: 'center'}); });
+      li.appendChild(b); box.appendChild(li);
     }
   }
   function exportar(btn){
@@ -593,10 +664,10 @@ function Pactometro(cfg){
     finally { setTimeout(() => { btn.disabled = false; btn.innerHTML = txt0; delete btn.dataset.err; }, btn.dataset.err ? 3500 : 600); }
   }
   function save(){ if (cfg.simKey && !st.compartido) store.set(cfg.simKey, {base: st.base, mod: st.mod, partidos: st.partidos.map(p => ({sig: p.sig, nom: p.nom, color: p.color, fam: p.fam, esc: seatsOf(p), nota: p.nota || ''})), voto: st.partidos.map(p => st.voto.get(p.id))}); }
-  function refresh(coal = true){ drawHemi(); drawTally(); drawVerdict(); drawList(); if (coal) drawCoal(); drawOrigen(); save();
+  function refresh(coal = true){ drawHemi(); drawVerdict(); drawMarcador(); drawList(); if (coal) drawCoal(); drawOrigen(); save();
     if (cfg.alCambiar){ const m = new Map(); st.partidos.forEach(p => { const v = st.voto.get(p.id); if (v !== 'no') m.set(norm(niceSig(p.sig)), v); }); cfg.alCambiar(m); } }
   function editado(){ if (st.compartido){ st.compartido = false; avisoCompartido(); } }
-  function escanosCambiados(){ editado(); st.mod = true; drawHemi(); drawTally(); drawVerdict(); drawCoal(); drawSum(); drawOrigen(); save(); }
+  function escanosCambiados(){ editado(); st.mod = true; drawHemi(); drawVerdict(); drawMarcador(); drawCoal(); drawSum(); drawOrigen(); save(); }
   function cargarBase(k){
     if (k === 'cero'){ st.partidos.forEach(p => p.esc = 0); st.voto = new Map(st.partidos.map(p => [p.id, 'no'])); }
     else {
@@ -688,52 +759,63 @@ function Pactometro(cfg){
   }
   function recortar(x, t, w){ if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
   async function imagenEscenario(){
+    // la imagen para redes, con el mismo diseño que la web: papel blanco, tinta negra y solo el color de los partidos
     const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d');
-    try { await Promise.all(['700 40px Archivo', '500 22px Archivo', '600 44px "Ibarra Real Nova"'].map(f => document.fonts.load(f))); } catch(e){}
-    const INK = '#051e3e', MUT = '#5b6676', SANS = 'Archivo, Arial, sans-serif';
+    try { await Promise.all(['800 40px Archivo', '600 22px Archivo'].map(f => document.fonts.load(f))); } catch(e){}
+    const INK = '#000000', MUT = '#4d5560', VAC = '#e3e6ea', SANS = 'Archivo, Arial, sans-serif';
+    // el ancho (fontStretch) va después de cada cambio de fuente: la propiedad font lo devuelve a normal
+    const letra = (f, w = 'normal') => { x.font = f; try { x.fontStretch = w; } catch(e){} };
+    const mezcla = (c, f) => { const n = parseInt(c.slice(1), 16), m = k => Math.round(((n >> k) & 255) * f + 255 * (1 - f)); return /^#[0-9a-f]{6}$/i.test(c) ? `rgb(${m(16)},${m(8)},${m(0)})` : VAC; };
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#f2f4f7'; x.fillRect(0, H - 70, W, 70);
     const t1 = (cfg.exportar && cfg.exportar.institucion) || 'pactómetro.es', t2 = (cfg.exportar && cfg.exportar.eleccion) || '';
-    x.fillStyle = INK; x.font = '600 42px "Ibarra Real Nova", Georgia, serif'; x.fillText(recortar(x, t1, W - 100), 50, 78);
-    x.font = `500 22px ${SANS}`; x.fillStyle = MUT; x.fillText(recortar(x, t2, W - 100), 50, 114);
-    // hemiciclo, como en la web: primero los síes, después las abstenciones y los noes
-    const {pos, rad} = seatLayout(total);
-    const cx = 330, cy = 492, S = 268 / 1.75, r = Math.max(1.6, rad * S * 0.86);
+    x.fillStyle = INK; letra(`800 40px ${SANS}`, 'expanded'); x.fillText(recortar(x, t1, W - 100), 50, 76);
+    letra(`500 22px ${SANS}`); x.fillStyle = MUT; x.fillText(recortar(x, t2, W - 100), 50, 110);
+    // hemiciclo: primero los síes con su color, luego las abstenciones en tono claro y el resto en gris
+    const cx = 330, cy = 486, S = 262 / rMax, r = Math.max(1.6, rad * S * .84);
     const seats = []; for (const p of ordered()) for (let k = 0; k < seatsOf(p); k++) seats.push(p);
-    pos.forEach(([a, R], i) => { const p = seats[i]; x.beginPath(); x.arc(cx + R * Math.cos(a) * S, cy - R * Math.sin(a) * S, r, 0, 2 * Math.PI); x.fillStyle = p ? p.color : '#e1e6ee'; x.fill(); });
+    pos.forEach(([a, R], i) => { const p = seats[i], v = p ? st.voto.get(p.id) : 'no';
+      x.beginPath(); x.arc(cx + R * Math.cos(a) * S, cy - R * Math.sin(a) * S, r, 0, 2 * Math.PI);
+      x.fillStyle = !p ? VAC : v === 'si' ? p.color : v === 'abs' ? mezcla(p.color, .38) : cfg.editable ? mezcla(p.color, .26) : VAC; x.fill(); });
+    x.textAlign = 'center';
     if (maj < pos.length){
-      const a = (pos[maj - 1][0] + pos[maj][0]) / 2, R0 = Math.min(...pos.map(q => q[1])) - rad * 1.7, R1 = Math.max(...pos.map(q => q[1])) + rad * 1.9;
-      x.strokeStyle = INK; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath();
-      x.moveTo(cx + R0 * Math.cos(a) * S, cy - R0 * Math.sin(a) * S); x.lineTo(cx + R1 * Math.cos(a) * S, cy - R1 * Math.sin(a) * S); x.stroke();
+      const a = (pos[maj - 1][0] + pos[maj][0]) / 2, R0 = rMin - rad * 1.05, R1 = rMax + rad * 1.6;
+      x.strokeStyle = INK; x.lineWidth = 3; x.setLineDash([10, 8]); x.beginPath();
+      x.moveTo(cx + R0 * Math.cos(a) * S, cy - R0 * Math.sin(a) * S); x.lineTo(cx + R1 * Math.cos(a) * S, cy - R1 * Math.sin(a) * S); x.stroke(); x.setLineDash([]);
+      x.fillStyle = INK; letra(`700 20px ${SANS}`); x.fillText(`Mayoría: ${maj}`, cx + (R1 + .05) * Math.cos(a) * S, cy - (R1 + .05) * Math.sin(a) * S - 10);
     }
-    x.textAlign = 'center'; x.fillStyle = INK; x.font = `700 84px ${SANS}`; x.fillText(String(maj), cx, cy - 8);
-    x.font = `600 17px ${SANS}`; x.fillStyle = MUT; x.fillText(`PARA LA MAYORÍA · ${total}`, cx, cy + 22);
+    const t = totals();
+    x.fillStyle = INK; letra(`800 ${Math.round((rMin - rad) * S * 1.05)}px ${SANS}`, 'extra-condensed'); x.fillText(String(t.si), cx, cy + 4);
+    letra(`600 22px ${SANS}`); x.fillText('a favor', cx, cy + 34);
     x.textAlign = 'left';
-    // cifras y veredicto
-    const t = totals(), X0 = 690;
-    [['Sí', t.si], ['Abstención', t.ab], ['No', t.no]].forEach(([k, v], i) => {
-      x.fillStyle = INK; x.font = `700 ${i ? 46 : 64}px ${SANS}`; x.fillText(String(v), X0 + [0, 150, 330][i], 214);
-      x.fillStyle = MUT; x.font = `600 16px ${SANS}`; x.fillText(k.toUpperCase(), X0 + [0, 150, 330][i], 242);
+    // veredicto, cifras y quién vota sí
+    const X0 = 690, MAXW = W - X0 - 50;
+    letra(`800 30px ${SANS}`, 'semi-expanded'); x.fillStyle = st.titulo && /^(No hay|Sin)/.test(st.titulo) ? MUT : INK;
+    const palabras = (st.titulo || '').split(' '), lineas = [''];
+    palabras.forEach(w => { const l = lineas[lineas.length - 1], c = l ? l + ' ' + w : w; if (x.measureText(c).width > MAXW && l) lineas.push(w); else lineas[lineas.length - 1] = c; });
+    lineas.slice(0, 2).forEach((l, i) => x.fillText(l, X0, 186 + i * 36));
+    const yF = 186 + Math.min(2, lineas.length) * 36 + 48;
+    [['a favor', t.si], ['abstención', t.ab], ['en contra', t.no]].forEach(([k, v], i) => {
+      x.fillStyle = INK; letra(`800 62px ${SANS}`, 'extra-condensed'); x.fillText(String(v), X0 + i * 150, yF);
+      x.fillStyle = MUT; letra(`600 17px ${SANS}`); x.fillText(k, X0 + i * 150, yF + 26);
     });
-    const pill = textoPlano($ver.querySelector('.pill') ? $ver.querySelector('.pill').outerHTML : ''), on = !!$ver.querySelector('.pill.on');
-    x.font = `700 20px ${SANS}`; const pw = x.measureText(pill).width + 40;
-    x.beginPath(); x.roundRect ? x.roundRect(X0, 266, pw, 42, 21) : x.rect(X0, 266, pw, 42);
-    if (on){ x.fillStyle = INK; x.fill(); x.fillStyle = '#ffffff'; } else { x.strokeStyle = INK; x.lineWidth = 2; x.stroke(); x.fillStyle = INK; }
-    x.fillText(pill, X0 + 20, 294);
-    const si = ordered().filter(p => st.voto.get(p.id) === 'si');
-    const lista = si.length ? si : ordered().slice(0, 7);
-    x.fillStyle = MUT; x.font = `600 16px ${SANS}`; x.fillText(si.length ? 'VOTAN SÍ' : 'COMPOSICIÓN', X0, 350);
-    const filas = lista.length > 6 ? 5 : lista.length;
+    const si = ordered().filter(p => st.voto.get(p.id) === 'si'), lista = si.length ? si : ordered().slice(0, 7);
+    let y = yF + 74;
+    x.fillStyle = MUT; letra(`600 17px ${SANS}`); x.fillText(si.length ? 'Votan sí' : 'Composición', X0, y);
+    const filas = Math.max(1, Math.min(lista.length > 5 ? 4 : lista.length, Math.floor((H - 96 - y) / 33)));
+    const imgs = await Promise.all(lista.slice(0, filas).map(p => logoDe(p) ? cargaLogo(logoDe(p)) : null));
+    const xt = imgs.some(Boolean) ? X0 + 78 : X0 + 18;
     lista.slice(0, filas).forEach((p, i) => {
-      const y = 384 + i * 30;
-      x.fillStyle = p.color; x.beginPath(); x.arc(X0 + 8, y - 7, 8, 0, 2 * Math.PI); x.fill();
-      x.fillStyle = INK; x.font = `600 21px ${SANS}`; x.fillText(recortar(x, niceSig(p.sig), 360), X0 + 26, y);
-      x.font = `700 21px ${SANS}`; x.textAlign = 'right'; x.fillText(String(seatsOf(p)), W - 60, y); x.textAlign = 'left';
+      const yy = y + 34 + i * 33, im = imgs[i];
+      x.fillStyle = p.color; x.fillRect(X0, yy - 18, 6, 24);
+      if (im){ const h = 26, w = Math.min(52, h * im.naturalWidth / im.naturalHeight), hh = w * im.naturalHeight / im.naturalWidth; x.drawImage(im, X0 + 16 + (52 - w) / 2, yy - 6 - hh / 2, w, hh); }
+      x.fillStyle = INK; letra(`600 21px ${SANS}`); x.fillText(recortar(x, niceSig(p.sig), MAXW - (xt - X0) - 60), xt, yy);
+      letra(`800 28px ${SANS}`, 'extra-condensed'); x.textAlign = 'right'; x.fillText(String(seatsOf(p)), W - 50, yy + 1); x.textAlign = 'left';
     });
-    if (lista.length > filas){ x.fillStyle = MUT; x.font = `500 18px ${SANS}`; x.fillText(`y ${lista.length - filas} más`, X0 + 26, 384 + filas * 30); }
-    x.fillStyle = INK; x.font = `700 26px ${SANS}`; x.fillText('pactómetro.es', 50, H - 26);
-    x.fillStyle = MUT; x.font = `500 18px ${SANS}`; x.textAlign = 'right'; x.fillText('Calcula mayorías y pactos en pactometro.es', W - 50, H - 28); x.textAlign = 'left';
+    if (lista.length > filas){ x.fillStyle = MUT; letra(`500 18px ${SANS}`); x.fillText(`y ${lista.length - filas} más`, xt, y + 34 + filas * 33); }
+    x.fillStyle = INK; x.fillRect(0, H - 70, W, 2);
+    letra(`800 26px ${SANS}`, 'semi-expanded'); x.fillText('pactómetro.es', 50, H - 26);
+    x.fillStyle = MUT; letra(`500 18px ${SANS}`); x.textAlign = 'right'; x.fillText('Calcula mayorías y pactos en pactometro.es', W - 50, H - 28); x.textAlign = 'left';
     return new Promise(res => cv.toBlob(res, 'image/png'));
   }
   const nombreImagen = () => 'pactometro-' + archivoSlug(((cfg.exportar && (cfg.exportar.archivo || cfg.exportar.institucion)) || 'escenario')) + '.png';
@@ -833,7 +915,7 @@ function wireBarTips(container, unit = 'escaños'){
   container.addEventListener('pointerover', ev => {
     const i = ev.target.closest('[data-tip]'); if (!i) return;
     const [sig, n, nom] = i.dataset.tip.split('|');
-    showTip(ev, `<strong>${fmt(+n)} ${unit}</strong>${esc(sig)}${nom && nom !== sig ? ' · ' + esc(nom) : ''}`);
+    showTip(ev, `<strong>${fmt(+n)} ${unit}</strong>${esc(sig)}${nom && nom !== sig ? ': ' + esc(nom) : ''}`);
   });
   container.addEventListener('pointermove', ev => { if (!tip.hidden) moveTip(ev); });
   container.addEventListener('pointerout', ev => { if (ev.target.closest('[data-tip]')) hideTip(); });
@@ -842,7 +924,7 @@ function resultsTable(rows, opts = {}){
   const validos = opts.validos || rows.reduce((a, r) => a + (r[4] || 0), 0);
   const hasV = rows.some(r => r[4]);
   return `<div class="tablewrap"><table class="data"><thead><tr><th>Candidatura</th>${hasV ? '<th class="n">Votos</th><th class="n">%</th>' : ''}<th class="n">${opts.unit || 'Escaños'}</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td><span class="sw" style="background:${r[2]}"></span><b>${esc(niceSig(r[0]))}</b>${r[1] && norm(r[1]) !== norm(r[0]) ? ` <span class="muted small nm">${esc(nice(r[1]))}</span>` : ''}</td>${hasV ? `<td class="n">${fmt(r[4])}</td><td class="n">${r[4] ? fmtPct(100 * r[4] / validos) : '—'}</td>` : ''}<td class="n"><b>${r[5]}</b></td></tr>`).join('')}
+    ${rows.map(r => `<tr><td><span class="sw" style="background:${r[2]}"></span>${tlogo(rows.map(x => ({sig: x[0], fam: x[3]})), {sig: r[0], fam: r[3]})}<b>${esc(niceSig(r[0]))}</b>${r[1] && norm(r[1]) !== norm(r[0]) ? ` <span class="muted small nm">${esc(nice(r[1]))}</span>` : ''}</td>${hasV ? `<td class="n">${fmt(r[4])}</td><td class="n">${r[4] ? fmtPct(100 * r[4] / validos) : '—'}</td>` : ''}<td class="n"><b>${r[5]}</b></td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function badge(fuente){
@@ -864,7 +946,12 @@ function presetLargest(partidos){
   return p ? {[p.id]: 'si'} : {};
 }
 function alertaExcel(btn){ btn.dataset.err = '1'; btn.textContent = 'No se pudo generar el Excel'; }
-const cmpLink = (spec, txt = 'Comparar con otra →') => `<a class="tab" href="#comparar?s=${encodeURIComponent(spec)}">${txt}</a>`;
+const cmpLink = (spec, txt = 'Comparar con otra') => `<a class="tab" href="#comparar?s=${encodeURIComponent(spec)}">${txt}</a>`;
+// elecciones de una institución: una fila de años, con la elegida subrayada
+const anosNav = (items, etiqueta) => `<nav class="anos" aria-label="${esc(etiqueta)}">${items.map(it => `<a href="${it.href}"${it.actual ? ' aria-current="page"' : ''}>${it.txt}</a>`).join('')}</nav>`;
+const anoEleccion = (f, fechas) => fechas.filter(x => x.slice(0, 4) === f.slice(0, 4)).length > 1 ? `${f.slice(0, 4)}<small>${MESES[+f.slice(5, 7) - 1].slice(0, 3)}</small>` : f.slice(0, 4);
+// enlaces de una ficha (comparar, mapa, volver al listado)
+const enlacesPag = arr => `<p class="enlaces-pag">${arr.filter(Boolean).join('')}</p>`;
 function setTitle(t){ if (primeraVista && document.body.dataset.ruta && document.body.dataset.ruta !== '404') return; document.title = t ? `${t} · pactómetro.es` : 'pactómetro.es'; }
 
 /* ================================================================ aviso del 29-N (portada y Congreso) */
@@ -872,7 +959,7 @@ function setTitle(t){ if (primeraVista && document.body.dataset.ruta && document
 function avisoElecciones(conv, sinEncuesta){
   const c = conv || {decreto_boe: '2026-10-06', campana: ['2026-11-13', '2026-11-27']};
   const camp = c.campana || ['2026-11-13', '2026-11-27'];
-  return `<div class="notice cd"><span class="date">29-N</span><div class="cd-main"><p class="cd-titulo">Elecciones generales · domingo 29 de noviembre de 2026</p><div class="cuenta" id="cuenta" role="timer" aria-live="off"></div><p class="cd-meta">${ahoraReal() >= ELEC.cierre ? `Resultados provisionales del Ministerio del Interior · las nuevas Cortes se constituyen el ${fecha(c.constitucion_cortes || '2026-12-23')}` : `Cortes disueltas por decreto (BOE del ${fechaCorta(c.decreto_boe)}) · campaña del ${+camp[0].slice(8)} al ${+camp[1].slice(8)} de noviembre`}</p></div><div class="row">${ahoraReal() >= ELEC.cierre ? '<a class="btn" href="#directo">Ver los resultados</a><a class="btn ghost" href="#congreso">El nuevo Congreso</a>' : '<a class="btn" href="#congreso-simulador">Simular el 29-N</a><a class="btn ghost" href="#29n">Calendario y cómo se vota</a>'}${encPromo() && !sinEncuesta ? `<a class="btn solid" href="#encuesta">${encModo() === 'previa' ? 'Ver la encuesta' : 'Responder la encuesta · hasta el 22-N'}</a>` : ''}</div></div>`;
+  return `<div class="notice cd"><span class="date">29-N</span><div class="cd-main"><p class="cd-titulo">Elecciones generales del domingo 29 de noviembre de 2026</p><div class="cuenta" id="cuenta" role="timer" aria-live="off"></div><p class="cd-meta">${ahoraReal() >= ELEC.cierre ? `Resultados provisionales del Ministerio del Interior. Las nuevas Cortes se constituyen el ${fecha(c.constitucion_cortes || '2026-12-23')}` : `Cortes disueltas por decreto (BOE del ${fechaCorta(c.decreto_boe)}). Campaña del ${+camp[0].slice(8)} al ${+camp[1].slice(8)} de noviembre`}</p></div><div class="row">${ahoraReal() >= ELEC.cierre ? '<a class="btn" href="#directo">Ver los resultados</a><a class="btn ghost" href="#congreso">El nuevo Congreso</a>' : '<a class="btn" href="#congreso-simulador">Simular el 29-N</a><a class="btn ghost" href="#29n">Calendario y cómo se vota</a>'}${encPromo() && !sinEncuesta ? `<a class="btn solid" href="#encuesta">${encModo() === 'previa' ? 'Ver la encuesta' : 'Responder la encuesta · hasta el 22-N'}</a>` : ''}</div></div>`;
 }
 
 /* ================================================================ vista: Congreso */
@@ -949,14 +1036,14 @@ async function viewCongreso(modo, clave){
       <a class="tab" href="#congreso-simulador" aria-current="${modo === 'simulador'}">Simulador</a>
       <select class="select" id="sel-congreso" aria-label="Otras elecciones generales">
         <option value="">Otras elecciones…</option>
-        ${keys.slice().reverse().map(k => `<option value="${k}" ${modo === 'hist' && clave === k ? 'selected' : ''}>${G.congreso[k].leg === 'Constituyente' ? 'Constituyentes' : G.congreso[k].leg + ' Legislatura'} · ${fechaCorta(G.congreso[k].fecha)}</option>`).join('')}
+        ${keys.slice().reverse().map(k => `<option value="${k}" ${modo === 'hist' && clave === k ? 'selected' : ''}>${G.congreso[k].leg === 'Constituyente' ? 'Constituyentes' : G.congreso[k].leg + ' Legislatura'}, ${fechaCorta(G.congreso[k].fecha)}</option>`).join('')}
       </select>
-      ${kSel ? cmpLink('congreso::' + kSel) : modo === 'disolucion' ? '' : cmpLink('congreso::' + ULT_GEN, 'Comparar elecciones →')}
+      ${kSel ? cmpLink('congreso::' + kSel) : modo === 'disolucion' ? '' : cmpLink('congreso::' + ULT_GEN, 'Comparar elecciones')}
     </div>`;
   app.innerHTML = `${notice}
-    <div class="page-head"><span class="eyebrow">Congreso de los Diputados · 350 escaños</span><h1>${esc(titulo)}</h1>
+    <div class="page-head"><span class="eyebrow">Congreso de los Diputados, 350 escaños</span><h1>${esc(titulo)}</h1>
     ${modo === 'simulador' ? `<p class="lede">${esc(SIMULADOR_LEDE)}</p>` : ''}
-    <div class="row">${badge(fuente)}${data ?`<span class="small muted">${data.leg === 'Constituyente' ? 'Legislatura constituyente' : data.leg + ' Legislatura'} · ${fecha(data.fecha)}${data.censo ? ` · censo ${fmt(data.censo)} · participación ${fmtPct(100 * data.votantes / data.censo)}` : ''}</span>` : ''}</div></div>
+    <div class="row">${badge(fuente)}${data ?`<span class="small muted">${data.leg === 'Constituyente' ? 'Legislatura constituyente' : data.leg + ' Legislatura'}.${data.censo ? ` Censo de ${fmt(data.censo)} electores; participación del ${fmtPct(100 * data.votantes / data.censo)}.` : ''}</span>` : ''}</div></div>
     ${tabs}${cabecera}<div class="sheet pad" id="pacto-slot"></div>${extra}
     <div class="section" id="detalle"></div>${modo === 'simulador' ? '<section class="section" id="sec-faq" hidden></section>' : ''}`;
   iniciarCuenta();
@@ -1082,7 +1169,7 @@ function calculadoraDhondt(raiz){
 /* ================================================================ vista: calculadora D'Hondt */
 function viewDhondt(){
   app.innerHTML = `
-  <div class="page-head"><span class="eyebrow">Herramienta · reparto de escaños</span><h1>Calculadora D'Hondt</h1>
+  <div class="page-head"><span class="eyebrow">Reparto de escaños</span><h1>Calculadora D'Hondt</h1>
     <p class="lede">${esc(DHONDT_LEDE)}</p></div>
   <div class="section">${htmlCalculadoraDhondt()}</div>
   <section class="section" aria-labelledby="t-como"><div class="section-head"><h2 id="t-como">Cómo funciona la ley D'Hondt</h2></div>
@@ -1105,7 +1192,7 @@ const calGobiernoHTML = () => {
   return `<ol class="e-gob">${CAL_GOBIERNO.map(([i, f, q, d]) => {
     const est = !i ? '' : ahora >= dia(f || i) + 864e5 ? 'past' : ahora >= dia(i) ? 'now' : '';
     const cuando = !i ? 'Sin fecha fija' : fecha(i) + (f ? ' – ' + fecha(f) : '');
-    return `<li class="${est}"><span class="e-gob-f">${cuando}${est === 'past' ? ' · hecho' : est === 'now' ? ' · ahora' : ''}</span><b>${esc(q)}</b><p>${esc(d)}</p></li>`; }).join('')}</ol>`;
+    return `<li class="${est}"><span class="e-gob-f">${cuando}${est === 'past' ? ', hecho' : est === 'now' ? ', ahora' : ''}</span><b>${esc(q)}</b><p>${esc(d)}</p></li>`; }).join('')}</ol>`;
 };
 function electosHTML(A, prov){
   const E = A && A.electos; if (!E) return '';
@@ -1118,14 +1205,14 @@ function electosHTML(A, prov){
 function senadoresHTML(A){
   const C = A && A.senado && A.senado.circ; if (!C) return '';
   return `<div class="e-grid">${C.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')).map(c => { const el = c.candidatos.filter(x => x[4]).sort((a, b) => b[2] - a[2]);
-    return `<details class="more"><summary><span><b>${esc(c.n)}</b> <span class="e-n">· ${el.length} ${el.length === 1 ? 'senador' : 'senadores'}</span></span></summary><div><ul class="e-electos">${el.map(x => `<li><b>${esc(x[0])}</b> · ${esc(x[1])} · ${miles(x[2])} votos</li>`).join('')}</ul></div></details>`; }).join('')}</div>`;
+    return `<details class="more"><summary><span><b>${esc(c.n)}</b> <span class="e-n">${el.length} ${el.length === 1 ? 'senador' : 'senadores'}</span></span></summary><div><ul class="e-electos">${el.map(x => `<li><b>${esc(x[0])}</b> · ${esc(x[1])} · ${miles(x[2])} votos</li>`).join('')}</ul></div></details>`; }).join('')}</div>`;
 }
 async function view29N(){
   setTitle('Elecciones del 29-N');
   const [G, A] = await Promise.all([load('generales.json'), load('29n.json').catch(() => null)]);
   const e = G.congreso[ULT_GEN], filas = ordenarFilas(e.r.filter(r => r[5]));
   app.className = 'wrap';
-  app.innerHTML = `<div class="page-head"><span class="eyebrow">Elecciones generales · 29 de noviembre de 2026</span><h1>Elecciones generales del 29-N: resultados y formación de gobierno</h1>
+  app.innerHTML = `<div class="page-head"><span class="eyebrow">Elecciones generales del 29 de noviembre de 2026</span><h1>Elecciones generales del 29-N: resultados y formación de gobierno</h1>
     <p class="lede">${esc(filas.map(r => niceSig(r[0]) + ' ' + r[5]).join(', '))}. ${A ? `Participación del ${fmtPct(A.espana.part)}. ` : ''}Las nuevas Cortes se constituyen el 23 de diciembre de 2026; después llegan las consultas del Rey y la investidura.</p></div>
   <nav class="tabs" aria-label="En esta página"><a class="tab" href="#sec-resultado">Resultado</a>${A && A.electos ? '<a class="tab" href="#sec-diputados">Diputados electos</a>' : ''}<a class="tab" href="#sec-senadores">Senadores electos</a><a class="tab" href="#sec-calendario">Calendario</a></nav>
   <section class="section" id="sec-resultado" aria-labelledby="t-res"><div class="section-head"><h2 id="t-res">Resultado</h2><p>Resultados provisionales del Ministerio del Interior${A ? ` (${fmtEscr(A.totalizado)} escrutado)` : ''}. <a href="#directo">Votos, participación, escaños más ajustados y comunidades</a>.</p></div>
@@ -1147,7 +1234,7 @@ async function viewAutonomias(){
     <div class="cards">${ids.map(id => { const a = A[id], e = a.elecciones[a.elecciones.length - 1]; return `<a class="card" href="#auto-${id}">
       <div class="stack" style="gap:2px"><span class="eyebrow">${esc(a.camara)}</span><h3>${esc(a.n)}</h3></div>
       ${miniBar(e.r, e.escanos)}${miniLegend(e.r)}
-      <div class="meta"><span>${fecha(e.fecha)}</span><span>${e.escanos} escaños · mayoría ${Math.floor(e.escanos / 2) + 1}</span></div>
+      <div class="meta"><span>${fecha(e.fecha)}</span><span>${e.escanos} escaños, mayoría ${Math.floor(e.escanos / 2) + 1}</span></div>
       ${a.gobierno ? `<div class="gov">Presidencia: ${esc(a.gobierno.presidente)}</div>` : ''}</a>`; }).join('')}</div>
     <div class="section"><div class="section-head"><h2>Quién ganó cada elección</h2><p>Cada franja es una legislatura, del día de las elecciones al de las siguientes, con el color de la candidatura con más escaños. Opaca si tuvo mayoría absoluta; translúcida si no. Pulsa una franja para abrir esa elección.</p></div>
     <div id="tl"></div></div>`;
@@ -1165,17 +1252,15 @@ async function viewAutonomia(id, fechaSel){
   const siguiente = els[els.indexOf(e) + 1];
   const corteMapa = AUTONOMICAS_CORTE.slice().reverse().find(y => `${y}-07-01` > e.fecha && (!siguiente || siguiente.fecha >= `${y}-07-01`));
   setTitle(a.n);
-  app.innerHTML = `<div class="page-head"><span class="eyebrow">${esc(a.camara)} · ${e.escanos} escaños</span><h1>${esc(a.n)}</h1>
+  app.innerHTML = `<div class="page-head"><span class="eyebrow">${esc(a.camara)}, ${e.escanos} escaños</span><h1>${esc(a.n)}</h1>
     <div class="row">${badge(e.fuente)}<span class="small muted">Elecciones del ${fecha(e.fecha)}</span></div>
     ${ultima && a.gobierno ? `<p class="lede">Presidencia actual: <b>${esc(a.gobierno.presidente)}</b>. ${esc(a.gobierno.nota)}</p>` : ''}
     ${a.nota ? `<p class="small muted">${esc(a.nota)}</p>` : ''}</div>
-    <div class="tabs"><a class="tab" href="#autonomias">← Todas las autonomías</a>
-      <select class="select" id="sel-el" aria-label="Elección">${els.slice().reverse().map(x => `<option value="${x.fecha}" ${x === e ? 'selected' : ''}>${fecha(x.fecha)}</option>`).join('')}</select>
-      ${cmpLink(`auto:${id}:${e.fecha}`)}${a.ccaa && (ultima || corteMapa) ? `<a class="tab" href="/mapa/?nivel=comunidades&id=${a.ccaa}${ultima ? '' : '&eleccion=' + corteMapa}">Ver en el mapa</a>` : ''}</div>
+    ${anosNav(els.slice().reverse().map(x => ({href: `#auto-${id}.${x.fecha}`, txt: anoEleccion(x.fecha, els.map(z => z.fecha)), actual: x === e})), 'Elecciones al ' + a.camara)}
+    ${enlacesPag([cmpLink(`auto:${id}:${e.fecha}`), a.ccaa && (ultima || corteMapa) ? `<a href="/mapa/?nivel=comunidades&id=${a.ccaa}${ultima ? '' : '&eleccion=' + corteMapa}">Ver en el mapa</a>` : '', '<a href="#autonomias">Todas las autonomías</a>'])}
     <div class="sheet pad" id="pacto-slot"></div>
     <div class="section"><div class="section-head"><h2>Todas sus elecciones</h2><p>Escaños por candidatura en cada elección. La marca vertical indica la mayoría absoluta.</p></div><div class="hbars" id="hist"></div></div>
     <div class="section"><div class="section-head"><h2>${e.r.some(r => r[4]) ? 'Resultado' : 'Resultado en escaños'}</h2></div>${resultsTable(e.r, {validos})}</div>`;
-  app.querySelector('#sel-el').addEventListener('change', ev => irA(`auto-${id}.${ev.target.value}`));
   app.querySelector('#pacto-slot').appendChild(Pactometro({total: e.escanos, partidos, regla: 'parlamento', preset: presetLargest(partidos), votosValidos: validos, recuento: rc,
     exportar: {institucion: a.camara, eleccion: 'Elecciones del ' + fecha(e.fecha), fecha: e.fecha, fuente: e.fuente, archivo: `${id}-${e.fecha}`,
       historico: els.slice().reverse().map(x => ({eleccion: 'Autonómicas ' + x.fecha.slice(0, 4), fecha: x.fecha, total: x.escanos, r: x.r, rc: recuentoDe(x)}))},
@@ -1207,9 +1292,9 @@ async function viewLocales(){
     <p class="lede">Las 38 diputaciones de régimen común se forman con los resultados municipales de cada partido judicial; los cabildos canarios, los consells baleares y las juntas generales vascas se eligen en urnas propias.</p></div>
     <div class="tabs"><a class="tab" href="#locales">Todas</a><a class="tab" href="#sec-cab">Cabildos</a><a class="tab" href="#sec-con">Consells</a><a class="tab" href="#sec-jjgg">Juntas Generales</a></div>
     <div class="stack" style="gap:26px">${caOrder.map(ca => `<div class="stack"><h2 class="group-label">${esc(M.ccaa[ca])}</h2><div class="cards">${byCa[ca].sort((a, b) => a.n.localeCompare(b.n, 'es')).map(d => card('dip', d)).join('')}</div></div>`).join('')}
-    <div class="stack" id="sec-cab"><h2 class="group-label">Cabildos insulares · Canarias</h2><div class="cards">${Object.values(L.cabildos).sort((a, b) => a.n.localeCompare(b.n, 'es')).map(c => card('cab', c)).join('')}</div></div>
-    <div class="stack" id="sec-con"><h2 class="group-label">Consells insulars · Illes Balears</h2><div class="cards">${Object.values(L.consells).map(c => card('con', c)).join('')}</div></div>
-    <div class="stack" id="sec-jjgg"><h2 class="group-label">Juntas Generales · País Vasco</h2><div class="cards">${Object.values(L.juntas).map(c => card('jjgg', c)).join('')}</div></div></div>`;
+    <div class="stack" id="sec-cab"><h2 class="group-label">Cabildos insulares de Canarias</h2><div class="cards">${Object.values(L.cabildos).sort((a, b) => a.n.localeCompare(b.n, 'es')).map(c => card('cab', c)).join('')}</div></div>
+    <div class="stack" id="sec-con"><h2 class="group-label">Consells insulars de las Illes Balears</h2><div class="cards">${Object.values(L.consells).map(c => card('con', c)).join('')}</div></div>
+    <div class="stack" id="sec-jjgg"><h2 class="group-label">Juntas Generales del País Vasco</h2><div class="cards">${Object.values(L.juntas).map(c => card('jjgg', c)).join('')}</div></div></div>`;
   app.querySelectorAll('.tabs a[href^="#sec-"]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); app.querySelector(a.getAttribute('href')).scrollIntoView({behavior: 'smooth'}); }));
 }
 async function viewLocal(tipo, id, year){
@@ -1222,15 +1307,15 @@ async function viewLocal(tipo, id, year){
   const rc = recuentoDe(e), validos = validosDe(e.r, rc);
   const titulo = nombreLocal(tipo, x);
   setTitle(titulo);
-  app.innerHTML = `<div class="page-head"><span class="eyebrow">${esc(T.titulo)} · ${e.escanos} escaños</span><h1>${esc(titulo)}</h1>
+  app.innerHTML = `<div class="page-head"><span class="eyebrow">${esc(T.titulo)}, ${e.escanos} escaños</span><h1>${esc(titulo)}</h1>
     <div class="row">${badge(e.fuente)}<span class="small muted">${tipo === 'dip' ? 'Constituida tras las elecciones municipales del ' : 'Elecciones del '}${fecha(e.fecha)}</span></div>
     ${x.nota ? `<p class="small muted">${esc(x.nota)}</p>` : ''}
     ${tipo === 'dip' ? '<p class="small muted">Los votos son la suma de los obtenidos por cada candidatura en los municipios de la provincia; los diputados se reparten por partidos judiciales.</p>' : ''}</div>
-    <div class="tabs"><a class="tab" href="#locales">← Todas</a>${ys.length > 1 ? `<select class="select" id="sel-el" aria-label="Elección">${ys.slice().reverse().map(k => `<option value="${k}" ${k === y ? 'selected' : ''}>${fecha(x.e[k].fecha)}</option>`).join('')}</select>` : ''}${cmpLink(`${tipo}:${id}:${y}`)}${+y >= 1987 ? `<a class="tab" href="/mapa/?nivel=provincias&id=${tipo === 'jjgg' ? Object.keys(PROV_JJGG).find(p => PROV_JJGG[p] === id) : id}&eleccion=${y}">Ver en el mapa</a>` : ''}</div>
+    ${ys.length > 1 ? anosNav(ys.slice().reverse().map(k => ({href: `#${tipo}-${id}.${k}`, txt: k, actual: k === y})), 'Elecciones de ' + titulo) : ''}
+    ${enlacesPag([cmpLink(`${tipo}:${id}:${y}`), +y >= 1987 ? `<a href="/mapa/?nivel=provincias&id=${tipo === 'jjgg' ? Object.keys(PROV_JJGG).find(p => PROV_JJGG[p] === id) : id}&eleccion=${y}">Ver en el mapa</a>` : '', '<a href="#locales">Todas las diputaciones, cabildos y consells</a>'])}
     <div class="sheet pad" id="pacto-slot"></div>
     ${ys.length > 1 ? `<div class="section"><div class="section-head"><h2>Todas sus elecciones</h2></div><div class="hbars" id="hist"></div></div>` : ''}
     <div class="section"><div class="section-head"><h2>Resultado</h2></div>${resultsTable(e.r, {validos})}</div>`;
-  const sel = app.querySelector('#sel-el'); if (sel) sel.addEventListener('change', ev => irA(`${tipo}-${id}.${ev.target.value}`));
   app.querySelector('#pacto-slot').appendChild(Pactometro({total: e.escanos, partidos, regla: T.regla, preset: presetLargest(partidos), votosValidos: validos || 0, recuento: rc,
     exportar: {institucion: titulo, eleccion: (tipo === 'dip' ? 'Tras las municipales del ' : 'Elecciones del ') + fecha(e.fecha), fecha: e.fecha, fuente: e.fuente, archivo: `${archivoSlug(titulo)}-${y}`,
       historico: ys.slice().reverse().map(k => ({eleccion: (tipo === 'dip' ? 'Municipales ' : 'Elecciones ') + k, fecha: x.e[k].fecha, total: x.e[k].escanos, r: x.e[k].r, rc: recuentoDe(x.e[k])}))},
@@ -1253,7 +1338,7 @@ async function viewAyuntamientos(q0){
     <p class="small muted" id="count" style="margin:12px 0"></p>
     <div class="results" id="res"></div>`;
   const $q = app.querySelector('#q'), $p = app.querySelector('#prov'), $res = app.querySelector('#res'), $c = app.querySelector('#count');
-  const item = r => `<a class="result" href="#mun-${r[0]}"><span class="t"><b>${esc(r[1])}</b><small>${r[4] ? fmt(r[4]) + ' hab.' : ''}</small></span><span class="p">${esc(M.provincias[r[2]])} · ${r[3] === 2023 ? 'pleno de 2023' : 'último dato: ' + r[3]}</span></a>`;
+  const item = r => `<a class="result" href="#mun-${r[0]}"><span class="t"><b>${esc(r[1])}</b><small>${r[4] ? fmt(r[4]) + ' hab.' : ''}</small></span><span class="p">${esc(M.provincias[r[2]])}, ${r[3] === 2023 ? 'pleno de 2023' : 'último dato de ' + r[3]}</span></a>`;
   function render(){
     const q = norm($q.value.trim()), p = $p.value;
     let list;
@@ -1262,7 +1347,7 @@ async function viewAyuntamientos(q0){
       list = [];
       for (let i = 0; i < idx.length; i++){ const r = idx[i]; if (p && r[2] !== p) continue; if (q && !M._n[i].includes(q)) continue; list.push(r); }
       list.sort((a, b) => (q ? (norm(a[1]).startsWith(q) ? 0 : 1) - (norm(b[1]).startsWith(q) ? 0 : 1) : 0) || (b[3] - a[3]) || (b[4] - a[4]));
-      $c.textContent = list.length ? `${fmt(list.length)} municipio${list.length === 1 ? '' : 's'}${list.length > 60 ? ' · se muestran los 60 primeros' : ''}` : 'Ningún municipio coincide. Prueba sin tildes o con otra provincia.';
+      $c.textContent = list.length ? `${fmt(list.length)} municipio${list.length === 1 ? '' : 's'}${list.length > 60 ? '; se muestran los 60 primeros' : ''}` : 'Ningún municipio coincide. Prueba sin tildes o con otra provincia.';
       list = list.slice(0, 60);
     }
     $res.innerHTML = list.map(item).join('');
@@ -1305,17 +1390,16 @@ async function viewMunicipio(ine, year){
   const ix = M.municipios.find(r => r[0] === ine);
   setTitle(m.n);
   const TIPO = {G: 'Listas cerradas', A: 'Listas abiertas (municipio de 100 a 250 habitantes)', C: 'Concejo abierto (menos de 100 habitantes)'};
-  app.innerHTML = `<div class="page-head"><span class="eyebrow">${esc(M.provincias[prov])} · ${esc(M.ccaa[P.ca] || '')}</span><h1>${esc(m.n)}</h1>
-    <div class="row">${badge('oficial')}<span class="small muted">Elecciones municipales del ${y} · ${tipo === 'C' ? 'alcalde de elección directa' : escanos + ' concejales'}${ix && ix[4] ? ` · ${fmt(ix[4])} habitantes (${ix[3]})` : ''}</span></div>
-    <p class="small muted">${TIPO[tipo] || ''}${censo ? ` · censo ${fmt(censo)} · votantes ${fmt(votantes)} (${fmtPct(100 * votantes / censo)})` : ''}</p></div>
-    <div class="tabs"><a class="tab" href="#ayuntamientos">← Buscar otro municipio</a>
-      <select class="select" id="sel-el" aria-label="Elección">${ys.slice().reverse().map(k => `<option value="${k}" ${k === y ? 'selected' : ''}>Municipales ${k}</option>`).join('')}</select>
-      ${dip ? `<a class="tab" href="#dip-${prov}">${esc(nombreLocal('dip', dip))} →</a>` : ''}${cmpLink(`mun:${ine}:${y}`)}<a class="tab" href="/mapa/?nivel=ayuntamientos&id=${ine}&eleccion=${y}">Ver en el mapa</a></div>
+  app.innerHTML = `<div class="page-head"><p class="ruta"><a href="#ayuntamientos">Ayuntamientos</a> de la provincia de <a href="#prov-${prov}">${esc(M.provincias[prov])}</a>${M.ccaa[P.ca] ? ` (${esc(M.ccaa[P.ca])})` : ''}</p><h1>${esc(m.n)}</h1>
+    <div class="row">${badge('oficial')}<span class="small muted">Elecciones municipales de ${y}: ${tipo === 'C' ? 'alcalde de elección directa' : `${escanos} concejales, mayoría absoluta ${Math.floor(escanos / 2) + 1}`}.${ix && ix[4] ? ` ${fmt(ix[4])} habitantes (${ix[3]}).` : ''}</span></div>
+    <p class="small muted">${TIPO[tipo] || ''}.${censo ? ` Censo de ${fmt(censo)} electores; votaron ${fmt(votantes)} (${fmtPct(100 * votantes / censo)}).` : ''}</p></div>
+    ${ys.length > 1 ? anosNav(ys.slice().reverse().map(k => ({href: `#mun-${ine}.${k}`, txt: k, actual: k === y})), 'Elecciones municipales en ' + m.n) : ''}
+    ${enlacesPag([dip ? `<a href="#dip-${prov}">${esc(nombreLocal('dip', dip))}</a>` : '', cmpLink(`mun:${ine}:${y}`), `<a href="/mapa/?nivel=ayuntamientos&id=${ine}&eleccion=${y}">Ver en el mapa</a>`, '<a href="#ayuntamientos">Buscar otro municipio</a>'])}
     <div class="sheet pad" id="pacto-slot"></div>
     <div id="mun-alc"></div>
     ${ys.length > 1 ? `<div class="section"><div class="section-head"><h2>Su historia electoral</h2><p>Concejales por candidatura en cada elección municipal. Pulsa una fila para abrirla en el pactómetro.</p></div><div class="hbars" id="hist"></div></div>` : ''}
     <div class="section"><div class="section-head"><h2>Resultado de ${y}</h2></div>${resultsTable(rows, {validos: validos - 0, unit: tipo === 'C' ? 'Electo' : 'Concejales'})}
-    <p class="small muted">Votos válidos: ${fmt(validos)} · en blanco: ${fmt(blancos)} · nulos: ${fmt(nulos)}.</p></div>
+    <p class="small muted">Votos válidos: ${fmt(validos)}. En blanco: ${fmt(blancos)}. Nulos: ${fmt(nulos)}.</p></div>
     <div id="mun-alcaldes"></div>
     <div id="mun-29n"></div>`;
   load('mun29n/' + prov + '.json').then(X => { const el = app.querySelector('#mun-29n'); if (el) el.innerHTML = bloque29Mun(X, ine, m.n); }).catch(() => {});
@@ -1324,7 +1408,6 @@ async function viewMunicipio(ine, year){
     if (a) a.innerHTML = alcMandatoHTML(X, ine, y);
     if (t) t.innerHTML = alcTablaHTML(X, ine, m.n);
   }).catch(() => {});
-  app.querySelector('#sel-el').addEventListener('change', ev => irA(`mun-${ine}.${ev.target.value}`));
   const slot = app.querySelector('#pacto-slot');
   if (tipo === 'C' || escanos < 2){
     const el = rows.filter(r => r[5] > 0);
@@ -1352,7 +1435,7 @@ const alcLista = (A, r) => { const [lab, fam] = (A.l && A.l[r[2]]) || ['', 'loca
 function alcMandatoHTML(A, ine, y){
   const fs = alcFilas(A, ine).filter(r => String(r[0]) === String(y)); if (!fs.length) return '';
   return `<div class="alc-box"><h2 class="h3">Alcaldía del mandato ${y}-${+y + 4}</h2><ul class="e-electos e-sw">${fs.map(r => { const L = alcLista(A, r);
-    return `<li><span class="sw" style="background:${L.color}"></span><b>${r[1] ? esc(r[1]) : 'Sin nombre en el registro'}</b> · ${esc(L.lab)} · ${r[4] ? `del ${fechaCorta(r[3])} al ${fechaCorta(r[4])}` : r[3] ? `desde el ${fechaCorta(r[3])}` : ''}${r[5] === 0 ? ' · <span class="muted">su lista no fue la más votada</span>' : ''}</li>`; }).join('')}</ul>
+    return `<li><span class="sw" style="background:${L.color}"></span><b>${r[1] ? esc(r[1]) : 'Sin nombre en el registro'}</b> (${esc(L.lab)}), ${r[4] ? `del ${fechaCorta(r[3])} al ${fechaCorta(r[4])}` : r[3] ? `desde el ${fechaCorta(r[3])}` : ''}${r[5] === 0 ? '. <span class="muted">Su lista no fue la más votada</span>' : ''}</li>`; }).join('')}</ul>
     <p class="small"><a href="#sec-alcaldes">Todos los alcaldes desde 1979</a></p></div>`;
 }
 function alcTablaHTML(A, ine, nombre){
@@ -1378,9 +1461,9 @@ function alcExtinguidosHTML(A, ine, nombre){
 
 /* ================================================================ vista: comparar */
 const CMP_TIPOS = [
-  ['congreso', 'Congreso · toda España'],
-  ['congreso-ca', 'Congreso · en una comunidad'],
-  ['congreso-prov', 'Congreso · en una provincia'],
+  ['congreso', 'Congreso (toda España)'],
+  ['congreso-ca', 'Congreso (en una comunidad)'],
+  ['congreso-prov', 'Congreso (en una provincia)'],
   ['auto', 'Parlamento autonómico'],
   ['dip', 'Diputación provincial'],
   ['cab', 'Cabildo insular'],
@@ -1439,7 +1522,7 @@ async function cmpDatos(s){
     }
     if (!map.size) return null;
     const lugar = s.t === 'congreso-prov' ? M.provincias[s.id] : M.ccaa[s.id];
-    return {...base, titulo: 'Congreso · voto en ' + lugar, lugar, total, conMayoria: false, rows: [...map.values()].sort((a, b) => b[5] - a[5] || b[4] - a[4]), rc: null,
+    return {...base, titulo: 'Congreso: voto en ' + lugar, lugar, total, conMayoria: false, rows: [...map.values()].sort((a, b) => b[5] - a[5] || b[4] - a[4]), rc: null,
       nota: 'Diputados elegidos en ' + (s.t === 'congreso-prov' ? 'la provincia' : 'las provincias de la comunidad') + '; votos de las candidaturas que figuran en los datos provinciales.'};
   }
   if (s.t === 'auto'){
@@ -1602,12 +1685,12 @@ async function viewComparar(query){
       ${filaG('Institución', d => esc(d.titulo))}${filaG('Elección', d => esc(d.eleccion))}${filaG('Escaños', d => fmt(d.total))}${filaG('Mayoría absoluta', d => d.conMayoria ? fmt(Math.floor(d.total / 2) + 1) : '—')}
       ${filaG('Más escaños', ganador)}${filaG('Censo', d => rcv(d, 'censo'))}${filaG('Votantes', d => rcv(d, 'votantes'))}${filaG('Participación', d => d.rc && d.rc.censo && d.rc.votantes !== null ? fmtPct(100 * d.rc.votantes / d.rc.censo) : '—')}
       ${filaG('Votos válidos', d => rcv(d, 'validos'))}${filaG('En blanco', d => rcv(d, 'blancos'))}${filaG('Nulos', d => rcv(d, 'nulos'))}${filaG('Fuente', d => d.fuente === 'compilada' ? 'Recopilado' : 'Dato oficial')}
-      ${filaG('<span class="vh">Enlace</span>', d => `<a href="${d.href}">Abrir en el pactómetro →</a>`)}</tbody></table></div>`;
+      ${filaG('<span class="vh">Enlace</span>', d => `<a href="${d.href}">Abrir en el pactómetro</a>`)}</tbody></table></div>`;
     const notas = datos.map((d, i) => d && d.nota ? `<li>${CMP_LETRAS[i]}: ${esc(d.nota)}</li>` : '').join('') + (datos.some(d => d && !d.rows.some(r => r[4])) ? '<li>En las elecciones sin votos en los datos solo se comparan escaños.</li>' : '') + (st.modo === 'fam' ? '<li>Las familias agrupan a cada partido con sus federaciones, coaliciones y nombres anteriores (PSOE con PSdeG, PSC…; PP con AP…) para poder comparar instituciones distintas. Cambia a «Candidatura» para ver las siglas exactas.</li>' : '');
     $out.innerHTML = `
       <div class="section"><div class="section-head"><h2>${metLabel}</h2></div>
         <div class="row cmp-met"><div class="seg" role="radiogroup" aria-label="Métrica del gráfico">${[['votos', '% votos'], ['escp', '% escaños'], ['esc', 'Escaños']].map(([k, n]) => `<button type="button" role="radio" data-met="${k}" aria-checked="${met === k}" tabindex="${met === k ? 0 : -1}" ${k === 'votos' && !datos.some(d => d && d.rows.some(r => r[4])) ? 'disabled' : ''}>${n}</button>`).join('')}</div>
-        <div class="legend-row">${datos.map((d, i) => `<span><span class="cmp-letter sm">${CMP_LETRAS[i]}</span>${d ? esc(d.lugar + ' · ' + d.eleccion) : 'Sin datos'}</span>`).join('')}</div></div>
+        <div class="legend-row">${datos.map((d, i) => `<span><span class="cmp-letter sm">${CMP_LETRAS[i]}</span>${d ? esc(d.lugar + ', ' + d.eleccion) : 'Sin datos'}</span>`).join('')}</div></div>
         <div class="cmp-chart">${chart || '<p class="muted">No hay datos para comparar.</p>'}</div></div>
       <div class="section"><div class="section-head"><h2>Votos y escaños ${st.modo === 'fam' ? 'por familia política' : 'por candidatura'}</h2><p>${nDif ? `Las últimas columnas son la diferencia con ${CMP_LETRAS[0]} en puntos de ${met === 'votos' ? 'porcentaje de voto' : 'porcentaje de escaños'}.` : ''}</p></div>
         <div class="tablewrap"><table class="data cmp-tab"><thead><tr><th rowspan="2">${st.modo === 'fam' ? 'Familia política' : 'Candidatura'}</th>${head}${datos.slice(1).map((_, j) => `<th class="n" rowspan="2">${CMP_LETRAS[j + 1]} − ${CMP_LETRAS[0]}<br><span class="cmp-sub">puntos</span></th>`).join('')}</tr>
@@ -1621,7 +1704,7 @@ async function viewComparar(query){
 }
 function exportarComparacion(st, datos){
   const G = cmpAgrupar(datos, st.modo);
-  const desc = (d, i) => d ? `${CMP_LETRAS[i]}: ${d.titulo} · ${d.eleccion}` : `${CMP_LETRAS[i]}: sin datos`;
+  const desc = (d, i) => d ? `${CMP_LETRAS[i]}: ${d.titulo}, ${d.eleccion}` : `${CMP_LETRAS[i]}: sin datos`;
   const h = [[{v: 'pactómetro.es · Comparativa', s: 't'}], [{v: st.modo === 'fam' ? 'Agrupado por familia política' : 'Agrupado por candidatura', s: 'note'}], []];
   datos.forEach((d, i) => h.push([{v: desc(d, i), s: 'b'}]));
   h.push([]);
@@ -1689,7 +1772,7 @@ function timeline(series, start){
       const w = it.r.filter(r => r[5] > 0).sort((a, b) => b[5] - a[5])[0]; if (!w) return;
       const absm = w[5] >= Math.floor(it.total / 2) + 1;
       famSeen.set(w[3] + '|' + w[2], [w[0], w[2], w[3]]);
-      const tipTxt = `${s.label} · ${fecha(it.fecha)}|${niceSig(w[0])} ${w[5]} de ${it.total}|${absm ? 'mayoría absoluta' : 'sin mayoría absoluta'}`;
+      const tipTxt = `${s.label}, ${fecha(it.fecha)}|${niceSig(w[0])} ${w[5]} de ${it.total}|${absm ? 'mayoría absoluta' : 'sin mayoría absoluta'}`;
       svg += `<a href="${s.href(it)}" aria-label="${esc(`${s.label}, ${fecha(it.fecha)}: ${niceSig(w[0])}, ${w[5]} de ${it.total} escaños, ${absm ? 'mayoría absoluta' : 'sin mayoría absoluta'}`)}"><rect class="cell" x="${(x0 + 1).toFixed(1)}" y="${y}" width="${Math.max(2, x1 - x0 - 2).toFixed(1)}" height="${rowH}" rx="3" fill="${w[2]}" fill-opacity="${absm ? 1 : .42}" data-t="${esc(tipTxt)}"></rect>`;
       if (x1 - x0 > 30) svg += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${y + rowH / 2 + 4}" font-size="11" font-weight="700" text-anchor="middle" style="fill:${absm ? ink(w[2]) : 'var(--ink)'};pointer-events:none">${w[5]}</text>`;
       svg += `</a>`;
@@ -1834,10 +1917,10 @@ const ENC = {
         ...aliasProv(['11', '14', '18', '21', '41'], 'Frente Amplio Andaluz', 'IU, Sumar y otros')}},
     {k: 'podemos', n: 'Podemos', f: 'podemos', sin: [...PROV_CAT, ...PROV_VAL, ...PROV_CAN, '07', '52'],   // en esas va dentro de otra lista o no se presenta
       alias: {'33': ['Podemos (Paz, Casa y Trabajo)', '']}},
-    {k: 'd21', n: 'Democracia 21', nota: 'Con Ciudadanos y UCIN · solo Madrid y Barcelona', p: ['28', '08']},
+    {k: 'd21', n: 'Democracia 21', nota: 'Con Ciudadanos y UCIN, solo en Madrid y Barcelona', p: ['28', '08']},
     {k: 'salf', n: 'Se Acabó La Fiesta', nota: 'SALF', sin: ['25', '17', '20', '48', '39', '13']},
     {k: 'fo', n: 'Frente Obrero'},
-    {k: 'erc', n: 'ERC', nota: 'Cataluña · con candidatos de Podemos', f: 'erc', p: PROV_CAT},
+    {k: 'erc', n: 'ERC', nota: 'Cataluña, con candidatos de Podemos', f: 'erc', p: PROV_CAT},
     {k: 'junts', n: 'Junts', nota: 'Cataluña', f: 'junts', p: PROV_CAT},
     {k: 'bildu', n: 'EH Bildu', nota: 'País Vasco y Navarra', f: 'bildu', p: [...PROV_PV, '31']},
     {k: 'pnv', n: 'PNV', nota: 'País Vasco', f: 'pnv', p: PROV_PV},
@@ -1945,7 +2028,7 @@ async function viewEncuesta(prueba){
   const aviso = modo === 'previa'
     ? '<div class="notice prev"><span class="date">Vista previa</span><p>En pactómetro.es la encuesta se podrá responder hasta el domingo 22 de noviembre a las 20:00. Aquí puedes probarla, pero no se guarda nada.</p></div>'
     : probando ? '<div class="notice prev"><span class="date">Modo prueba</span><p>Esta respuesta se guarda en la pestaña «Pruebas» de la hoja de cálculo y no cuenta en la encuesta.</p></div>' : '';
-  const cabecera = `<div class="page-head"><span class="eyebrow">Encuesta de pactómetro.es · abierta hasta el 22 de noviembre a las 20:00</span>
+  const cabecera = `<div class="page-head"><span class="eyebrow">Encuesta de pactómetro.es, abierta hasta el 22 de noviembre a las 20:00</span>
     <h1>¿A quién piensas votar el 29-N?</h1>
     <p class="lede">Es anónima: no te pedimos nombre, correo ni ningún dato que te identifique. Al cerrar la encuesta publicamos aquí el resultado, solo como estimación orientativa.</p></div>${aviso}`;
   const como = `<aside class="enc-how"><h2 class="h3">Cómo funciona</h2><dl>
@@ -2045,7 +2128,7 @@ async function viewEncuesta(prueba){
     const datos = {intencion: op.n, recuerdo: $rec.value, provincia: $prov.value ? M.provincias[$prov.value] : '', consentimiento: '1', web: form.querySelector('#enc-web').value, v: '3'};
     if (probando) datos.prueba = '1';
     if (modo === 'previa'){
-      main.innerHTML = `<div class="sheet pad enc-msg" role="status"><span class="eyebrow">Vista previa · no se ha guardado</span><h2>Así verá la confirmación quien responda</h2>
+      main.innerHTML = `<div class="sheet pad enc-msg" role="status"><span class="eyebrow">Vista previa: no se ha guardado</span><h2>Así verá la confirmación quien responda</h2>
         <p>Has elegido <b>${esc(visto)}</b>${datos.provincia ? ` en ${esc(datos.provincia)}` : ''}${datos.recuerdo ? ` (recuerdo de voto: ${esc(datos.recuerdo)})` : ''}. En pactómetro.es esta respuesta se guardaría de forma anónima en la hoja de cálculo privada del titular.</p>
         ${bloqueCompartirEncuesta(true)}<button class="btn" type="button" id="enc-otra">Volver a probar</button></div>`;
       graciasCompartir(main);
@@ -2079,7 +2162,7 @@ async function viewEncuesta(prueba){
 
 /* ================================================================ vista: aviso legal, privacidad y cookies */
 const LEGAL_FECHA = '22 de octubre de 2026';          // last change of the legal texts
-const ACTUALIZADO = '3 de diciembre de 2026', ACTUALIZADO_ISO = '2026-12-03';   // date of the last publication, set by scripts/build_dist.py
+const ACTUALIZADO = '4 de diciembre de 2026', ACTUALIZADO_ISO = '2026-12-04';   // date of the last publication, set by scripts/build_dist.py
 const LINKEDIN = 'https://www.linkedin.com/in/javier-pereiro-p%C3%A9rez-159763213/';
 const LEGAL_PAGS = [['aviso-legal', 'Aviso legal', 'Aviso legal'], ['privacidad', 'Privacidad', 'Política de privacidad'], ['cookies', 'Cookies', 'Política de cookies']];
 // What the site keeps in the browser (localStorage). Keep in sync with every store.set() in this file.
@@ -2114,7 +2197,7 @@ function legalAviso(){
     <h2>Encuestas</h2>
     <h2>Propiedad intelectual</h2>
     <p>El diseño, el código, los textos y la recopilación y organización de los datos de pactómetro.es pertenecen a su titular. © 2026 Javier Pereiro Pérez. Todos los derechos reservados.</p>
-    <p>Los resultados electorales oficiales son información del sector público, que se reutiliza citando su origen (Ley 37/2007, sobre reutilización de la información del sector público). Puedes reutilizar los datos que descargas en Excel citando pactómetro.es y la fuente oficial. Los datos de terceros se citan con su licencia en <a href="#fuentes">Fuentes y metodología</a>, y las tipografías Archivo e Ibarra Real Nova se usan con licencia SIL Open Font License 1.1.</p>
+    <p>Los resultados electorales oficiales son información del sector público, que se reutiliza citando su origen (Ley 37/2007, sobre reutilización de la información del sector público). Puedes reutilizar los datos que descargas en Excel citando pactómetro.es y la fuente oficial. Los datos de terceros se citan con su licencia en <a href="#fuentes">Fuentes y metodología</a>, y la tipografía Archivo se usa con licencia SIL Open Font License 1.1.</p>
     <h2>Enlaces a otras webs</h2>
     <p>La web enlaza a fuentes oficiales y a otros sitios para que puedas comprobar los datos. El titular no controla esos sitios ni responde de su contenido.</p>
     <h2>Legislación aplicable</h2>
@@ -2259,14 +2342,14 @@ function ponerFaq(clave, sec){
   }).catch(e => console.error(e));
 }
 
+// titular de la portada: va dentro del pactómetro, a la izquierda del hemiciclo
+const CABEZA_INICIO = '<h1 id="h-titulo">¿Quién puede gobernar?</h1><p>Pactómetro del 29-N: el Congreso que salió de las urnas el 29 de noviembre. Marca qué vota cada partido en la investidura y comprueba si hay mayoría.</p>';
 async function viewInicio(){
   document.title = 'Resultados elecciones generales 29N: escaños, pactos y mayorías · Pactómetro';
   app.className = 'home';
   app.innerHTML = `
   <section class="h-pacto" aria-labelledby="h-titulo"><div class="wrap">
-    <div class="page-head"><span class="eyebrow">Elecciones generales del 29 de noviembre de 2026</span><h1 id="h-titulo">Pactómetro del 29-N</h1>
-      <p class="lede">¿Quién puede gobernar? Marca el voto de cada partido y comprueba si el candidato logra la investidura: 176 síes en la primera votación o más síes que noes en la segunda.</p></div>
-    <div class="sheet pad" id="h-pacto-slot"><p class="loading">Cargando el pactómetro…</p></div>
+    <div id="h-pacto-slot"><div class="pacto"><div class="pacto-main"><div class="cabeza">${CABEZA_INICIO}</div><p class="loading">Cargando el pactómetro…</p></div></div></div>
     <p class="small muted h-pacto-src" id="h-pacto-src"></p>
     <div class="h-pacto-links"><a class="btn lg solid" href="#29n">Diputados y senadores electos</a><a class="btn lg ghost" href="#directo">Votos y participación</a><a class="btn lg ghost" href="#congreso-simulador">Simulador: cambia los escaños</a></div>
   </div></section>
@@ -2349,7 +2432,7 @@ async function viewInicio(){
     const slot = app.querySelector('#h-pacto-slot'); if (!slot || !slot.isConnected) return;
     const data = G.congreso[ULT_GEN], partidos = data.r.map(rowToParty), keys = Object.keys(G.congreso).sort();
     slot.innerHTML = '';
-    slot.appendChild(Pactometro({total: 350, partidos, regla: 'congreso', preset: presetByFam(partidos, PRESET_29N),
+    slot.appendChild(Pactometro({total: 350, partidos, regla: 'congreso', preset: presetByFam(partidos, PRESET_29N), cabeza: CABEZA_INICIO,
       presetNota: PRESET_29N_NOTA,
       editable: false, votosValidos: data.votantes - data.nulos, recuento: recuentoDe(data), compartir: {path: '/congreso/', ruta: 'congreso'},
       exportar: {institucion: 'Congreso de los Diputados', eleccion: 'Elecciones del 29 de noviembre de 2026', fecha: data.fecha, fuente: 'oficial', archivo: 'congreso-' + ULT_GEN, provincias: data.provincias,
@@ -2560,7 +2643,7 @@ function analisis29N(A, G){
   const dif = n => n > 0 ? '+' + n : n < 0 ? '−' + (-n) : '=';
   const pc = v => fmtPct(v);
   const sec = (id, h, intro, body) => `<section class="section" id="${id}" aria-labelledby="${id}-t"><div class="section-head"><h2 id="${id}-t">${h}</h2>${intro ? `<p>${intro}</p>` : ''}</div>${body}</section>`;
-  const filas = E.r.filter(r => r[4] || r[5] >= 0.3).map(([sg, c, f, v, e, p]) => `<tr><td><span class="sw" style="background:${c}"></span><b>${esc(niceSig(sg))}</b></td><td class="n">${miles(v)}</td><td class="n">${pc(p)}</td><td class="n"><b>${e}</b></td><td class="n">${!e && !f23[f] ? '—' : dif(e - (f23[f] || 0))}</td></tr>`).join('');
+  const filas = E.r.filter(r => r[4] || r[5] >= 0.3).map(([sg, c, f, v, e, p]) => `<tr><td><span class="sw" style="background:${c}"></span>${tlogo(E.r.map(x => ({sig: x[0], fam: x[2]})), {sig: sg, fam: f})}<b>${esc(niceSig(sg))}</b></td><td class="n">${miles(v)}</td><td class="n">${pc(p)}</td><td class="n"><b>${e}</b></td><td class="n">${!e && !f23[f] ? '—' : dif(e - (f23[f] || 0))}</td></tr>`).join('');
   const votos = `<div class="tablewrap"><table class="data"><caption class="vh">Votos y escaños en el Congreso el 29-N</caption><thead><tr><th>Candidatura</th><th class="n">Votos</th><th class="n">%</th><th class="n">Escaños</th><th class="n">Cambio desde 2023</th></tr></thead><tbody>${filas}</tbody></table></div>
     <p class="small muted">El cambio compara con la misma familia política en 2023: Frente Amplio con Sumar (que en 2023 incluía a Compromís, Podemos y otros), UPN-PP con UPN. Porcentajes sobre los votos válidos, incluidos los votos en blanco.</p>`;
   const part = `<p>Votaron <b>${miles(E.votantes)}</b> de los ${miles(E.censo)} electores residentes en España: una participación del <b>${pc(E.part)}</b>, ${fmtPct(E.part - E.part23).replace(' %', '')} puntos más que el 23-J de 2023 (${pc(E.part23)}). Hubo ${miles(E.blancos)} votos en blanco (${pc(100 * E.blancos / E.validos)}) y ${miles(E.nulos)} nulos (${pc(100 * E.nulos / E.votantes)}).</p>
@@ -2569,7 +2652,7 @@ function analisis29N(A, G){
   const ajus = `<ol class="enlaces">${aj.map(([c, v]) => `<li><a href="#prov-${c}">${esc(v.n)}</a>: el último escaño fue para <b>${esc(niceSig(v.ultimo[0]))}</b>; a ${esc(niceSig(v.ultimo[1]))} le faltaron <b>${miles(v.ultimo[2])} votos</b>.</li>`).join('')}</ol>`;
   const cc = `<div class="tablewrap"><table class="data"><caption class="vh">Diputados por comunidad autónoma el 29-N</caption><thead><tr><th>Comunidad</th><th class="n">Diputados</th><th>Reparto</th><th class="n">Participación</th></tr></thead><tbody>${A.ccaa.map(c => `<tr><td><b>${esc(c.n)}</b></td><td class="n">${c.escanos}</td><td>${esc(c.r.filter(r => r[3]).sort((a, b) => b[3] - a[3] || b[2] - a[2]).map(r => niceSig(r[0]) + ' ' + r[3]).join(', '))}</td><td class="n">${c.part ? pc(c.part) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
   const S = A.senado;
-  const sen = `<ul class="enlaces">${S.r.map(r => `<li><span class="sw" style="background:${r[2]}"></span><b>${esc(r[0])}</b>: ${r[5]} ${r[5] === 1 ? 'senador' : 'senadores'}${r[1] && (r[0] === 'SDP' || r[0] === 'ERC-EH Bildu') ? ' · ' + esc(r[1]) : ''}</li>`).join('')}</ul>`;
+  const sen = `<ul class="enlaces">${S.r.map(r => `<li><span class="sw" style="background:${r[2]}"></span><b>${esc(r[0])}</b>: ${r[5]} ${r[5] === 1 ? 'senador' : 'senadores'}${r[1] && (r[0] === 'SDP' || r[0] === 'ERC-EH Bildu') ? ' (' + esc(r[1]) + ')' : ''}</li>`).join('')}</ul>`;
   return sec('sec-votos', 'Votos y escaños', 'Resultado de cada candidatura en el Congreso y cambio de escaños respecto a las elecciones de 2023.', votos)
     + sec('sec-participacion', 'Participación', '', part)
     + sec('sec-ajustados', 'Los escaños más ajustados', 'Provincias donde el último diputado se decidió por menos votos: los que le faltaron a la candidatura siguiente para quitárselo.', ajus)
@@ -2605,16 +2688,17 @@ async function viewDirecto(){
   const color = {}, fam = {};
   const pon = (sig, c, f) => { const k = norm(niceSig(sig)); if (!color[k]){ color[k] = c; fam[k] = f; } };
   if (G) G.congreso['2023'].r.concat(G.disolucion.r).forEach(r => pon(r[0], r[2], r[3]));
-  pon('Frente Amplio', '#e5007e', 'sumar'); pon('SALF', '#5b4b8a', 'local');
+  pon('Frente Amplio', '#e5007e', 'sumar'); pon('SALF', '#5b4b8a', 'local'); pon('UPN-PP', '#11246b', 'upn');
   let ultimo = null, escAnunciado = null;
   const dibujar = D => {
     const partidos = D.partidos.filter(p => +p.esc > 0 || +p.votos > 0).map((p, i) => { const k = norm(niceSig(p.sig));
       return {id: 'd' + i, sig: String(p.sig), nom: String(p.nom || ''), color: /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : (color[k] || '#8a8f98'), fam: fam[k] || 'local', votos: +p.votos || null, esc: Math.max(0, +p.esc || 0)}; })
       .sort((a, b) => b.esc - a.esc || (b.votos || 0) - (a.votos || 0));
-    const preset = {}; partidos.forEach(p => { const v = votosDirecto.get(norm(niceSig(p.sig))); if (v) preset[p.id] = v; });
+    const elegido = votosDirecto.size > 0, preset = elegido ? {} : presetByFam(partidos, PRESET_29N);
+    if (elegido) partidos.forEach(p => { const v = votosDirecto.get(norm(niceSig(p.sig))); if (v) preset[p.id] = v; });
     const esc_ = +D.escrutado || 0, hora = D.actualizado ? new Date(D.actualizado).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : '';
     const asignados = partidos.reduce((a, p) => a + p.esc, 0);
-    app.innerHTML = `<div class="page-head"><span class="eyebrow">Elecciones generales · 29 de noviembre de 2026 · resultados provisionales${D.oficial ? ' del Ministerio del Interior' : ''}</span><h1>${D.oficial ? 'Resultados de las elecciones generales del 29-N' : 'Resultados del 29-N en directo'}</h1>
+    app.innerHTML = `<div class="page-head"><span class="eyebrow">Elecciones generales del 29 de noviembre de 2026: resultados provisionales${D.oficial ? ' del Ministerio del Interior' : ''}</span><h1>${D.oficial ? 'Resultados de las elecciones generales del 29-N' : 'Resultados del 29-N en directo'}</h1>
       <div class="directo-cifras"><div><b>${fmtEscr(esc_)}</b><span>escrutado</span></div>${D.participacion ? `<div><b>${fmtPct(+D.participacion)}</b><span>participación</span></div>` : ''}<div><b>${asignados}</b><span>de 350 escaños asignados</span></div>${hora ? `<div><b>${hora}</b><span>última actualización</span></div>` : ''}</div>
       <p class="vh" id="directo-estado" aria-live="polite"></p></div>
       <div class="sheet pad" id="pacto-slot"></div>
@@ -2623,8 +2707,8 @@ async function viewDirecto(){
       <p class="small muted">Fuente: ${esc(D.fuente || 'Ministerio del Interior, escrutinio provisional')}. Los resultados provisionales pueden cambiar con el escrutinio definitivo de las juntas electorales, que empieza el 4 de diciembre${D.oficial ? ' y suma el voto de los residentes en el extranjero (CERA)' : '. La página se actualiza sola cada minuto'}.</p>`;
     app.querySelector('#pacto-slot').appendChild(Pactometro({total: 350, partidos, regla: 'congreso', preset, votosValidos: partidos.reduce((a, p) => a + (p.votos || 0), 0),
       alCambiar: m => { votosDirecto.clear(); m.forEach((v, k) => votosDirecto.set(k, v)); },
-      exportar: {institucion: 'Congreso de los Diputados', eleccion: 'Elecciones generales del 29 de noviembre de 2026 · escrutinio provisional al ' + fmtEscr(esc_), fecha: '2026-11-29', fuente: 'oficial', archivo: 'congreso-29n-provisional'},
-      presetNota: 'Marca el voto de cada candidatura para probar mayorías: se mantiene aunque lleguen datos nuevos.'}));
+      exportar: {institucion: 'Congreso de los Diputados', eleccion: 'Elecciones generales del 29 de noviembre de 2026, escrutinio provisional al ' + fmtEscr(esc_), fecha: '2026-11-29', fuente: 'oficial', archivo: 'congreso-29n-provisional'},
+      presetNota: elegido ? 'Tu escenario se mantiene mientras navegas por la web.' : PRESET_29N_NOTA}));
     if (D.oficial) Promise.all([load('29n.json'), load('generales.json')]).then(([A, G2]) => { const el = app.querySelector('#res-analisis'); if (el) el.innerHTML = analisis29N(A, G2); }).catch(() => {});
     { const col = {}; partidos.forEach(p => { col[p.sig] = p.color; }); const sl = app.querySelector('#evol-slot'); if (sl){ const html = graficoEvolucion(D.historial, col); if (html) sl.innerHTML = html; else sl.remove(); } }
     const estado = app.querySelector('#directo-estado');
@@ -2689,14 +2773,14 @@ function mapaRegion(o){
 function mapaTablaFicha(r, unidad){
   const con = r.rows.filter(x => x[5] > 0), hasV = con.some(x => x[4]);
   return `<div class="tablewrap"><table class="data mapa-tabla"><caption class="vh">Resultado en ${esc(r.n)}</caption><thead><tr><th scope="col">Candidatura</th>${hasV ? '<th scope="col" class="n">Votos</th>' : ''}<th scope="col" class="n">${unidad}</th></tr></thead><tbody>
-    ${con.map(x => `<tr><td><span class="sw" style="background:${x[2]}"></span>${esc(niceSig(x[0]))}</td>${hasV ? `<td class="n">${fmt(x[4])}</td>` : ''}<td class="n"><b>${x[5]}</b></td></tr>`).join('')}</tbody></table></div>`;
+    ${con.map(x => `<tr><td><span class="sw" style="background:${x[2]}"></span>${tlogo(con.map(y => ({sig: y[0], fam: y[3]})), {sig: x[0], fam: x[3]})}${esc(niceSig(x[0]))}</td>${hasV ? `<td class="n">${fmt(x[4])}</td>` : ''}<td class="n"><b>${x[5]}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 // panel for a selected region: o = {eyebrow, sub, extra, unidad, nota, vacio, enlaces: [[href, texto], …]}
 function mapaFicha(r, o){
   const hay = r.rows.some(x => x[5] > 0);
   return `<div class="mapa-ficha-top"><span class="eyebrow">${esc(o.eyebrow)}</span><button type="button" class="mapa-x" data-mapa="resumen" aria-label="Quitar la selección y volver al resumen de España" title="Volver al resumen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
     <h2 id="mapa-panel-t" tabindex="-1">${esc(r.n)}</h2>${o.sub ? `<p class="small muted">${o.sub}</p>` : ''}${o.extra || ''}
-    ${hay ? `${r.gob ? `<p class="small">${mapaFraseGana(r, o.unidad.toLowerCase())}</p>` : r.sig ? `<p class="mapa-gana"><i style="background:${famColor(r.fam)}"></i><span>${mapaFraseGana(r, o.unidad.toLowerCase())}</span></p>` : ''}${miniBar(r.rows, r.total)}${mapaTablaFicha(r, o.unidad)}`
+    ${hay ? `${r.gob ? `<p class="small">${mapaFraseGana(r, o.unidad.toLowerCase())}</p>` : r.sig ? `<p class="mapa-gana">${logoHTML(logoDe(r), 'g') || `<i style="background:${famColor(r.fam)}"></i>`}<span>${mapaFraseGana(r, o.unidad.toLowerCase())}</span></p>` : ''}${miniBar(r.rows, r.total)}${mapaTablaFicha(r, o.unidad)}`
       : `<p class="muted">${esc(o.vacio || r.nota || 'No hay datos de esta elección.')}</p>`}
     ${o.nota ? `<p class="small muted">${o.nota}</p>` : ''}
     ${o.enlaces && o.enlaces.length ? `<div class="mapa-acts">${o.enlaces.map(([h, t], i) => `<a class="btn${i ? ' ghost' : ''}" href="${h}">${esc(t)}</a>`).join('')}</div>` : ''}`;
@@ -2723,7 +2807,7 @@ function mapaGobiernoHTML(r){
   const cargo = r.cargo || 'Gobierna';
   const desde = r.desde ? `, desde el ${fechaCorta(r.desde)}` : '';
   const luego = (r.cambios || []).length ? `; después, ${r.cambios.map(([l, n, d]) => `${esc(n)} (${esc(l)})${d ? ' desde el ' + fechaCorta(d) : ''}`).join('; ')}` : '';
-  return `<p class="mapa-gana"><i style="background:${famColor(r.fam)}"></i><span>${cargo}: ${quien}${desde}${luego}.${r.gnota ? ' ' + esc(r.gnota) : ''}</span></p>`;
+  return `<p class="mapa-gana">${logoHTML(logoDe(r), 'g') || `<i style="background:${famColor(r.fam)}"></i>`}<span>${cargo}: ${quien}${desde}${luego}.${r.gnota ? ' ' + esc(r.gnota) : ''}</span></p>`;
 }
 
 async function mapaGeneral(k){
@@ -2736,12 +2820,12 @@ async function mapaGeneral(k){
   const nac = ordenarFilas(E.r);
   const m = {nivel: 'general', el: k, opciones: ks.map(x => [x, 'Generales de ' + LEYENDA_ELECCION(x)]), etiqueta: 'Elecciones ' + et, corto: et, geo, regiones,
     unidad: 'diputados', irA: 'Provincia', leyenda: 'Candidatura con más diputados en cada provincia', lugares: 'provincias'};
-  m.resumen = () => `<span class="eyebrow">Congreso de los Diputados · ${fecha(E.fecha)}</span><h2 id="mapa-panel-t" tabindex="-1">Elecciones ${esc(et)}</h2>
-    <p class="small muted">${E.escanos} diputados · mayoría absoluta ${Math.floor(E.escanos / 2) + 1}</p>${miniBar(nac, E.escanos)}${miniLegend(nac, 6)}
+  m.resumen = () => `<span class="eyebrow">Congreso de los Diputados, ${fecha(E.fecha)}</span><h2 id="mapa-panel-t" tabindex="-1">Elecciones ${esc(et)}</h2>
+    <p class="small muted">${E.escanos} diputados, mayoría absoluta ${Math.floor(E.escanos / 2) + 1}</p>${miniBar(nac, E.escanos)}${miniLegend(nac, 6)}
     <p class="small">${esc(mapaFraseCuentas(m, 'diputados'))} Cada provincia es una circunscripción y reparte sus diputados con la ley D'Hondt: pulsa una en el mapa o elígela en la lista para ver su resultado.</p>
     <div class="mapa-acts"><a class="btn" href="#congreso-${k}">Abrir el Congreso de ${LEYENDA_ELECCION(k)}</a>${k === ks[0] ? '<a class="btn ghost" href="#congreso-simulador">Simulador del 29-N</a>' : ''}</div>`;
   m.enlace = r => `#prov-${r.id}`;
-  m.ficha = r => mapaFicha(r, {eyebrow: `Provincia · ${mayus(et)}`, sub: r.total ? `${r.total} ${r.total === 1 ? 'diputado' : 'diputados'} en juego` : '', unidad: 'Diputados',
+  m.ficha = r => mapaFicha(r, {eyebrow: `Provincia, ${et}`, sub: r.total ? `${r.total} ${r.total === 1 ? 'diputado' : 'diputados'} en juego` : '', unidad: 'Diputados',
     enlaces: [[`#prov-${r.id}`, `${r.n}: el 29-N y sus municipios`], [`#congreso-${k}`, `Congreso de ${LEYENDA_ELECCION(k)}`]]});
   return m;
 }
@@ -2770,7 +2854,7 @@ async function mapaComunidades(k){
     <div class="mapa-acts"><a class="btn" href="#autonomias">Todos los parlamentos</a></div>`;
   m.enlace = r => r.a ? `#auto-${r.a.id}${r.e && !r.ultima ? '.' + r.e.fecha : ''}` : '';
   m.ficha = r => !r.e ? mapaFicha(r, {eyebrow: 'Comunidad autónoma', unidad: 'Escaños', enlaces: r.a ? [[`#auto-${r.a.id}`, `${r.a.camara}: todas sus elecciones`]] : []})
-    : mapaFicha(r, {eyebrow: `${r.a.camara} · ${fecha(r.e.fecha)}`, sub: `${r.total} escaños · mayoría absoluta ${Math.floor(r.total / 2) + 1}`, unidad: 'Escaños',
+    : mapaFicha(r, {eyebrow: `${r.a.camara}, ${fecha(r.e.fecha)}`, sub: `${r.total} escaños, mayoría absoluta ${Math.floor(r.total / 2) + 1}`, unidad: 'Escaños',
       extra: r.gob ? mapaGobiernoHTML(r) : r.ultima && r.a.gobierno && r.a.gobierno.presidente ? `<p class="small">Presidencia: <b>${esc(r.a.gobierno.presidente)}</b></p>` : '',
       nota: r.e.fuente === 'compilada' ? 'Resultado recopilado de fuentes públicas.' : '',
       enlaces: [[`#auto-${r.a.id}${r.ultima ? '' : '.' + r.e.fecha}`, `${r.a.camara}: pactos y elecciones`]]});
@@ -2796,7 +2880,7 @@ async function mapaProvincias(k){
     cab: ['Cabildo insular', 'consejeros', 'Elecciones de '], con: ['Consell insular', 'consejeros', 'Elecciones de ']};
   const m = {nivel: 'provincias', el: k, opciones: anios.map(y => [y, `Tras las municipales de ${y}`]), etiqueta: `Diputaciones, cabildos y consells tras las municipales de ${k}`, corto: `tras las municipales de ${k}`, geo, regiones,
     unidad: 'escaños', irA: 'Provincia o isla', leyenda: 'Candidatura con más escaños en cada diputación, cabildo o consell', lugares: 'instituciones'};
-  m.resumen = () => `<span class="eyebrow">Gobiernos provinciales e insulares · ${k}</span><h2 id="mapa-panel-t" tabindex="-1">Diputaciones, cabildos y consells</h2>
+  m.resumen = () => `<span class="eyebrow">Gobiernos provinciales e insulares, ${k}</span><h2 id="mapa-panel-t" tabindex="-1">Diputaciones, cabildos y consells</h2>
     <p class="small">${esc(mapaFraseCuentas(m, 'escaños'))}</p>
     <p class="small">Las 38 diputaciones de régimen común se forman con los resultados de las municipales; en Canarias cada isla tiene su cabildo, en Baleares su consell y en el País Vasco cada territorio sus juntas generales. Asturias, Cantabria, La Rioja, Madrid, Murcia y Navarra, comunidades de una sola provincia, no tienen diputación; Ceuta y Melilla tampoco.</p>
     <div class="mapa-acts"><a class="btn" href="#locales">Todas las diputaciones y cabildos</a></div>`;
@@ -2813,7 +2897,7 @@ async function mapaProvincias(k){
     const T = TIPO[r.tipo], ult = r.x ? Object.keys(r.x.e).sort().pop() : k;
     const enl = r.x ? [[`#${r.tipo}-${r.x.id}${!r.e || k === ult ? '' : '.' + k}`, `${r.n}: pactos y elecciones`]] : [];
     if (r.tipo === 'dip' || r.tipo === 'jjgg') enl.push([`#prov-${r.id}`, `${r.lugar}: el 29-N y sus municipios`]);
-    return mapaFicha(r, {eyebrow: `${T[0]} · ${T[2]}${k}`, sub: r.total ? `${r.total} ${T[1]} · mayoría absoluta ${Math.floor(r.total / 2) + 1}` : '', unidad: 'Escaños',
+    return mapaFicha(r, {eyebrow: `${T[0]}, ${T[2]}${k}`, sub: r.total ? `${r.total} ${T[1]}, mayoría absoluta ${Math.floor(r.total / 2) + 1}` : '', unidad: 'Escaños',
       nota: r.e && r.e.fuente === 'compilada' ? 'Resultado recopilado de fuentes públicas.' : '', enlaces: enl});
   };
   return m;
@@ -2851,7 +2935,7 @@ async function mapaAyuntamientos(k){
     <div class="mapa-acts"><a class="btn" href="#ayuntamientos">Buscar un municipio</a></div>`;
   m.enlace = r => r.ix ? `#mun-${r.id}${r.fam && String(r.ix[3]) !== k ? '.' + k : ''}` : '';
   m.ficha = async r => {
-    const pv = PROV_NOMBRE[r.prov] || '', base = {eyebrow: `${pv} · Municipales de ${k}`, unidad: 'Concejales', extra: mapaGobiernoHTML(r)};
+    const pv = PROV_NOMBRE[r.prov] || '', base = {eyebrow: `${pv}, municipales de ${k}`, unidad: 'Concejales', extra: mapaGobiernoHTML(r)};
     if (!r.ix) return mapaFicha(r, {...base, eyebrow: pv, vacio: 'Territorio compartido por varios municipios: no tiene ayuntamiento propio.'});
     const todas = [`#mun-${r.id}`, `${r.n}: todas sus elecciones`];
     if (!r.fam) return mapaFicha(r, {...base, vacio: r.nota || `No hay resultados de ${r.n} en las municipales de ${k}.`, enlaces: [todas]});
@@ -2861,7 +2945,7 @@ async function mapaAyuntamientos(k){
     const f = {...r, rows: ordenarFilas(rec[6].map(([ci, v, s]) => { const c = P.c[ci]; return [c[0], c[1], c[2], c[3], v, s]; })), total: rec[1]};
     const abierto = rec[0] === 'C' || rec[1] < 2;
     return mapaFicha(f, {...base, unidad: abierto ? 'Electos' : 'Concejales', extra: mapaGobiernoHTML(r),
-      sub: (abierto ? 'Concejo abierto' : `${rec[1]} concejales · mayoría absoluta ${Math.floor(rec[1] / 2) + 1}`) + (r.ix[4] ? ` · ${fmt(r.ix[4])} habitantes` : ''),
+      sub: (abierto ? 'Concejo abierto' : `${rec[1]} concejales, mayoría absoluta ${Math.floor(rec[1] / 2) + 1}`) + (r.ix[4] ? `. ${fmt(r.ix[4])} habitantes` : ''),
       enlaces: [[`#mun-${r.id}${k === ult ? '' : '.' + k}`, `${r.n}: pactos y elecciones`]]});
   };
   return m;
@@ -2869,8 +2953,8 @@ async function mapaAyuntamientos(k){
 const mapaNivel = (nivel, el) => nivel === 'comunidades' ? mapaComunidades(el) : nivel === 'provincias' ? mapaProvincias(el) : nivel === 'ayuntamientos' ? mapaAyuntamientos(el) : mapaGeneral(el);
 const mapaTextoRegion = (m, r) => r.gob && r.fam ? `${r.n}: gobierna ${r.sig}${r.persona ? ` (${r.persona})` : ''}${r.may && !r.abierto ? ', con mayoría absoluta' : ''}`
   : r.fam ? `${r.n}: ${r.sig}, ${r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total} ${m.unidad}`}${r.empate ? ', empate en escaños' : r.may ? ', mayoría absoluta' : ''}` : `${r.n}: ${r.nota || 'sin datos'}`;
-const mapaTipHTML = (m, r) => r.gob && r.fam ? `<strong>${esc(r.n)}</strong>${esc(r.sig)}${r.persona ? ` · ${esc(r.persona)}` : ''}${(r.cambios || []).length ? ' (cambió en el mandato)' : ''}`
-  : `<strong>${esc(r.n)}</strong>${r.fam ? `${esc(r.sig)} · ${r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total} ${m.unidad}`}${r.empate ? ' (empate en escaños; más votada)' : r.may && !r.abierto ? ' (mayoría absoluta)' : ''}` : esc(r.nota || 'Sin datos')}`;
+const mapaTipHTML = (m, r) => r.gob && r.fam ? `<strong>${esc(r.n)}</strong>${esc(r.sig)}${r.persona ? `, ${esc(r.persona)}` : ''}${(r.cambios || []).length ? ' (cambió en el mandato)' : ''}`
+  : `<strong>${esc(r.n)}</strong>${r.fam ? `${esc(r.sig)}: ${r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total} ${m.unidad}`}${r.empate ? ' (empate en escaños; más votada)' : r.may && !r.abierto ? ' (mayoría absoluta)' : ''}` : esc(r.nota || 'Sin datos')}`;
 
 // Zoom and pan of an SVG group: buttons, Ctrl + wheel (and trackpad pinch), drag with the mouse, two fingers on a
 // touch screen (one finger still scrolls the page), keyboard. State in map units: scale k, translation x, y.
@@ -3046,7 +3130,7 @@ async function viewMapa(){
     const ocultas = !st.leyendaToda && c.length > 12 ? c.length - 10 : 0;
     if (ocultas) c = c.filter(([f], i) => i < 10 || f === st.filtro);
     mod.regiones.forEach(r => { if (!r.fam){ if (r.tipo === 'sin') sd++; else nd++; } else if (!r.may) nm++; });
-    $('#mapa-ley-t').textContent = `${st.may ? (mod.gobierno ? 'Gobiernos con mayoría absoluta' : mod.leyenda.replace(/^Candidatura con más \S+/, 'Mayorías absolutas')) : mod.leyenda} · ${mod.corto}`;
+    $('#mapa-ley-t').textContent = `${st.may ? (mod.gobierno ? 'Gobiernos con mayoría absoluta' : mod.leyenda.replace(/^Candidatura con más \S+/, 'Mayorías absolutas')) : mod.leyenda}, ${mod.corto}`;
     $('#mapa-ley').innerHTML = c.map(([f, n]) => `<button type="button" class="mapa-ley-b" data-f="${esc(f)}" aria-pressed="${st.filtro === f}"><i style="background:${famColor(f)}"></i>${esc(famCorto(f))}<b>${miles(n)}<span class="vh"> ${mod.lugares}</span></b></button>`).join('')
       + (ocultas ? `<button type="button" class="mapa-ley-mas" data-mapa="leyenda" aria-expanded="false">${ocultas} más</button>` : st.leyendaToda && mapaCuentas(mod, st.may).length > 12 ? '<button type="button" class="mapa-ley-mas" data-mapa="leyenda" aria-expanded="true">Ver menos</button>' : '')
       + (st.may && nm ? `<span class="mapa-ley-x"><i class="nm"></i>Sin mayoría absoluta<b>${miles(nm)}</b></span>` : '')
@@ -3092,7 +3176,7 @@ async function viewMapa(){
   function chip(r){
     const c = $('#mapa-chip');
     if (!r){ c.hidden = true; return; }
-    c.innerHTML = `<span><b>${esc(r.n)}</b> ${r.fam ? `<i style="background:${famColor(r.fam)}"></i>${esc(r.sig)} · ${r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total}`}` : esc(r.nota || 'Sin datos')}</span><button type="button" class="btn ghost" data-mapa="ver">Ver más</button>`;
+    c.innerHTML = `<span><b>${esc(r.n)}</b> ${r.fam ? `<i style="background:${famColor(r.fam)}"></i>${esc(r.sig)}: ${r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total}`}` : esc(r.nota || 'Sin datos')}</span><button type="button" class="btn ghost" data-mapa="ver">Ver más</button>`;
     c.hidden = false;
   }
   async function ficha(r){
@@ -3126,7 +3210,7 @@ async function viewMapa(){
     }
     rs = rs.slice().sort((a, b) => a.lugar.localeCompare(b.lugar, 'es'));
     box.innerHTML = `<div class="tablewrap"><table class="data"><caption class="vh">${esc(mod.leyenda)} · ${esc(mod.etiqueta)}</caption><thead><tr><th scope="col">${esc(mod.irA === 'Provincia' && mod.nivel === 'ayuntamientos' ? 'Municipio' : mod.irA)}</th><th scope="col">Candidatura con más ${mod.unidad}</th><th scope="col" class="n">${mayus(mod.unidad)}</th></tr></thead><tbody>
-      ${rs.map(r => { const h = mod.enlace(r); return `<tr><td>${h ? `<a href="${h}">${esc(r.n)}</a>` : esc(r.n)}</td><td>${r.fam ? `<span class="sw" style="background:${famColor(r.fam)}"></span>${esc(r.sig)}${r.gob && r.persona ? ` · ${esc(r.persona)}` : ''}${r.may && !r.abierto ? ' <span class="small muted">(mayoría absoluta)</span>' : ''}` : `<span class="muted">${esc(r.nota || 'Sin datos')}</span>`}</td><td class="n">${r.fam ? (r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total}`) : '—'}</td></tr>`; }).join('')}</tbody></table></div>`;
+      ${rs.map(r => { const h = mod.enlace(r); return `<tr><td>${h ? `<a href="${h}">${esc(r.n)}</a>` : esc(r.n)}</td><td>${r.fam ? `<span class="sw" style="background:${famColor(r.fam)}"></span>${esc(r.sig)}${r.gob && r.persona ? `, ${esc(r.persona)}` : ''}${r.may && !r.abierto ? ' <span class="small muted">(mayoría absoluta)</span>' : ''}` : `<span class="muted">${esc(r.nota || 'Sin datos')}</span>`}</td><td class="n">${r.fam ? (r.abierto ? 'concejo abierto' : `${r.esc} de ${r.total}`) : '—'}</td></tr>`; }).join('')}</tbody></table></div>`;
   }
   async function cargar(o = {}){
     const n = ++cargaN, aviso = setTimeout(() => { $('#mapa-carga').hidden = false; }, 150);
@@ -3439,5 +3523,5 @@ if (!leerConsentimiento()) abrirAvisoCookies(false);
 window.addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (esRuta(h)) irA(h, true); });
 window.addEventListener('popstate', route);
 new MutationObserver(() => { clearTimeout(tEnlaces); tEnlaces = setTimeout(() => enlazar(document), 0); }).observe(document.body, {childList: true, subtree: true});
-{ const up = document.getElementById('actualizado'); if (up) up.innerHTML = ` · Actualizado el <time datetime="${ACTUALIZADO_ISO}">${ACTUALIZADO}</time>`; }
+{ const up = document.getElementById('actualizado'); if (up) up.innerHTML = `. Actualizado el <time datetime="${ACTUALIZADO_ISO}">${ACTUALIZADO}</time>`; }
 Promise.all([load('resumen.json').then(R => { FAM = R.familias; }).catch(() => {}), sincronizarReloj()]).finally(route);
