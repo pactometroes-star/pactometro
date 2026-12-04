@@ -22,6 +22,7 @@ naranja = lambda r, g, b, a: a > 40 and r > 190 and 50 < g < 170 and b < 100
 saturado = lambda r, g, b, a: a > 40 and max(r, g, b) - min(r, g, b) > 70
 rojo = lambda r, g, b, a: a > 40 and r > 140 and g < 100 and b < 100
 no_amarillo = lambda r, g, b, a: abs(r - 255) + abs(g - 191) + abs(b - 65) > 90
+no_amarillo_do = lambda r, g, b, a: abs(r - 255) + abs(g - 206) + abs(b - 0) > 120
 
 LOGOS = {
     'pp': {'src': 'pp.png'},
@@ -38,6 +39,9 @@ LOGOS = {
     'coalicion-canaria': {'src': 'coalicion-canaria.png'},
     'upn': {'src': 'upn.png', 'mascara': rojo},                               # el símbolo rojo
     'podemos': {'src': 'podemos.png', 'caja': (0, 0, 960, 960)},              # el cuadrado morado
+    'psc': {'src': 'psc.png', 'fondo': True},                                # cuadrado rojo: no necesita fondo blanco en modo oscuro
+    'mas-madrid': {'src': 'mas-madrid.png', 'caja': (0, 0, 420, 585)},        # la M
+    'democracia-ourensana': {'src': 'democracia-ourensana.png', 'mascara': no_amarillo_do, 'margen': .08},  # sin tanto margen amarillo
 }
 
 
@@ -73,7 +77,7 @@ def procesa(id_, cfg):
     # transparente si una parte apreciable del borde deja ver el fondo
     borde = [im.getpixel((x, y))[3] for x in range(0, im.width, max(1, im.width // 40)) for y in (0, im.height - 1)]
     borde += [im.getpixel((x, y))[3] for y in range(0, im.height, max(1, im.height // 40)) for x in (0, im.width - 1)]
-    transparente = sum(1 for a in borde if a < 200) > len(borde) * .1
+    transparente = sum(1 for a in borde if a < 200) > len(borde) * .1 and not cfg.get('fondo')
     escala = min(CAJA[0] / im.width, CAJA[1] / im.height)
     im = im.resize((max(1, round(im.width * escala)), max(1, round(im.height * escala))), Image.LANCZOS)
     im.save(os.path.join(SALIDA, id_ + '.webp'), 'WEBP', quality=92, method=6)

@@ -1060,14 +1060,40 @@ const LOGO_SIG = {
   'UPN': ['upn', 'upn'], 'UPN-PP': ['upn', 'upn'],
   'PODEMOS': ['podemos', 'podemos'],
 };
+// marcas con muchas variantes de siglas (sobre todo en las municipales): se reconocen por la familia y las siglas o el nombre oficial
+const MAYUS = s => String(s || '').trim().toUpperCase();
+const COALICION = /COALICI|[,+]|IZQUIERDA UNIDA|(^|[^A-Z])I\.?U\.?([^A-Z]|$)|UNIDA|INDEP|PROGRES|ENTESA|PSM|EUIB|EUIA|ICV|CUP|VERDS|VERDES|PODEM|ESQUERRA|(^|[^A-ZÀ-Ü])M[ÉE]S([^A-ZÀ-Ü]|$)|ALTERNATIVA|AGRUPACI|VECINOS|VEÏNS/;
+const LOGO_REGLAS = [
+  // en Canarias «PSC-PSOE» es el Partido Socialista Canario; «CP» a secas solo si es la Candidatura de Progrés
+  ['psc', (p, n) => p.fam === 'psoe' && !/CANARI/.test(n) && (/(^|[^A-Z])PSC([^A-Z]|$)/.test(MAYUS(p.sig)) || /^PSC(PMC|PSOE)/.test(MAYUS(p.sig)) || /SOCIALISTES DE CATAL/.test(n) || (MAYUS(p.sig) === 'CP' && (!n || /PROGR|SOCIALIST|(^|[^A-Z])CP$/.test(n))))],
+  ['mas-madrid', (p, n) => p.fam === 'mm' && (/^M[AÁ]S\s+MADRID/.test(n) || /^M[AÁ]S MADRID$/.test(MAYUS(p.sig)))],
+  ['democracia-ourensana', (p, n) => MAYUS(p.sig) === 'DO' && /OURENSANA/.test(n)],
+  // coaliciones con otros partidos o con independientes: sin logo, porque el de un solo partido no las representa
+  ['psoe', (p, n) => p.fam === 'psoe' && !/HIST[OÓ]RIC/.test(n) && !COALICION.test(n) && !COALICION.test(MAYUS(p.sig)) && /SOCIALISTA OBRERO ESPA|SOCIALISTA DE EUS[KZ]ADI|SOCIALISTAS? DE GALICIA|(^|[^A-Z])P\.?S\.?O\.?E\.?([^A-Z]|$)/.test(n)],
+  ['pp', (p, n) => p.fam === 'pp' && !COALICION.test(n) && !COALICION.test(MAYUS(p.sig)) && /^PARTIDO POPULAR([^A-Z]|$)/.test(n)],
+  // las de Acord Municipal son la marca municipal de ERC, con independientes de cada pueblo
+  ['erc', (p, n) => p.fam === 'erc' && !/EUIA|ESQUERRA UNIDA|ICV|INICIATIVA PER CATALUNYA|CUP|PODEM|COMUNS|JUNTS|PSC/.test(n + ' ' + MAYUS(p.sig)) && /ESQUERRA REPUBLICANA DE CATALUNYA|ESQ\.? ?REP\.? ?DE CATALUNYA/.test(n)],
+  ['junts', (p, n) => p.fam === 'junts' && /JUNTS PER CATALUNYA/.test(n)],
+];
+// siglas que también usan listas locales: si sabemos el nombre de la candidatura, tiene que cuadrar con el partido
+const LOGO_NOM = {
+  'coalicion-canaria': /CANARI|CC-AHI/,
+  'upn': /NAVARR/,
+  'AM': /ACORD|ESQUERRA|REPUBLICAN|(^|[^A-Z])ERC([^A-Z]|$)/,
+  'JUNTS': /^(?!.*ECOPACIFISTA)/,
+};
 function logoDe(p){
   if (!p || !p.sig) return null;
+  const n = MAYUS(p.nom);
+  const cuadra = (...claves) => !n || claves.every(k => !LOGO_NOM[k] || LOGO_NOM[k].test(n));
   for (const s of [p.sig, niceSig(p.sig)]){
-    const x = LOGO_SIG[String(s).trim().toUpperCase()];
-    if (x && (!p.fam || x[1] === p.fam) && LOGOS[x[0]]) return x[0];
+    const k = MAYUS(s), x = LOGO_SIG[k];
+    if (x && (!p.fam || x[1] === p.fam) && LOGOS[x[0]] && cuadra(x[0], k)) return x[0];
   }
+  for (const [id, f] of LOGO_REGLAS) if (LOGOS[id] && f(p, n)) return id;
   return null;
 }
+
 const logoHTML = (id, cls = '') => { const d = id && LOGOS[id]; return d ? `<img class="logo${cls ? ' ' + cls : ''}${d[2] ? ' tr' : ''}" src="/logos/${id}.webp" width="${d[0]}" height="${d[1]}" alt="" loading="lazy" decoding="async">` : ''; };
 // en una tabla, el hueco del logo se reserva en todas las filas si alguna lo tiene (así los nombres quedan alineados)
 const tlogo = (todas, p) => todas.some(q => logoDe(q)) ? `<span class="tlogo">${logoHTML(logoDe(p), 't')}</span>` : '';
@@ -1843,7 +1869,7 @@ function resultsTable(rows, opts = {}){
   const validos = opts.validos || rows.reduce((a, r) => a + (r[4] || 0), 0);
   const hasV = rows.some(r => r[4]);
   return `<div class="tablewrap"><table class="data"><thead><tr><th>Candidatura</th>${hasV ? '<th class="n">Votos</th><th class="n">%</th>' : ''}<th class="n">${opts.unit || 'Escaños'}</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td><span class="sw" style="background:${r[2]}"></span>${tlogo(rows.map(x => ({sig: x[0], fam: x[3]})), {sig: r[0], fam: r[3]})}<b>${esc(niceSig(r[0]))}</b>${r[1] && norm(r[1]) !== norm(r[0]) ? ` <span class="muted small nm">${esc(nice(r[1]))}</span>` : ''}</td>${hasV ? `<td class="n">${fmt(r[4])}</td><td class="n">${r[4] ? fmtPct(100 * r[4] / validos) : '—'}</td>` : ''}<td class="n"><b>${r[5]}</b></td></tr>`).join('')}
+    ${rows.map(r => `<tr><td><span class="sw" style="background:${r[2]}"></span>${tlogo(rows.map(x => ({sig: x[0], nom: x[1], fam: x[3]})), {sig: r[0], nom: r[1], fam: r[3]})}<b>${esc(niceSig(r[0]))}</b>${r[1] && norm(r[1]) !== norm(r[0]) ? ` <span class="muted small nm">${esc(nice(r[1]))}</span>` : ''}</td>${hasV ? `<td class="n">${fmt(r[4])}</td><td class="n">${r[4] ? fmtPct(100 * r[4] / validos) : '—'}</td>` : ''}<td class="n"><b>${r[5]}</b></td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function badge(fuente){
@@ -3686,13 +3712,13 @@ function mapaGeo(f){
 // a region of the map: the candidature with most seats (then votes) is the winner; «may»: more than half of the seats
 function mapaRegion(o){
   const g = o.rows && o.rows[0], s = o.rows && o.rows[1];
-  if (g && ((g[5] || 0) > 0 || (g[4] || 0) > 0)) Object.assign(o, {sig: niceSig(g[0]), fam: g[3] || 'local', esc: g[5] || 0, may: o.total > 0 && g[5] > o.total / 2, empate: !!s && g[5] > 0 && s[5] === g[5]});
+  if (g && ((g[5] || 0) > 0 || (g[4] || 0) > 0)) Object.assign(o, {sig: niceSig(g[0]), nom: g[1] || '', fam: g[3] || 'local', esc: g[5] || 0, may: o.total > 0 && g[5] > o.total / 2, empate: !!s && g[5] > 0 && s[5] === g[5]});
   return o;
 }
 function mapaTablaFicha(r, unidad){
   const con = r.rows.filter(x => x[5] > 0), hasV = con.some(x => x[4]);
   return `<div class="tablewrap"><table class="data mapa-tabla"><caption class="vh">Resultado en ${esc(r.n)}</caption><thead><tr><th scope="col">Candidatura</th>${hasV ? '<th scope="col" class="n">Votos</th>' : ''}<th scope="col" class="n">${unidad}</th></tr></thead><tbody>
-    ${con.map(x => `<tr><td><span class="sw" style="background:${x[2]}"></span>${tlogo(con.map(y => ({sig: y[0], fam: y[3]})), {sig: x[0], fam: x[3]})}${esc(niceSig(x[0]))}</td>${hasV ? `<td class="n">${fmt(x[4])}</td>` : ''}<td class="n"><b>${x[5]}</b></td></tr>`).join('')}</tbody></table></div>`;
+    ${con.map(x => `<tr><td><span class="sw" style="background:${x[2]}"></span>${tlogo(con.map(y => ({sig: y[0], nom: y[1], fam: y[3]})), {sig: x[0], nom: x[1], fam: x[3]})}${esc(niceSig(x[0]))}</td>${hasV ? `<td class="n">${fmt(x[4])}</td>` : ''}<td class="n"><b>${x[5]}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 // panel for a selected region: o = {eyebrow, sub, extra, unidad, nota, vacio, enlaces: [[href, texto], …]}
 function mapaFicha(r, o){
