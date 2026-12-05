@@ -45,6 +45,9 @@ LOGOS = {
     'comuns-sumar': {'src': 'comuns-sumar.png'},                                # el cuadrado entero
     'cup': {'src': 'cup.png'},
     'alianca-catalana': {'src': 'alianca-catalana.png'},
+    'nueva-canarias': {'src': 'nueva-canarias.png'},
+    'asg': {'src': 'asg.webp'},                                                # la G reducida (el completo está en asg-completo.png)
+    'ahi': {'src': 'ahi.png', 'borrar': (250, 78, 500, 214)},                  # el símbolo, sin el nombre de la derecha
 }
 
 
