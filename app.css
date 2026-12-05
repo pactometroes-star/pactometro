@@ -325,6 +325,15 @@ table.alc-t td.alc-n{white-space:normal;min-width:12em}
 .card h3{font-size:19px}
 .card .meta{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
 .card .gov{font-size:13.5px;color:var(--ink-2)}
+/* ---------- presidencia actual (página de cada autonomía) ---------- */
+.presi{display:flex;gap:14px;align-items:flex-start;max-width:70ch;padding-top:14px;border-top:1px solid var(--rule)}
+.presi-logo{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:28px;margin-top:20px}
+.presi-txt{min-width:0}
+.presi-et{display:block;font-size:13.5px;color:var(--muted)}
+.presi-nom{margin:2px 0 0;font-size:18px;line-height:1.4}
+.presi-gob{margin:4px 0 0;color:var(--ink-2);line-height:1.5}
+.presi .small{margin:4px 0 0}
+@media (max-width:420px){.presi{gap:10px}.presi-logo{width:42px;height:24px;margin-top:21px}.presi-logo .logo{height:24px;max-width:42px}}
 .minibar{position:relative;display:flex;gap:1px;height:12px;background:var(--seat-empty)}
 .minibar i{display:block;height:100%}
 .minibar .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);transform:translateX(-1px)}

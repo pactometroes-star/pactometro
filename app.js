@@ -1253,6 +1253,16 @@ async function view29N(){
 }
 
 /* ================================================================ vista: autonomías */
+// Presidencia actual de una comunidad (autonomicas.json, campo gobierno; los datos están en scripts/presidencias.py). Lo mismo en scripts/paginas.py.
+const presidenciaCorta = g => g && g.presidente ? `${g.presidente} (${g.partido})` : '';
+function presidenciaHTML(g, vista){   // vista: fecha de la elección que enseña la página (no se repite si son las últimas)
+  if (!g || !g.presidente) return '';
+  const id = logoDe({sig: g.partido, fam: g.fam}), el = g.elecciones || {};
+  const cuando = el.tipo === 'ultimas' ? (el.fecha === vista ? '' : `Últimas elecciones: ${fecha(el.fecha)}`) : el.tipo === 'proximas' ? `Próximas elecciones: ${el.fecha ? fecha(el.fecha) : 'fecha por determinar'}` : '';
+  return `<div class="presi">${id ? `<span class="presi-logo">${logoHTML(id)}</span>` : ''}<div class="presi-txt"><span class="presi-et">Presidencia actual</span>`
+    + `<p class="presi-nom"><b>${esc(g.presidente)}</b> (${esc(g.partido)})${g.desde ? `, desde ${g.desde}` : ''}</p>`
+    + (g.nota ? `<p class="presi-gob">${esc(g.nota)}</p>` : '') + (cuando ? `<p class="small muted">${cuando}</p>` : '') + '</div></div>';
+}
 async function viewAutonomias(){
   const A = await load('autonomicas.json');
   const ids = Object.keys(A).sort((a, b) => A[a].n.localeCompare(A[b].n, 'es'));
@@ -1263,7 +1273,7 @@ async function viewAutonomias(){
       <div class="stack" style="gap:2px"><span class="eyebrow">${esc(a.camara)}</span><h3>${esc(a.n)}</h3></div>
       ${miniBar(e.r, e.escanos)}${miniLegend(e.r)}
       <div class="meta"><span>${fecha(e.fecha)}</span><span>${e.escanos} escaños, mayoría ${Math.floor(e.escanos / 2) + 1}</span></div>
-      ${a.gobierno ? `<div class="gov">Presidencia: ${esc(a.gobierno.presidente)}</div>` : ''}</a>`; }).join('')}</div>
+      ${a.gobierno ? `<div class="gov">Presidencia: ${esc(presidenciaCorta(a.gobierno))}</div>` : ''}</a>`; }).join('')}</div>
     <div class="section"><div class="section-head"><h2>Quién ganó cada elección</h2><p>Cada franja es una legislatura, del día de las elecciones al de las siguientes, con el color de la candidatura con más escaños. Opaca si tuvo mayoría absoluta; translúcida si no. Pulsa una franja para abrir esa elección.</p></div>
     <div id="tl"></div></div>`;
   app.querySelector('#tl').appendChild(timeline(ids.map(id => ({label: A[id].n, href: x => `#auto-${id}.${x.fecha}`, items: A[id].elecciones.map(e => ({fecha: e.fecha, r: e.r, total: e.escanos}))})), '1980-01-01'));
@@ -1282,7 +1292,7 @@ async function viewAutonomia(id, fechaSel){
   setTitle(a.n);
   app.innerHTML = `<div class="page-head"><span class="eyebrow">${esc(a.camara)}, ${e.escanos} escaños</span><h1>${esc(a.n)}</h1>
     <div class="row">${badge(e.fuente)}<span class="small muted">Elecciones del ${fecha(e.fecha)}</span></div>
-    ${ultima && a.gobierno ? `<p class="lede">Presidencia actual: <b>${esc(a.gobierno.presidente)}</b>. ${esc(a.gobierno.nota)}</p>` : ''}
+    ${presidenciaHTML(a.gobierno, e.fecha)}
     ${a.nota ? `<p class="small muted">${esc(a.nota)}</p>` : ''}</div>
     ${anosNav(els.slice().reverse().map(x => ({href: `#auto-${id}.${x.fecha}`, txt: anoEleccion(x.fecha, els.map(z => z.fecha)), actual: x === e})), 'Elecciones al ' + a.camara)}
     ${enlacesPag([cmpLink(`auto:${id}:${e.fecha}`), a.ccaa && (ultima || corteMapa) ? `<a href="/mapa/?nivel=comunidades&id=${a.ccaa}${ultima ? '' : '&eleccion=' + corteMapa}">Ver en el mapa</a>` : '', '<a href="#autonomias">Todas las autonomías</a>'])}
@@ -2885,7 +2895,7 @@ async function mapaComunidades(k){
   m.enlace = r => r.a ? `#auto-${r.a.id}${r.e && !r.ultima ? '.' + r.e.fecha : ''}` : '';
   m.ficha = r => !r.e ? mapaFicha(r, {eyebrow: 'Comunidad autónoma', unidad: 'Escaños', enlaces: r.a ? [[`#auto-${r.a.id}`, `${r.a.camara}: todas sus elecciones`]] : []})
     : mapaFicha(r, {eyebrow: `${r.a.camara}, ${fecha(r.e.fecha)}`, sub: `${r.total} escaños, mayoría absoluta ${Math.floor(r.total / 2) + 1}`, unidad: 'Escaños',
-      extra: r.gob ? mapaGobiernoHTML(r) : r.ultima && r.a.gobierno && r.a.gobierno.presidente ? `<p class="small">Presidencia: <b>${esc(r.a.gobierno.presidente)}</b></p>` : '',
+      extra: r.gob ? mapaGobiernoHTML(r) : r.ultima && r.a.gobierno && r.a.gobierno.presidente ? `<p class="small">Presidencia: <b>${esc(r.a.gobierno.presidente)}</b> (${esc(r.a.gobierno.partido)})</p>` : '',
       nota: r.e.fuente === 'compilada' ? 'Resultado recopilado de fuentes públicas.' : '',
       enlaces: [[`#auto-${r.a.id}${r.ultima ? '' : '.' + r.e.fecha}`, `${r.a.camara}: pactos y elecciones`]]});
   return m;
