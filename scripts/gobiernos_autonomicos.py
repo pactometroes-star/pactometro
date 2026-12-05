@@ -14,6 +14,12 @@ P = {'PSOE': 'psoe', 'PSC': 'psoe', 'PSN': 'psoe', 'PSE-EE': 'psoe', 'PP': 'pp',
      'PRC': 'prc', 'UPCA': 'local', 'UPN': 'upn', 'EAJ-PNV': 'pnv', 'CiU': 'ciu', 'JxSí': 'junts', 'JxCat': 'junts', 'ERC': 'erc',
      'Foro': 'foro', 'Geroa Bai': 'gbai', 'PSN-PSOE': 'psoe'}
 
+# Ceuta y Melilla: el registro de alcaldes anota al que estaba al empezar el mandato, que a veces era el presidente en funciones
+CORRECCIONES = {
+    'ceuta': {'1999-06-13': ['Antonio Sampietro Casarramona', 'GIL', 'local', 'Elegido el 26-8-1999; hasta entonces siguió en funciones Jesús Fortes (PP).']},
+    'melilla': {'1999-06-13': ['Mustafa Aberchán', 'CpM', 'local', '']},
+}
+
 # [presidente investido tras esa elección, partido] (los cambios a mitad de legislatura no cuentan aquí)
 G = {
     'andalucia': {'1982-05-23': ['Rafael Escuredo', 'PSOE'], '1986-06-22': ['José Rodríguez de la Borbolla', 'PSOE'], '1990-06-23': ['Manuel Chaves', 'PSOE'],
@@ -112,6 +118,9 @@ def main():
                     e[f] = [r[1], lab, fam, '']
         g = a.get('gobierno') or {}
         act = [g['presidente'], g['partido'], g['fam'], g.get('nota', '')] if g.get('presidente') else None
+        for f, v in CORRECCIONES.get(cid, {}).items():
+            assert f in e, (cid, f)
+            e[f] = v
         out[cid] = {'e': e, 'actual': act}
     json.dump(out, open(f'{D}/gobiernos.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for cid, v in out.items():

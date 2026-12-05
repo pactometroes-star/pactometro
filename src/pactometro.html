@@ -2182,13 +2182,21 @@ async function view29N(){
 /* ================================================================ vista: autonomías */
 // Presidencia actual de una comunidad (autonomicas.json, campo gobierno; los datos están en scripts/presidencias.py). Lo mismo en scripts/paginas.py.
 const presidenciaCorta = g => g && g.presidente ? `${g.presidente} (${g.partido})` : '';
-function presidenciaHTML(g){
+function presidenciaHTML(g, etiqueta = 'Presidencia actual'){
   if (!g || !g.presidente) return '';
   const id = logoDe({sig: g.partido, fam: g.fam});
-  return `<div class="presi">${id ? `<span class="presi-logo">${logoHTML(id)}</span>` : ''}<div class="presi-txt"><span class="presi-et">Presidencia actual</span>`
+  return `<div class="presi">${id ? `<span class="presi-logo">${logoHTML(id)}</span>` : ''}<div class="presi-txt"><span class="presi-et">${etiqueta}</span>`
     + `<p class="presi-nom"><b>${esc(g.presidente)}</b> (${esc(g.partido)})${g.desde ? `, desde ${g.desde}` : ''}</p>`
     + (g.nota ? `<p class="presi-gob">${esc(g.nota)}</p>` : '') + '</div></div>';
 }
+// En una elección anterior: quién salió elegido tras ella (gobiernos.json, el primer presidente de la legislatura). En Ceuta y Melilla, hasta 1995, el alcalde.
+const presidenciaTrasHTML = (x, id, f) => {
+  if (!x) return '';
+  const et = (id === 'ceuta' || id === 'melilla') && f < '1995' ? 'Alcaldía tras estas elecciones' : 'Presidencia tras estas elecciones';
+  // sin investidura (Madrid, mayo de 2003): solo la nota
+  return x[0] ? presidenciaHTML({presidente: x[0], partido: x[1], fam: x[2], nota: x[3]}, et)
+    : x[3] ? `<div class="presi"><div class="presi-txt"><span class="presi-et">${et}</span><p class="presi-gob">${esc(x[3])}</p></div></div>` : '';
+};
 async function viewAutonomias(){
   const A = await load('autonomicas.json');
   const ids = Object.keys(A).sort((a, b) => A[a].n.localeCompare(A[b].n, 'es'));
@@ -2205,7 +2213,7 @@ async function viewAutonomias(){
   app.querySelector('#tl').appendChild(timeline(ids.map(id => ({label: A[id].n, href: x => `#auto-${id}.${x.fecha}`, items: A[id].elecciones.map(e => ({fecha: e.fecha, r: e.r, total: e.escanos}))})), '1980-01-01'));
 }
 async function viewAutonomia(id, fechaSel){
-  const A = await load('autonomicas.json');
+  const [A, GB] = await Promise.all([load('autonomicas.json'), load('gobiernos.json').catch(() => null)]);
   const a = own(A, id); if (!a) return notFound();
   const els = a.elecciones;
   const e = els.find(x => x.fecha === fechaSel) || els[els.length - 1];
@@ -2218,7 +2226,7 @@ async function viewAutonomia(id, fechaSel){
   setTitle(a.n);
   app.innerHTML = `<div class="page-head"><span class="eyebrow">${esc(a.camara)}, ${e.escanos} escaños</span><h1>${esc(a.n)}</h1>
     <div class="row">${badge(e.fuente)}<span class="small muted">Elecciones del ${fecha(e.fecha)}</span></div>
-    ${presidenciaHTML(a.gobierno)}
+    ${ultima ? presidenciaHTML(a.gobierno) : presidenciaTrasHTML(GB && GB[id] && GB[id].e && GB[id].e[e.fecha], id, e.fecha)}
     ${a.nota ? `<p class="small muted">${esc(a.nota)}</p>` : ''}</div>
     ${anosNav(els.slice().reverse().map(x => ({href: `#auto-${id}.${x.fecha}`, txt: anoEleccion(x.fecha, els.map(z => z.fecha)), actual: x === e})), 'Elecciones al ' + a.camara)}
     ${enlacesPag([cmpLink(`auto:${id}:${e.fecha}`), a.ccaa && (ultima || corteMapa) ? `<a href="/mapa/?nivel=comunidades&id=${a.ccaa}${ultima ? '' : '&eleccion=' + corteMapa}">Ver en el mapa</a>` : '', '<a href="#autonomias">Todas las autonomías</a>'])}
@@ -3257,6 +3265,7 @@ async function viewFuentes(){
       <li><b>Parlamentos autonómicos:</b> las elecciones autonómicas no las publica el Ministerio del Interior sino cada comunidad. Los escaños de las 201 elecciones autonómicas celebradas entre 1980 y 2026 se han recopilado de fuentes públicas (Wikipedia) y se ha comprobado que cada elección suma exactamente el tamaño de su cámara. Ceuta y Melilla sí son datos oficiales, porque sus asambleas se eligen en las elecciones municipales. Se marcan como «Recopilado».</li>
       <li><b>Juntas Generales vascas y consells de Mallorca, Menorca y Eivissa (2023):</b> resultados recopilados de fuentes públicas. El Consell de Formentera es dato oficial (se elige en las municipales).</li>
       <li><b>Mapa electoral:</b> límites de municipios, provincias y comunidades del Equipamiento Geográfico de Referencia Nacional del <a href="https://www.ign.es/" target="_blank" rel="noopener">Instituto Geográfico Nacional</a> (© IGN, licencia CC BY 4.0), en la versión simplificada del proyecto <a href="https://github.com/martgnz/es-atlas" target="_blank" rel="noopener">es-atlas</a> de Martín González (licencia MIT), con Canarias desplazada junto a la península (proyección cónica conforme de d3-composite-projections). En cada lugar se colorea la candidatura con más escaños (y, si empatan, la más votada); el tono intenso indica que tiene más de la mitad. Las islas de Baleares y Canarias se dibujan uniendo sus municipios.</li>
+      <li><b>Presidencias autonómicas:</b> la actual, actualizada el 5 de diciembre de 2026; en las elecciones anteriores, quién salió elegido tras cada una (el primer presidente de la legislatura), recopilado de fuentes públicas y, en Ceuta y Melilla, del registro de alcaldes del Ministerio de Política Territorial. Cada nombramiento se publica en el <a href="https://www.boe.es/buscar/boe.php" target="_blank" rel="noopener">BOE</a> como real decreto «por el que se nombra Presidente».</li>
       <li><b>Composición del Congreso al disolverse las Cortes (6-10-2026):</b> recopilada de fuentes públicas y prensa. No es un resultado electoral.</li>
       <li><b>Elecciones generales del 29-N (2026):</b> informe de resultados provisionales del Congreso y del Senado del Ministerio del Interior (30-11-2026, 99,99 % escrutado), por provincia, comunidad, municipio y distrito, sin el voto de los residentes en el extranjero (CERA), que se suma en el escrutinio general. En A Coruña, los escaños ya tienen en cuenta el voto CERA, contado el 4 de diciembre de 2026 en el escrutinio general (según la <a href="https://www.vozpopuli.com/espana/galicia/el-voto-cera-da-un-vuelco-al-29n-en-a-coruna-el-psoe-arrebata-al-bng-su-tercer-diputado-y-alcanza-117-escanos.html" target="_blank" rel="noopener">prensa</a>, a falta de la proclamación oficial de los electos). Senadores electos: los candidatos más votados de cada circunscripción en ese informe. Diputados electos: los primeros de cada lista proclamada (BOE), tantos como escaños obtuvo.</li>
     </ul>
