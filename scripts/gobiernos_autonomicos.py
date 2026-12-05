@@ -2,7 +2,7 @@
 
 Escribe site/data/gobiernos.json: {id_comunidad: {"e": {fecha_elección: [presidente, partido, familia, nota]}, "actual": [...]}}
 - "e": el primer presidente de cada legislatura (el que salió de esa elección).
-- "actual": el gobierno de hoy, de autonomicas.json (campo gobierno: «Nombre (Partido)»).
+- "actual": el gobierno de hoy, de autonomicas.json (campo gobierno, que sale de scripts/presidencias.py).
 - Ceuta y Melilla: hasta 1991 eran ayuntamientos y desde 1995 su presidente es el alcalde-presidente; se toman de los alcaldes
   por mandato del Ministerio de Política Territorial (data/alc/51.json y 52.json), el primero de cada mandato.
 Uso: python3 scripts/gobiernos_autonomicos.py
@@ -110,12 +110,8 @@ def main():
                 if f and f not in e:
                     lab, fam = X['l'][r[2]]
                     e[f] = [r[1], lab, fam, '']
-        act = None
         g = a.get('gobierno') or {}
-        m = re.match(r'^(.*?)\s*\(([^)]+)\)\s*$', g.get('presidente', ''))
-        if m:
-            par = m.group(2)
-            act = [m.group(1), par, P.get(par, P.get(par.split('-')[0], 'local')), g.get('nota', '')]
+        act = [g['presidente'], g['partido'], g['fam'], g.get('nota', '')] if g.get('presidente') else None
         out[cid] = {'e': e, 'actual': act}
     json.dump(out, open(f'{D}/gobiernos.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for cid, v in out.items():

@@ -539,27 +539,7 @@ for rid, (pr, ine) in {'ceuta': ('51', '51001'), 'melilla': ('52', '52001')}.ite
             if s > 0:
                 rows.append([sig, nom, col, fam, v, s])
         auton.setdefault(rid, {})[MUN_FECHAS[ym]] = sorted(rows, key=lambda r: -r[5])
-GOBIERNO = {
-    'andalucia': ('Juan Manuel Moreno (PP)', 'Reelegido el 3-7-2026 en segunda votación tras un primer intento fallido (30-6-2026); gobierno PP con una vicepresidencia para Vox.'),
-    'aragon': ('Jorge Azcón (PP)', 'Investido el 29-4-2026 con el apoyo de Vox.'),
-    'castilla-leon': ('Alfonso Fernández Mañueco (PP)', 'Investido el 9-6-2026 con los votos de PP y Vox, tras un acuerdo de gobierno.'),
-    'extremadura': ('María Guardiola (PP)', 'Investida el 22-4-2026 con los votos de PP (29) y Vox (11), tras una investidura fallida en marzo.'),
-    'asturias': ('Adrián Barbón (PSOE)', 'Gobierno de PSOE y Convocatoria por Asturias (IU).'),
-    'baleares': ('Marga Prohens (PP)', 'Gobierno del PP en minoría.'),
-    'pais-vasco': ('Imanol Pradales (EAJ-PNV)', 'Gobierno de coalición PNV-PSE.'),
-    'canarias': ('Fernando Clavijo (CC)', 'Gobierno de CC y PP, con apoyo de ASG y AHI.'),
-    'cantabria': ('María José Sáenz de Buruaga (PP)', 'Gobierno del PP en minoría.'),
-    'castilla-la-mancha': ('Emiliano García-Page (PSOE)', 'Gobierno del PSOE con mayoría absoluta.'),
-    'cataluna': ('Salvador Illa (PSC)', 'Gobierno del PSC en minoría.'),
-    'galicia': ('Alfonso Rueda (PP)', 'Gobierno del PP con mayoría absoluta.'),
-    'la-rioja': ('Gonzalo Capellán (PP)', 'Gobierno del PP con mayoría absoluta.'),
-    'madrid': ('Isabel Díaz Ayuso (PP)', 'Gobierno del PP con mayoría absoluta.'),
-    'murcia': ('Fernando López Miras (PP)', 'Gobierno del PP en minoría.'),
-    'navarra': ('María Chivite (PSN-PSOE)', 'Gobierno de PSN, Geroa Bai y Contigo-Zurekin.'),
-    'valencia': ('Juanfran Pérez Llorca (PP)', 'Presidente desde el 2-12-2025, tras la dimisión de Carlos Mazón; gobierno del PP en minoría.'),
-    'ceuta': ('Juan Jesús Vivas (PP)', 'Presidente de la Ciudad Autónoma.'),
-    'melilla': ('Juan José Imbroda (PP)', 'Presidente de la Ciudad Autónoma.'),
-}
+from presidencias import gobierno_de   # presidencia actual de cada comunidad (scripts/presidencias.py)
 autonomias = {}
 for rid, (nombre, camara, cod) in CAMARA.items():
     els = auton.get(rid, {})
@@ -568,9 +548,8 @@ for rid, (nombre, camara, cod) in CAMARA.items():
         rows = sorted(els[d], key=lambda r: -r[5])
         elist.append({'fecha': d, 'escanos': sum(r[5] for r in rows), 'r': rows,
                       'fuente': 'oficial' if rid in ('ceuta', 'melilla') else 'compilada'})
-    g = GOBIERNO.get(rid)
     autonomias[rid] = {'id': rid, 'n': nombre, 'camara': camara, 'ccaa': cod, 'elecciones': elist,
-                       'gobierno': {'presidente': g[0], 'nota': g[1]} if g else None}
+                       'gobierno': gobierno_de(rid)}
     if rid in ('ceuta', 'melilla'):
         autonomias[rid]['nota'] = 'Hasta 1995 eran ayuntamientos; desde los Estatutos de 1995 se eligen sus Asambleas en las elecciones municipales.'
 print('autonomias', {k: len(v['elecciones']) for k, v in autonomias.items()})
