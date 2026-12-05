@@ -42,6 +42,9 @@ LOGOS = {
     'psc': {'src': 'psc.png', 'fondo': True},                                # cuadrado rojo: no necesita fondo blanco en modo oscuro
     'mas-madrid': {'src': 'mas-madrid.png', 'caja': (0, 0, 420, 585)},        # la M
     'democracia-ourensana': {'src': 'democracia-ourensana.png', 'mascara': no_amarillo_do, 'margen': .08},  # sin tanto margen amarillo
+    'comuns-sumar': {'src': 'comuns-sumar.png'},                                # el cuadrado entero
+    'cup': {'src': 'cup.png'},
+    'alianca-catalana': {'src': 'alianca-catalana.png'},
 }
 
 

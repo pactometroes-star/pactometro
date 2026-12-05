@@ -17,7 +17,7 @@ eval(trozo('function logoDe', '\n}').replace('function logoDe', 'globalThis.logo
 const CAT = ['08','17','25','43'];
 const TER = {'coalicion-canaria': ['35','38'], upn: ['31'], erc: [...CAT, '07', '03', '12', '46'], junts: CAT, psc: CAT, bng: ['15','27','32','36'],
   'eaj-pnv': ['01','20','48','31'], 'eh-bildu': ['01','20','48','31'], compromis: ['03','12','46'], 'adelante-andalucia': ['04','11','14','18','21','23','29','41'],
-  'mas-madrid': ['28'], 'democracia-ourensana': ['32']};
+  'mas-madrid': ['28'], 'democracia-ourensana': ['32'], 'comuns-sumar': CAT, 'alianca-catalana': CAT, cup: [...CAT, '03', '12', '46', '07']};
 const fuera = {}, cuenta = {};
 const anota = (id, prov, txt) => { if (!id) return; cuenta[id] = (cuenta[id] || 0) + 1; if (TER[id] && !TER[id].includes(prov)) { const k = `${id} | prov ${prov} | ${txt}`; fuera[k] = (fuera[k] || 0) + 1; } };
 for (const base of ['mun', 'mun29n']) {

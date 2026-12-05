@@ -1067,6 +1067,8 @@ const LOGO_SIG = {
   'CC': ['coalicion-canaria', 'cc'], 'CCA': ['coalicion-canaria', 'cc'], 'CC-PNC': ['coalicion-canaria', 'cc'], 'CCA-PNC': ['coalicion-canaria', 'cc'],
   'UPN': ['upn', 'upn'], 'UPN-PP': ['upn', 'upn'], 'UPNA': ['upn', 'upn'], 'UNION DEL PUEBLO NAVARRO': ['upn', 'upn'], 'UNIÓN DEL PUEBLO NAVARRO': ['upn', 'upn'],
   'PODEMOS': ['podemos', 'podemos'],
+  'COMUNS SUMAR': ['comuns-sumar', 'sumar'],
+  'ALIANÇA CATALANA': ['alianca-catalana', 'ac'], 'ALIANÇA.CAT': ['alianca-catalana', 'ac'],
 };
 // marcas con muchas variantes de siglas (sobre todo en las municipales): se reconocen por la familia y las siglas o el nombre oficial
 const MAYUS = s => String(s || '').trim().toUpperCase();
@@ -1083,6 +1085,9 @@ const LOGO_REGLAS = [
   // las de Acord Municipal son la marca municipal de ERC, con independientes de cada pueblo
   ['erc', (p, n) => p.fam === 'erc' && !/EUIA|ESQUERRA UNIDA|ICV|INICIATIVA PER CATALUNYA|CUP|PODEM|COMUNS|JUNTS|PSC/.test(n + ' ' + MAYUS(p.sig)) && /ESQUERRA REPUBLICANA DE CATALUNYA|ESQ\.? ?REP\.? ?DE CATALUNYA/.test(n)],
   ['junts', (p, n) => p.fam === 'junts' && /JUNTS PER CATALUNYA/.test(n)],
+  // CUP: la Candidatura d'Unitat Popular y sus listas con ese nombre (también CUP-Poble Actiu en el País Valencià); no las «Unidad Popular» de otros sitios
+  ['cup', (p, n) => p.fam === 'cup' && !/VERDS|EUIA|ICV|PODEM|COMUNS|ESQUERRA REPUBLICANA|UNIDAD|UNIDÁ|UNITARIA|INDEPENDIENTE|COALICI[OÓ]N/.test(n)
+    && (/CANDIDATURA D.{0,2}UNITAT POPULAR|(^|[^A-Z])C\.?U\.?P\.?([^A-Z]|$)/.test(n) || /(^|[^A-Z])CUP([^A-Z]|$)/.test(MAYUS(p.sig)))],
 ];
 // siglas que también usan listas locales: si sabemos el nombre de la candidatura, tiene que cuadrar con el partido
 const LOGO_NOM = {
