@@ -332,7 +332,6 @@ table.alc-t td.alc-n{white-space:normal;min-width:12em}
 .presi-et{display:block;font-size:13.5px;color:var(--muted)}
 .presi-nom{margin:2px 0 0;font-size:18px;line-height:1.4}
 .presi-gob{margin:4px 0 0;color:var(--ink-2);line-height:1.5}
-.presi .small{margin:4px 0 0}
 @media (max-width:420px){.presi{gap:10px}.presi-logo{width:42px;height:24px;margin-top:21px}.presi-logo .logo{height:24px;max-width:42px}}
 .minibar{position:relative;display:flex;gap:1px;height:12px;background:var(--seat-empty)}
 .minibar i{display:block;height:100%}

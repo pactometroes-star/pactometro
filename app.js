@@ -1255,13 +1255,12 @@ async function view29N(){
 /* ================================================================ vista: autonomías */
 // Presidencia actual de una comunidad (autonomicas.json, campo gobierno; los datos están en scripts/presidencias.py). Lo mismo en scripts/paginas.py.
 const presidenciaCorta = g => g && g.presidente ? `${g.presidente} (${g.partido})` : '';
-function presidenciaHTML(g, vista){   // vista: fecha de la elección que enseña la página (no se repite si son las últimas)
+function presidenciaHTML(g){
   if (!g || !g.presidente) return '';
-  const id = logoDe({sig: g.partido, fam: g.fam}), el = g.elecciones || {};
-  const cuando = el.tipo === 'ultimas' ? (el.fecha === vista ? '' : `Últimas elecciones: ${fecha(el.fecha)}`) : el.tipo === 'proximas' ? `Próximas elecciones: ${el.fecha ? fecha(el.fecha) : 'fecha por determinar'}` : '';
+  const id = logoDe({sig: g.partido, fam: g.fam});
   return `<div class="presi">${id ? `<span class="presi-logo">${logoHTML(id)}</span>` : ''}<div class="presi-txt"><span class="presi-et">Presidencia actual</span>`
     + `<p class="presi-nom"><b>${esc(g.presidente)}</b> (${esc(g.partido)})${g.desde ? `, desde ${g.desde}` : ''}</p>`
-    + (g.nota ? `<p class="presi-gob">${esc(g.nota)}</p>` : '') + (cuando ? `<p class="small muted">${cuando}</p>` : '') + '</div></div>';
+    + (g.nota ? `<p class="presi-gob">${esc(g.nota)}</p>` : '') + '</div></div>';
 }
 async function viewAutonomias(){
   const A = await load('autonomicas.json');
@@ -1292,7 +1291,7 @@ async function viewAutonomia(id, fechaSel){
   setTitle(a.n);
   app.innerHTML = `<div class="page-head"><span class="eyebrow">${esc(a.camara)}, ${e.escanos} escaños</span><h1>${esc(a.n)}</h1>
     <div class="row">${badge(e.fuente)}<span class="small muted">Elecciones del ${fecha(e.fecha)}</span></div>
-    ${presidenciaHTML(a.gobierno, e.fecha)}
+    ${presidenciaHTML(a.gobierno)}
     ${a.nota ? `<p class="small muted">${esc(a.nota)}</p>` : ''}</div>
     ${anosNav(els.slice().reverse().map(x => ({href: `#auto-${id}.${x.fecha}`, txt: anoEleccion(x.fecha, els.map(z => z.fecha)), actual: x === e})), 'Elecciones al ' + a.camara)}
     ${enlacesPag([cmpLink(`auto:${id}:${e.fecha}`), a.ccaa && (ultima || corteMapa) ? `<a href="/mapa/?nivel=comunidades&id=${a.ccaa}${ultima ? '' : '&eleccion=' + corteMapa}">Ver en el mapa</a>` : '', '<a href="#autonomias">Todas las autonomías</a>'])}
