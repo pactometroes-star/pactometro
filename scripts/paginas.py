@@ -180,15 +180,12 @@ def cabecera(eyebrow, h1, lede='', extra=''):
             + (f'<p class="lede">{lede}</p>' if lede else '') + extra + '</div>')
 
 
-def presidencia_html(g, vista=None):
+def presidencia_html(g):
     """Presidencia actual de una comunidad (autonomicas.json, campo gobierno). Lo mismo que presidenciaHTML en src/pactometro.html, sin el logo."""
     if not g or not g.get('presidente'): return ''
-    el = g.get('elecciones') or {}
-    cuando = (('' if el.get('fecha') == vista else f"Últimas elecciones: {fecha(el['fecha'])}") if el.get('tipo') == 'ultimas' else
-              f"Próximas elecciones: {fecha(el['fecha']) if el.get('fecha') else 'fecha por determinar'}" if el.get('tipo') == 'proximas' else '')
     return ('<div class="presi"><div class="presi-txt"><span class="presi-et">Presidencia actual</span>'
             f'<p class="presi-nom"><b>{esc(g["presidente"])}</b> ({esc(g["partido"])})' + (f', desde {g["desde"]}' if g.get('desde') else '') + '</p>'
-            + (f'<p class="presi-gob">{esc(g["nota"])}</p>' if g.get('nota') else '') + (f'<p class="small muted">{cuando}</p>' if cuando else '') + '</div></div>')
+            + (f'<p class="presi-gob">{esc(g["nota"])}</p>' if g.get('nota') else '') + '</div></div>')
 
 
 def seccion(h2, cuerpo, intro='', id=''):
@@ -699,7 +696,7 @@ class Generador:
             lede = f"Elecciones del {fecha(e['fecha'])}: {e['escanos']} escaños, mayoría absoluta en {e['escanos'] // 2 + 1}. {frase_pactos(rows, e['escanos'], N)}"
             fuente = 'Datos recopilados de fuentes públicas.' if e.get('fuente') == 'compilada' else 'Datos oficiales.'
             cont = (migas_html([('Inicio', '/'), ('Autonomías', '/autonomias/'), (a['n'], f'/parlamento/{k}/')])
-                    + cabecera(f"{esc(a['camara'])}, {e['escanos']} escaños", a['n'], lede, presidencia_html(gob, e['fecha']))
+                    + cabecera(f"{esc(a['camara'])}, {e['escanos']} escaños", a['n'], lede, presidencia_html(gob))
                     + seccion(f"Resultado de las elecciones del {fecha(e['fecha'])}", tabla(rows, N, caption=f"{a['camara']}: elecciones del {fecha(e['fecha'])}"), fuente)
                     + seccion('Todas sus elecciones', hist))
             out.append(self.pagina(f'/parlamento/{k}/', f'auto-{k}', f"{a['camara']}: escaños, mayoría absoluta y pactos · pactómetro.es",
