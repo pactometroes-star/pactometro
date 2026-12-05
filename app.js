@@ -122,7 +122,7 @@ let FAM = {};
 const rowToParty = (r, i) => ({ id: String(i), sig: r[0], nom: r[1], color: r[2], fam: r[3], votos: r[4], esc: r[5] });
 // Logos de los partidos: archivos enviados por el titular y preparados con scripts/logos.py ({id: [ancho, alto, transparente]}).
 // Solo se ponen cuando la candidatura es la marca de ese partido: las coaliciones con otro nombre se quedan con su color.
-const LOGOS = {"adelante-andalucia": [84, 84, true], "bng": [92, 84, true], "coalicion-canaria": [89, 84, true], "compromis": [89, 84, false], "democracia-ourensana": [111, 84, false], "eaj-pnv": [84, 84, true], "eh-bildu": [139, 84, false], "erc": [168, 43, false], "frente-amplio": [168, 58, true], "junts": [105, 84, true], "mas-madrid": [59, 84, true], "podemos": [84, 84, false], "pp": [120, 84, true], "psc": [84, 84, false], "psoe": [84, 84, false], "upn": [79, 84, true], "vox": [168, 81, true]};
+const LOGOS = {"adelante-andalucia": [84, 84, true], "alianca-catalana": [102, 84, true], "bng": [92, 84, true], "coalicion-canaria": [89, 84, true], "compromis": [89, 84, false], "comuns-sumar": [84, 84, false], "cup": [83, 84, true], "democracia-ourensana": [111, 84, false], "eaj-pnv": [84, 84, true], "eh-bildu": [139, 84, false], "erc": [168, 43, false], "frente-amplio": [168, 58, true], "junts": [105, 84, true], "mas-madrid": [59, 84, true], "podemos": [84, 84, false], "pp": [120, 84, true], "psc": [84, 84, false], "psoe": [84, 84, false], "upn": [79, 84, true], "vox": [168, 81, true]};
 const LOGO_SIG = {
   'PP': ['pp', 'pp'],
   'PSOE': ['psoe', 'psoe'], 'PSOE-A': ['psoe', 'psoe'], 'PSDEG-PSOE': ['psoe', 'psoe'], 'PSE-EE': ['psoe', 'psoe'], 'PSE-EE (PSOE)': ['psoe', 'psoe'],
@@ -140,6 +140,8 @@ const LOGO_SIG = {
   'CC': ['coalicion-canaria', 'cc'], 'CCA': ['coalicion-canaria', 'cc'], 'CC-PNC': ['coalicion-canaria', 'cc'], 'CCA-PNC': ['coalicion-canaria', 'cc'],
   'UPN': ['upn', 'upn'], 'UPN-PP': ['upn', 'upn'], 'UPNA': ['upn', 'upn'], 'UNION DEL PUEBLO NAVARRO': ['upn', 'upn'], 'UNIÓN DEL PUEBLO NAVARRO': ['upn', 'upn'],
   'PODEMOS': ['podemos', 'podemos'],
+  'COMUNS SUMAR': ['comuns-sumar', 'sumar'],
+  'ALIANÇA CATALANA': ['alianca-catalana', 'ac'], 'ALIANÇA.CAT': ['alianca-catalana', 'ac'],
 };
 // marcas con muchas variantes de siglas (sobre todo en las municipales): se reconocen por la familia y las siglas o el nombre oficial
 const MAYUS = s => String(s || '').trim().toUpperCase();
@@ -156,6 +158,9 @@ const LOGO_REGLAS = [
   // las de Acord Municipal son la marca municipal de ERC, con independientes de cada pueblo
   ['erc', (p, n) => p.fam === 'erc' && !/EUIA|ESQUERRA UNIDA|ICV|INICIATIVA PER CATALUNYA|CUP|PODEM|COMUNS|JUNTS|PSC/.test(n + ' ' + MAYUS(p.sig)) && /ESQUERRA REPUBLICANA DE CATALUNYA|ESQ\.? ?REP\.? ?DE CATALUNYA/.test(n)],
   ['junts', (p, n) => p.fam === 'junts' && /JUNTS PER CATALUNYA/.test(n)],
+  // CUP: la Candidatura d'Unitat Popular y sus listas con ese nombre (también CUP-Poble Actiu en el País Valencià); no las «Unidad Popular» de otros sitios
+  ['cup', (p, n) => p.fam === 'cup' && !/VERDS|EUIA|ICV|PODEM|COMUNS|ESQUERRA REPUBLICANA|UNIDAD|UNIDÁ|UNITARIA|INDEPENDIENTE|COALICI[OÓ]N/.test(n)
+    && (/CANDIDATURA D.{0,2}UNITAT POPULAR|(^|[^A-Z])C\.?U\.?P\.?([^A-Z]|$)/.test(n) || /(^|[^A-Z])CUP([^A-Z]|$)/.test(MAYUS(p.sig)))],
 ];
 // siglas que también usan listas locales: si sabemos el nombre de la candidatura, tiene que cuadrar con el partido
 const LOGO_NOM = {
