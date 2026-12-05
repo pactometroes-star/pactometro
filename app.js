@@ -122,7 +122,7 @@ let FAM = {};
 const rowToParty = (r, i) => ({ id: String(i), sig: r[0], nom: r[1], color: r[2], fam: r[3], votos: r[4], esc: r[5] });
 // Logos de los partidos: archivos enviados por el titular y preparados con scripts/logos.py ({id: [ancho, alto, transparente]}).
 // Solo se ponen cuando la candidatura es la marca de ese partido: las coaliciones con otro nombre se quedan con su color.
-const LOGOS = {"adelante-andalucia": [84, 84, true], "alianca-catalana": [102, 84, true], "bng": [92, 84, true], "coalicion-canaria": [89, 84, true], "compromis": [89, 84, false], "comuns-sumar": [84, 84, false], "cup": [83, 84, true], "democracia-ourensana": [111, 84, false], "eaj-pnv": [84, 84, true], "eh-bildu": [139, 84, false], "erc": [168, 43, false], "frente-amplio": [168, 58, true], "junts": [105, 84, true], "mas-madrid": [59, 84, true], "podemos": [84, 84, false], "pp": [120, 84, true], "psc": [84, 84, false], "psoe": [84, 84, false], "upn": [79, 84, true], "vox": [168, 81, true]};
+const LOGOS = {"adelante-andalucia": [84, 84, true], "ahi": [108, 84, true], "alianca-catalana": [102, 84, true], "asg": [72, 84, true], "bng": [92, 84, true], "coalicion-canaria": [89, 84, true], "compromis": [89, 84, false], "comuns-sumar": [84, 84, false], "cup": [83, 84, true], "democracia-ourensana": [111, 84, false], "eaj-pnv": [84, 84, true], "eh-bildu": [139, 84, false], "erc": [168, 43, false], "frente-amplio": [168, 58, true], "junts": [105, 84, true], "mas-madrid": [59, 84, true], "nueva-canarias": [84, 84, true], "podemos": [84, 84, false], "pp": [120, 84, true], "psc": [84, 84, false], "psoe": [84, 84, false], "upn": [79, 84, true], "vox": [168, 81, true]};
 const LOGO_SIG = {
   'PP': ['pp', 'pp'],
   'PSOE': ['psoe', 'psoe'], 'PSOE-A': ['psoe', 'psoe'], 'PSDEG-PSOE': ['psoe', 'psoe'], 'PSE-EE': ['psoe', 'psoe'], 'PSE-EE (PSOE)': ['psoe', 'psoe'],
@@ -141,6 +141,7 @@ const LOGO_SIG = {
   'UPN': ['upn', 'upn'], 'UPN-PP': ['upn', 'upn'], 'UPNA': ['upn', 'upn'], 'UNION DEL PUEBLO NAVARRO': ['upn', 'upn'], 'UNIÓN DEL PUEBLO NAVARRO': ['upn', 'upn'],
   'PODEMOS': ['podemos', 'podemos'],
   'COMUNS SUMAR': ['comuns-sumar', 'sumar'],
+  'ASG': ['asg', 'asg'], 'AHI': ['ahi', 'ahi'], 'A.H.I.': ['ahi', 'ahi'],
   'ALIANÇA CATALANA': ['alianca-catalana', 'ac'], 'ALIANÇA.CAT': ['alianca-catalana', 'ac'],
 };
 // marcas con muchas variantes de siglas (sobre todo en las municipales): se reconocen por la familia y las siglas o el nombre oficial
@@ -158,6 +159,9 @@ const LOGO_REGLAS = [
   // las de Acord Municipal son la marca municipal de ERC, con independientes de cada pueblo
   ['erc', (p, n) => p.fam === 'erc' && !/EUIA|ESQUERRA UNIDA|ICV|INICIATIVA PER CATALUNYA|CUP|PODEM|COMUNS|JUNTS|PSC/.test(n + ' ' + MAYUS(p.sig)) && /ESQUERRA REPUBLICANA DE CATALUNYA|ESQ\.? ?REP\.? ?DE CATALUNYA/.test(n)],
   ['junts', (p, n) => p.fam === 'junts' && /JUNTS PER CATALUNYA/.test(n)],
+  // Nueva Canarias y sus listas con ese nombre, también con partidos locales; no las coaliciones con CC, Podemos, IU, Sumar, CCN o el PSOE
+  ['nueva-canarias', (p, n) => p.fam === 'nc' && !/COALICI[OÓ]N CANARIA|PODEMOS|(^|[^A-Z])IU([^A-Z]|$)|SUMAR|CENTRO CANARIO|PSOE/.test(n)
+    && (/NUEVA\s?CANA/.test(n) || MAYUS(p.sig) === 'NCA' || !n && /(^|[^A-Z])NCA?([^A-Z]|$)/.test(MAYUS(p.sig)) && MAYUS(p.sig) !== 'NC')],   // sin nombre (mapa de alcaldes): «NC» a secas es Nuevo Castril
   // CUP: la Candidatura d'Unitat Popular y sus listas con ese nombre (también CUP-Poble Actiu en el País Valencià); no las «Unidad Popular» de otros sitios
   ['cup', (p, n) => p.fam === 'cup' && !/VERDS|EUIA|ICV|PODEM|COMUNS|ESQUERRA REPUBLICANA|UNIDAD|UNIDÁ|UNITARIA|INDEPENDIENTE|COALICI[OÓ]N/.test(n)
     && (/CANDIDATURA D.{0,2}UNITAT POPULAR|(^|[^A-Z])C\.?U\.?P\.?([^A-Z]|$)/.test(n) || /(^|[^A-Z])CUP([^A-Z]|$)/.test(MAYUS(p.sig)))],
@@ -168,6 +172,7 @@ const LOGO_NOM = {
   'upn': /NAVARR/,
   'AM': /ACORD|ESQUERRA|REPUBLICAN|(^|[^A-Z])ERC([^A-Z]|$)/,
   'JUNTS': /^(?!.*ECOPACIFISTA)/,
+  'asg': /GOMERA/, 'ahi': /HERRE/,   // «ASG» y «AHI» también son siglas de listas de otros sitios
 };
 function logoDe(p){
   if (!p || !p.sig) return null;
