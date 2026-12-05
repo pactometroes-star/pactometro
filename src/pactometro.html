@@ -2190,12 +2190,14 @@ function presidenciaHTML(g, etiqueta = 'Presidencia actual'){
     + (g.nota ? `<p class="presi-gob">${esc(g.nota)}</p>` : '') + '</div></div>';
 }
 // En una elección anterior: quién salió elegido tras ella (gobiernos.json, el primer presidente de la legislatura). En Ceuta y Melilla, hasta 1995, el alcalde.
-const presidenciaTrasHTML = (x, id, f) => {
+const presidenciaTrasHTML = (x, id, f, rep) => {   // rep: [fecha, presidente] de la elección siguiente, si fue una repetición
   if (!x) return '';
   const et = (id === 'ceuta' || id === 'melilla') && f < '1995' ? 'Alcaldía tras estas elecciones' : 'Presidencia tras estas elecciones';
-  // sin investidura (Madrid, mayo de 2003): solo la nota
-  return x[0] ? presidenciaHTML({presidente: x[0], partido: x[1], fam: x[2], nota: x[3]}, et)
-    : x[3] ? `<div class="presi"><div class="presi-txt"><span class="presi-et">${et}</span><p class="presi-gob">${esc(x[3])}</p></div></div>` : '';
+  if (x[0]) return presidenciaHTML({presidente: x[0], partido: x[1], fam: x[2], nota: x[3]}, et);
+  // sin investidura (Madrid, mayo de 2003): la nota y quién salió de la repetición
+  const r = rep && rep[1] && rep[1][0] && +rep[0].slice(0, 4) - +f.slice(0, 4) <= 1
+    ? `<p class="presi-gob"><a href="#auto-${id}.${rep[0]}">Presidencia tras la repetición del ${fecha(rep[0])}</a>: <b>${esc(rep[1][0])}</b> (${esc(rep[1][1])})</p>` : '';
+  return x[3] || r ? `<div class="presi"><div class="presi-txt"><span class="presi-et">${et}</span>${x[3] ? `<p class="presi-gob">${esc(x[3])}</p>` : ''}${r}</div></div>` : '';
 };
 async function viewAutonomias(){
   const A = await load('autonomicas.json');
@@ -2222,11 +2224,12 @@ async function viewAutonomia(id, fechaSel){
   const rc = recuentoDe(e), validos = validosDe(e.r, rc);
   // the map shows parliaments as they stood after each round of May elections: the first one this election is part of
   const siguiente = els[els.indexOf(e) + 1];
+  const GE = GB && GB[id] && GB[id].e;   // presidentes tras cada elección
   const corteMapa = AUTONOMICAS_CORTE.slice().reverse().find(y => `${y}-07-01` > e.fecha && (!siguiente || siguiente.fecha >= `${y}-07-01`));
   setTitle(a.n);
   app.innerHTML = `<div class="page-head"><span class="eyebrow">${esc(a.camara)}, ${e.escanos} escaños</span><h1>${esc(a.n)}</h1>
     <div class="row">${badge(e.fuente)}<span class="small muted">Elecciones del ${fecha(e.fecha)}</span></div>
-    ${ultima ? presidenciaHTML(a.gobierno) : presidenciaTrasHTML(GB && GB[id] && GB[id].e && GB[id].e[e.fecha], id, e.fecha)}
+    ${ultima ? presidenciaHTML(a.gobierno) : presidenciaTrasHTML(GE && GE[e.fecha], id, e.fecha, siguiente && [siguiente.fecha, GE && GE[siguiente.fecha]])}
     ${a.nota ? `<p class="small muted">${esc(a.nota)}</p>` : ''}</div>
     ${anosNav(els.slice().reverse().map(x => ({href: `#auto-${id}.${x.fecha}`, txt: anoEleccion(x.fecha, els.map(z => z.fecha)), actual: x === e})), 'Elecciones al ' + a.camara)}
     ${enlacesPag([cmpLink(`auto:${id}:${e.fecha}`), a.ccaa && (ultima || corteMapa) ? `<a href="/mapa/?nivel=comunidades&id=${a.ccaa}${ultima ? '' : '&eleccion=' + corteMapa}">Ver en el mapa</a>` : '', '<a href="#autonomias">Todas las autonomías</a>'])}
