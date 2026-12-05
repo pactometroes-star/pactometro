@@ -1057,7 +1057,7 @@ const LOGO_SIG = {
   'BNG': ['bng', 'bng'],
   'EAJ-PNV': ['eaj-pnv', 'pnv'], 'PNV': ['eaj-pnv', 'pnv'],
   'CC': ['coalicion-canaria', 'cc'], 'CCA': ['coalicion-canaria', 'cc'], 'CC-PNC': ['coalicion-canaria', 'cc'], 'CCA-PNC': ['coalicion-canaria', 'cc'],
-  'UPN': ['upn', 'upn'], 'UPN-PP': ['upn', 'upn'],
+  'UPN': ['upn', 'upn'], 'UPN-PP': ['upn', 'upn'], 'UPNA': ['upn', 'upn'], 'UNION DEL PUEBLO NAVARRO': ['upn', 'upn'], 'UNIÓN DEL PUEBLO NAVARRO': ['upn', 'upn'],
   'PODEMOS': ['podemos', 'podemos'],
 };
 // marcas con muchas variantes de siglas (sobre todo en las municipales): se reconocen por la familia y las siglas o el nombre oficial
@@ -1068,6 +1068,7 @@ const LOGO_REGLAS = [
   ['psc', (p, n) => p.fam === 'psoe' && !/CANARI/.test(n) && (/(^|[^A-Z])PSC([^A-Z]|$)/.test(MAYUS(p.sig)) || /^PSC(PMC|PSOE)/.test(MAYUS(p.sig)) || /SOCIALISTES DE CATAL/.test(n) || (MAYUS(p.sig) === 'CP' && (!n || /PROGR|SOCIALIST|(^|[^A-Z])CP$/.test(n))))],
   ['mas-madrid', (p, n) => p.fam === 'mm' && (/^M[AÁ]S\s+MADRID/.test(n) || /^M[AÁ]S MADRID$/.test(MAYUS(p.sig)))],
   ['democracia-ourensana', (p, n) => MAYUS(p.sig) === 'DO' && /OURENSANA/.test(n)],
+  ['adelante-andalucia', (p, n) => p.fam === 'aa' && MAYUS(p.sig) === 'AA' && /ADELANTE ANDALUC/.test(n)],   // «AA» lo usan muchas listas locales
   // coaliciones con otros partidos o con independientes: sin logo, porque el de un solo partido no las representa
   ['psoe', (p, n) => p.fam === 'psoe' && !/HIST[OÓ]RIC/.test(n) && !COALICION.test(n) && !COALICION.test(MAYUS(p.sig)) && /SOCIALISTA OBRERO ESPA|SOCIALISTA DE EUS[KZ]ADI|SOCIALISTAS? DE GALICIA|(^|[^A-Z])P\.?S\.?O\.?E\.?([^A-Z]|$)/.test(n)],
   ['pp', (p, n) => p.fam === 'pp' && !COALICION.test(n) && !COALICION.test(MAYUS(p.sig)) && /^PARTIDO POPULAR([^A-Z]|$)/.test(n)],
