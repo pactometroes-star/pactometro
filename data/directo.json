@@ -2,7 +2,7 @@
  "actualizado": "2026-11-30T03:23:00Z",
  "escrutado": 99.99,
  "participacion": 79.52,
- "fuente": "Ministerio del Interior: resultados provisionales (informe del 30-11-2026, 99,99 % escrutado)",
+ "fuente": "Ministerio del Interior: resultados provisionales (informe del 30-11-2026, 99,99 % escrutado); escaños de A Coruña con el voto CERA ya contado",
  "oficial": true,
  "votantes": 28593848,
  "blancos": 359232,
@@ -19,7 +19,7 @@
   {
    "sig": "PSOE",
    "nom": "Partido Socialista Obrero Español",
-   "esc": 116,
+   "esc": 117,
    "votos": 8168941,
    "color": "#e1001a"
   },
@@ -73,18 +73,18 @@
    "color": "#f08a00"
   },
   {
-   "sig": "BNG",
-   "nom": "Bloque Nacionalista Galego",
-   "esc": 3,
-   "votos": 287072,
-   "color": "#7fc6e8"
-  },
-  {
    "sig": "EAJ-PNV",
    "nom": "Eusko Alderdi Jeltzalea-Partido Nacionalista Vasco",
    "esc": 3,
    "votos": 257067,
    "color": "#1d6b39"
+  },
+  {
+   "sig": "BNG",
+   "nom": "Bloque Nacionalista Galego",
+   "esc": 2,
+   "votos": 287072,
+   "color": "#7fc6e8"
   },
   {
    "sig": "CC",
@@ -413,5 +413,6 @@
     "Podemos": 0
    }
   }
- ]
+ ],
+ "nota_cera": "En A Coruña ya se ha contado el voto de los residentes en el extranjero (CERA): el 4 de diciembre, el último escaño pasó del BNG al PSdeG-PSOE, a falta de la proclamación oficial de los electos. Los escaños de esta página ya lo reflejan; los votos, todavía no."
 }
