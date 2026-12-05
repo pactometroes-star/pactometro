@@ -408,6 +408,7 @@ class Generador:
         cuando = lambda i, f: 'Sin fecha fija' if not i else fecha(i) + (f' – {fecha(f)}' if f else '')
         cal = '<ol class="enlaces">' + ''.join(f'<li><b>{cuando(i, f)}</b>: {esc(q)}. {esc(d)}</li>' for i, f, q, d in self.CAL) + '</ol>'
         res = seccion('Resultado', tabla([r for r in rows26 if r[5]], N, e26['votantes'] - e26['nulos'], caption='Resultado de las elecciones generales del 29-N')
+                      + (f'<p class="small muted">{esc(R["nota_cera"])}</p>' if R and R.get('nota_cera') else '')
                       + enlaces([('Votos, participación, escaños más ajustados, comunidades y Senado', '/29n/resultados/', ''),
                                  ('El nuevo Congreso en el pactómetro: qué pactos suman 176', '/congreso/', '')]),
                       f"Resultados provisionales del Ministerio del Interior ({pct_escr(R['totalizado'])} escrutado)." if R else '', 'sec-resultado')
@@ -429,7 +430,9 @@ class Generador:
             res_c = resumen_corto(rows26, N, 20)
             cont = (migas_html([('Inicio', '/'), ('Elecciones 29-N', '/29n/'), ('Resultados', '/29n/resultados/')])
                     + cabecera('Elecciones generales del 29 de noviembre de 2026: resultados provisionales del Ministerio del Interior', 'Resultados de las elecciones generales del 29-N',
-                               f"Con el {pct_escr(R['totalizado'])} escrutado: {esc(res_c)}. Participación del {pct(R['espana']['part'])}. {frase_pactos(rows26, 350, N)}")
+                               f"Con el {pct_escr(R['totalizado'])} escrutado"
+                               + (f" y el voto CERA de {lista_y([R['provincias'][c]['n'] for c in R['cera']])} ya contado" if R.get('cera') else '')
+                               + f": {esc(res_c)}. Participación del {pct(R['espana']['part'])}. {frase_pactos(rows26, 350, N)}")
                     + self.analisis_29n())
             out.append(self.pagina('/29n/resultados/', 'directo', 'Resultados de las elecciones generales del 29-N: escaños, votos y participación · pactómetro.es',
                                    f"Resultados de las elecciones generales del 29 de noviembre de 2026: {res_c}. Participación del {pct(R['espana']['part'])}. "
@@ -473,14 +476,20 @@ class Generador:
         tvot = ('<div class="tablewrap"><table class="data"><caption class="vh">Votos y escaños en el Congreso el 29-N</caption><thead><tr><th>Candidatura</th><th class="n">Votos</th>'
                 '<th class="n">%</th><th class="n">Escaños</th><th class="n">Cambio desde 2023</th></tr></thead><tbody>' + trs + '</tbody></table></div>'
                 '<p class="small muted">El cambio compara con la misma familia política en 2023: Frente Amplio con Sumar (que en 2023 incluía a Compromís, Podemos y otros), '
-                'UPN-PP con UPN. Porcentajes sobre los votos válidos, incluidos los votos en blanco.</p>')
+                'UPN-PP con UPN. Porcentajes sobre los votos válidos, incluidos los votos en blanco.</p>'
+                + (f'<p class="small muted">{esc(A["nota_cera"])}</p>' if A.get('nota_cera') else ''))
         part = (f"<p>Votaron <b>{fmt(E['votantes'])}</b> de los {fmt(E['censo'])} electores residentes en España: una participación del <b>{pct(E['part'])}</b>, "
                 f"{pct(E['part'] - E['part23']).replace(' %', '')} puntos más que el 23-J de 2023 ({pct(E['part23'])}). Hubo {fmt(E['blancos'])} votos en blanco ({pct(100 * E['blancos'] / E['validos'])}) "
                 f"y {fmt(E['nulos'])} nulos ({pct(100 * E['nulos'] / E['votantes'])}).</p>"
                 '<p class="small muted">El 23-J incluye el voto de los residentes en el extranjero (CERA); el resultado provisional del 29-N todavía no.</p>')
         aj = sorted((v for v in A['provincias'].items() if v[1].get('ultimo') and v[1]['escanos'] > 1), key=lambda kv: kv[1]['ultimo'][2])[:12]
-        ajus = '<ol class="enlaces">' + ''.join(f'<li><a href="{self.url_prov(c)}">{esc(v["n"])}</a>: el último escaño fue para <b>{esc(N.sig(v["ultimo"][0]))}</b>; '
-                                                f'a {esc(N.sig(v["ultimo"][1]))} le faltaron <b>{fmt(v["ultimo"][2])} votos</b>.</li>' for c, v in aj) + '</ol>'
+        def ajustado(v):
+            k = v.get('cera')
+            if k:   # el voto CERA cambió el último escaño
+                return (f'el voto CERA, contado el {fecha(k["fecha"]).rsplit(" de ", 1)[0]}, dio el último escaño a <b>{esc(N.sig(k["ahora"]))}</b>; '
+                        f'en el escrutinio provisional era de {esc(N.sig(k["antes"]))}' + (f', por <b>{fmt(k["margen"])} votos</b>' if k.get('margen') else '') + '.')
+            return f'el último escaño fue para <b>{esc(N.sig(v["ultimo"][0]))}</b>; a {esc(N.sig(v["ultimo"][1]))} le faltaron <b>{fmt(v["ultimo"][2])} votos</b>.'
+        ajus = '<ol class="enlaces">' + ''.join(f'<li><a href="{self.url_prov(c)}">{esc(v["n"])}</a>: {ajustado(v)}</li>' for c, v in aj) + '</ol>'
         filas = []
         for c in A['ccaa']:
             top = sorted((r for r in c['r'] if r[3]), key=lambda r: (-r[3], -r[2]))
@@ -602,8 +611,12 @@ class Generador:
             if pv26:
                 val26 = (pv26['votantes'] - pv26['nulos']) if pv26.get('votantes') and pv26.get('nulos') is not None else None
                 u = pv26.get('ultimo')
-                ult26 = (f'<p>El último de los {esc26} escaños fue para <b>{esc(N.sig(u[0]))}</b>. A <b>{esc(N.sig(u[1]))}</b> le faltaron <b>{fmt(u[2])} votos</b> '
-                         f'para quitárselo.</p>') if u and esc26 > 1 else ''
+                kc = pv26.get('cera')
+                ult26 = ((f'<p>El último de los {esc26} escaños es para <b>{esc(N.sig(kc["ahora"]))}</b> desde que se contó el voto de los residentes en el extranjero (CERA), '
+                          f'el {fecha(kc["fecha"]).rsplit(" de ", 1)[0]}. En el escrutinio provisional había sido para <b>{esc(N.sig(kc["antes"]))}</b>'
+                          + (f', por <b>{fmt(kc["margen"])} votos</b>' if kc.get('margen') else '') + '.</p>') if kc else
+                         (f'<p>El último de los {esc26} escaños fue para <b>{esc(N.sig(u[0]))}</b>. A <b>{esc(N.sig(u[1]))}</b> le faltaron <b>{fmt(u[2])} votos</b> '
+                          f'para quitárselo.</p>') if u and esc26 > 1 else '')
                 f23 = {}
                 for r in rows: f23[r[3]] = f23.get(r[3], 0) + r[5]
                 f26 = {}
@@ -618,7 +631,9 @@ class Generador:
                 if pv26.get('blancos') is not None: pie.append(f"{fmt(pv26['blancos'])} votos en blanco y {fmt(pv26['nulos'])} nulos")
                 s29 = seccion(f'Resultado del 29-N en {nombre}', tabla(rows26, N, val26, caption=f'Elecciones generales del 29 de noviembre de 2026 en {nombre}') + cmp + ult26
                               + (f'<p class="small muted">{"; ".join(pie)[:1].upper() + "; ".join(pie)[1:]}. Resultados provisionales del Ministerio del Interior (100 % escrutado en la provincia), '
-                                 'sin el voto de los residentes en el extranjero, que se suma en el escrutinio general.</p>' if pie else ''),
+                                 + ('sin el voto de los residentes en el extranjero; los escaños ya lo tienen en cuenta, porque en la provincia se contó el '
+                                    f'{fecha(kc["fecha"]).rsplit(" de ", 1)[0]}, en el escrutinio general.</p>' if kc else
+                                    'sin el voto de los residentes en el extranjero, que se suma en el escrutinio general.</p>') if pie else ''),
                               'Votos y diputados de cada candidatura en la provincia.', 'sec-29n')
                 lede = (f"El 29 de noviembre de 2026 la provincia de {esc(nombre)} eligió <b>{esc26} {'diputado' if esc26 == 1 else 'diputados'}</b> al Congreso: "
                         f"{esc(resumen_corto(rows26, N))}." + (f" La participación fue del {pct(an['part'])}, frente al {pct(an['part23'])} de 2023." if an.get('part') and an.get('part23') else ''))
