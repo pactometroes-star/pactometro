@@ -122,7 +122,7 @@ let FAM = {};
 const rowToParty = (r, i) => ({ id: String(i), sig: r[0], nom: r[1], color: r[2], fam: r[3], votos: r[4], esc: r[5] });
 // Logos de los partidos: archivos enviados por el titular y preparados con scripts/logos.py ({id: [ancho, alto, transparente]}).
 // Solo se ponen cuando la candidatura es la marca de ese partido: las coaliciones con otro nombre se quedan con su color.
-const LOGOS = {"adelante-andalucia": [84, 84, true], "ahi": [108, 84, true], "alianca-catalana": [102, 84, true], "asg": [72, 84, true], "bng": [92, 84, true], "coalicion-canaria": [89, 84, true], "compromis": [89, 84, false], "comuns-sumar": [84, 84, false], "cup": [83, 84, true], "democracia-ourensana": [111, 84, false], "eaj-pnv": [84, 84, true], "eh-bildu": [139, 84, false], "erc": [168, 43, false], "frente-amplio": [168, 58, true], "junts": [105, 84, true], "mas-madrid": [59, 84, true], "nueva-canarias": [84, 84, true], "podemos": [84, 84, false], "pp": [120, 84, true], "psc": [84, 84, false], "psoe": [84, 84, false], "upn": [79, 84, true], "vox": [168, 81, true]};
+const LOGOS = {"adelante-andalucia": [84, 84, true], "ahi": [108, 84, true], "alianca-catalana": [102, 84, true], "asg": [72, 84, true], "bng": [92, 84, true], "celanova-decide": [79, 84, true], "coalicion-canaria": [89, 84, true], "compostela-aberta": [60, 84, false], "compromis": [89, 84, false], "comuns-sumar": [84, 84, false], "cup": [83, 84, true], "democracia-ourensana": [111, 84, false], "eaj-pnv": [84, 84, true], "eh-bildu": [139, 84, false], "erc": [168, 43, false], "frente-amplio": [168, 58, true], "junts": [105, 84, true], "mas-madrid": [59, 84, true], "nueva-canarias": [84, 84, true], "podemos": [84, 84, false], "pp": [120, 84, true], "psc": [84, 84, false], "psoe": [84, 84, false], "upn": [79, 84, true], "vox": [168, 81, true]};
 const LOGO_SIG = {
   'PP': ['pp', 'pp'],
   'PSOE': ['psoe', 'psoe'], 'PSOE-A': ['psoe', 'psoe'], 'PSDEG-PSOE': ['psoe', 'psoe'], 'PSE-EE': ['psoe', 'psoe'], 'PSE-EE (PSOE)': ['psoe', 'psoe'],
@@ -162,6 +162,9 @@ const LOGO_REGLAS = [
   // Nueva Canarias y sus listas con ese nombre, también con partidos locales; no las coaliciones con CC, Podemos, IU, Sumar, CCN o el PSOE
   ['nueva-canarias', (p, n) => p.fam === 'nc' && !/COALICI[OÓ]N CANARIA|PODEMOS|(^|[^A-Z])IU([^A-Z]|$)|SUMAR|CENTRO CANARIO|PSOE/.test(n)
     && (/NUEVA\s?CANA/.test(n) || MAYUS(p.sig) === 'NCA' || !n && /(^|[^A-Z])NCA?([^A-Z]|$)/.test(MAYUS(p.sig)) && MAYUS(p.sig) !== 'NC')],   // sin nombre (mapa de alcaldes): «NC» a secas es Nuevo Castril
+  // listas locales con logo: por el nombre, que sus siglas («CD», «CA») las usan muchas otras
+  ['celanova-decide', (p, n) => /CELANOVA DECIDE/.test(n)],
+  ['compostela-aberta', (p, n) => /COMPOSTELA ABERTA/.test(n) || MAYUS(p.sig) === 'COMPOSTELA ABERTA'],
   // CUP: la Candidatura d'Unitat Popular y sus listas con ese nombre (también CUP-Poble Actiu en el País Valencià); no las «Unidad Popular» de otros sitios
   ['cup', (p, n) => p.fam === 'cup' && !/VERDS|EUIA|ICV|PODEM|COMUNS|ESQUERRA REPUBLICANA|UNIDAD|UNIDÁ|UNITARIA|INDEPENDIENTE|COALICI[OÓ]N/.test(n)
     && (/CANDIDATURA D.{0,2}UNITAT POPULAR|(^|[^A-Z])C\.?U\.?P\.?([^A-Z]|$)/.test(n) || /(^|[^A-Z])CUP([^A-Z]|$)/.test(MAYUS(p.sig)))],
@@ -2220,7 +2223,7 @@ async function viewEncuesta(prueba){
 
 /* ================================================================ vista: aviso legal, privacidad y cookies */
 const LEGAL_FECHA = '22 de octubre de 2026';          // last change of the legal texts
-const ACTUALIZADO = '5 de diciembre de 2026', ACTUALIZADO_ISO = '2026-12-05';   // date of the last publication, set by scripts/build_dist.py
+const ACTUALIZADO = '6 de diciembre de 2026', ACTUALIZADO_ISO = '2026-12-06';   // date of the last publication, set by scripts/build_dist.py
 const LINKEDIN = 'https://www.linkedin.com/in/javier-pereiro-p%C3%A9rez-159763213/';
 const LEGAL_PAGS = [['aviso-legal', 'Aviso legal', 'Aviso legal'], ['privacidad', 'Privacidad', 'Política de privacidad'], ['cookies', 'Cookies', 'Política de cookies']];
 // What the site keeps in the browser (localStorage). Keep in sync with every store.set() in this file.
