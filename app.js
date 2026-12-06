@@ -122,7 +122,7 @@ let FAM = {};
 const rowToParty = (r, i) => ({ id: String(i), sig: r[0], nom: r[1], color: r[2], fam: r[3], votos: r[4], esc: r[5] });
 // Logos de los partidos: archivos enviados por el titular y preparados con scripts/logos.py ({id: [ancho, alto, transparente]}).
 // Solo se ponen cuando la candidatura es la marca de ese partido: las coaliciones con otro nombre se quedan con su color.
-const LOGOS = {"adelante-andalucia": [84, 84, true], "ahi": [108, 84, true], "alianca-catalana": [102, 84, true], "asg": [72, 84, true], "bng": [92, 84, true], "celanova-decide": [79, 84, true], "coalicion-canaria": [89, 84, true], "compostela-aberta": [60, 84, false], "compromis": [89, 84, false], "comuns-sumar": [84, 84, false], "cup": [83, 84, true], "democracia-ourensana": [111, 84, false], "eaj-pnv": [84, 84, true], "eh-bildu": [139, 84, false], "erc": [168, 43, false], "frente-amplio": [168, 58, true], "junts": [105, 84, true], "mas-madrid": [59, 84, true], "nueva-canarias": [84, 84, true], "podemos": [84, 84, false], "pp": [120, 84, true], "psc": [84, 84, false], "psoe": [84, 84, false], "upn": [79, 84, true], "vox": [168, 81, true]};
+const LOGOS = {"adelante-andalucia": [84, 84, true], "ahi": [108, 84, true], "alianca-catalana": [102, 84, true], "alianza-popular": [168, 81, true], "andalucia-por-si": [99, 84, false], "asg": [72, 84, true], "bng": [92, 84, true], "celanova-decide": [79, 84, true], "ciudadanos": [99, 84, true], "coalicion-canaria": [89, 84, true], "compostela-aberta": [60, 84, false], "compromis": [89, 84, false], "comuns-sumar": [84, 84, false], "cup": [83, 84, true], "democracia-ourensana": [111, 84, false], "eaj-pnv": [84, 84, true], "eh-bildu": [139, 84, false], "erc": [168, 43, false], "frente-amplio": [168, 58, true], "iu-andalucia": [79, 84, true], "junts": [105, 84, true], "mas-madrid": [59, 84, true], "nueva-canarias": [84, 84, true], "partido-andalucista": [88, 84, true], "podemos": [84, 84, false], "por-andalucia": [168, 82, true], "pp": [120, 84, true], "psc": [84, 84, false], "psoe": [84, 84, false], "ucd": [87, 84, true], "upn": [79, 84, true], "vox": [168, 81, true]};
 const LOGO_SIG = {
   'PP': ['pp', 'pp'],
   'PSOE': ['psoe', 'psoe'], 'PSOE-A': ['psoe', 'psoe'], 'PSDEG-PSOE': ['psoe', 'psoe'], 'PSE-EE': ['psoe', 'psoe'], 'PSE-EE (PSOE)': ['psoe', 'psoe'],
@@ -143,10 +143,14 @@ const LOGO_SIG = {
   'COMUNS SUMAR': ['comuns-sumar', 'sumar'],
   'ASG': ['asg', 'asg'], 'AHI': ['ahi', 'ahi'], 'A.H.I.': ['ahi', 'ahi'],
   'ALIANÇA CATALANA': ['alianca-catalana', 'ac'], 'ALIANÇA.CAT': ['alianca-catalana', 'ac'],
+  'POR ANDALUCÍA': ['por-andalucia', 'iu'], 'POR ANDALUCIA': ['por-andalucia', 'iu'],
+  'UCD': ['ucd', 'ucd'], 'AP': ['alianza-popular', 'pp'],
 };
 // marcas con muchas variantes de siglas (sobre todo en las municipales): se reconocen por la familia y las siglas o el nombre oficial
 const MAYUS = s => String(s || '').trim().toUpperCase();
 const COALICION = /COALICI|[,+]|IZQUIERDA UNIDA|(^|[^A-Z])I\.?U\.?([^A-Z]|$)|UNIDA|INDEP|PROGRES|ENTESA|PSM|EUIB|EUIA|ICV|CUP|VERDS|VERDES|PODEM|ESQUERRA|(^|[^A-ZÀ-Ü])M[ÉE]S([^A-ZÀ-Ü]|$)|ALTERNATIVA|AGRUPACI|VECINOS|VEÏNS/;
+const LOGO_PROV_AND = ['04', '11', '14', '18', '21', '23', '29', '41'];   // provincias andaluzas (para «IU» sin nombre en el mapa de alcaldes)
+const IU_AND_SIG = /^I\.?U\.?[ .,-]*(L\.?V\.?[ .,-]*)?C\.?P?\.?A\.?([ -]|$)|^IUVCA|ANDALUC/;   // IU-CA, IULV-CA, IU.LV.CPA, IU Andalucía…
 const LOGO_REGLAS = [
   // en Canarias «PSC-PSOE» es el Partido Socialista Canario; «CP» a secas solo si es la Candidatura de Progrés
   ['psc', (p, n) => p.fam === 'psoe' && !/CANARI/.test(n) && (/(^|[^A-Z])PSC([^A-Z]|$)/.test(MAYUS(p.sig)) || /^PSC(PMC|PSOE)/.test(MAYUS(p.sig)) || /SOCIALISTES DE CATAL/.test(n) || (MAYUS(p.sig) === 'CP' && (!n || /PROGR|SOCIALIST|(^|[^A-Z])CP$/.test(n))))],
@@ -168,6 +172,18 @@ const LOGO_REGLAS = [
   // CUP: la Candidatura d'Unitat Popular y sus listas con ese nombre (también CUP-Poble Actiu en el País Valencià); no las «Unidad Popular» de otros sitios
   ['cup', (p, n) => p.fam === 'cup' && !/VERDS|EUIA|ICV|PODEM|COMUNS|ESQUERRA REPUBLICANA|UNIDAD|UNIDÁ|UNITARIA|INDEPENDIENTE|COALICI[OÓ]N/.test(n)
     && (/CANDIDATURA D.{0,2}UNITAT POPULAR|(^|[^A-Z])C\.?U\.?P\.?([^A-Z]|$)/.test(n) || /(^|[^A-Z])CUP([^A-Z]|$)/.test(MAYUS(p.sig)))],
+  // Ciudadanos: Cs, C's o CS con el nombre del partido (familia() ya manda a las listas locales con esas siglas a su sitio)
+  ['ciudadanos', (p, n) => p.fam === 'cs' && /^C\s*[´'’`]?\s*S$/.test(MAYUS(p.sig)) && (!n || /CIUDADAN|CIUTADAN/.test(n))],
+  // IU en Andalucía (IU-CA, IULV-CA, IU Andalucía, «IU para la gente»): por el nombre o las siglas; sin nombre (mapa de alcaldes),
+  // «IU» a secas solo en una provincia andaluza. No las coaliciones con otros (Con Andalucía, Adelante, Equo…)
+  ['iu-andalucia', (p, n) => p.fam === 'iu' && !/CON ANDALUC|PODEM|ADELANTE|EQUO|CONFLUENCIA|M[AÁ]S PA[IÍ]S|\+|COALICI/.test(n + ' ' + MAYUS(p.sig))
+    && (n ? /^(PARTIDO )?(IZQUIERDA UNIDA|IU)([^A-Z]|$)/.test(n) && (/ANDALU|PARA LA GENTE|CONVOCATORIA POR AND/.test(n) || IU_AND_SIG.test(MAYUS(p.sig)))
+      : IU_AND_SIG.test(MAYUS(p.sig)) || LOGO_PROV_AND.includes(p.prov) && /^(IU|PARA LA GENTE|PG)$/.test(MAYUS(p.sig)))],
+  // Partido Andalucista (también PA-Espacio Plural Andaluz); no el PSA de 1979-1983 ni las coaliciones con el PSA u otros
+  ['partido-andalucista', (p, n) => p.fam === 'pa' && !/^P\.?S\.?A/.test(MAYUS(p.sig)) && !/\+|SOCIALISTA|COMPROMISO|COALICI|INDEPENDIENT/.test(n)
+    && (n ? /PARTIDO ANDALUCISTA/.test(n) : /^(PA|EP-AND|PA-EP)([^A-Z]|$)/.test(MAYUS(p.sig)))],
+  // Andalucía por Sí, también dentro de Unión Andalucista; no las otras listas de esa coalición
+  ['andalucia-por-si', (p, n) => /ANDALUC[IÍ]A POR S[IÍ]/.test(n) || /^AXS[IÍ]$|^ANDALUC[IÍ]A POR S[IÍ]$/.test(MAYUS(p.sig))],
 ];
 // siglas que también usan listas locales: si sabemos el nombre de la candidatura, tiene que cuadrar con el partido
 const LOGO_NOM = {
@@ -176,6 +192,7 @@ const LOGO_NOM = {
   'AM': /ACORD|ESQUERRA|REPUBLICAN|(^|[^A-Z])ERC([^A-Z]|$)/,
   'JUNTS': /^(?!.*ECOPACIFISTA)/,
   'asg': /GOMERA/, 'ahi': /HERRE/,   // «ASG» y «AHI» también son siglas de listas de otros sitios
+  'ucd': /^(?!.*INDEPEND).*UNI[OÓ]N (DE )?CENTRO D/, 'alianza-popular': /ALIANZA POPULAR/,
 };
 function logoDe(p){
   if (!p || !p.sig) return null;
@@ -3013,6 +3030,8 @@ async function mapaAyuntamientos(k){
     if (!r.fam) return mapaFicha(r, {...base, vacio: r.nota || `No hay resultados de ${r.n} en las municipales de ${k}.`, enlaces: [todas]});
     const P = await load('mun/' + r.prov + '.json'), mm = P.m[r.id], rec = mm && own(mm.e, k);
     if (!rec) return mapaFicha(r, {...base, enlaces: [todas]});
+    // el registro de alcaldes solo trae las siglas: con el nombre de la candidatura de ese año se reconoce su logo (Celanova Decide, Andalucía por Sí…)
+    if (r.gob && !r.nom && Array.isArray(rec[6])){ const c = rec[6].map(([ci]) => P.c[ci]).find(c => c && c[3] === r.fam && (c[0] === r.sig || niceSig(c[0]) === r.sig)); if (c) r.nom = c[1]; }
     const ult = Object.keys(mm.e).sort().pop();
     const f = {...r, rows: ordenarFilas(rec[6].map(([ci, v, s]) => { const c = P.c[ci]; return [c[0], c[1], c[2], c[3], v, s]; })), total: rec[1]};
     const abierto = rec[0] === 'C' || rec[1] < 2;
