@@ -7,7 +7,9 @@ Escribe <salida_dir>/PP.json por provincia: {"p", "l": [[etiqueta, familia]], "m
 """
 import json, os, re, sys, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nombres import limpiar, ordenar, candidatos_giro, propio, clave, corpus, mejor_forma, diccionario_tildes, poner_tildes, frecuencias_nombre, orden_sin_coma, rotar, fijar_frecuencias, unificar, tokens_cmp
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from partidos import familia
+from nombres import misma_persona, limpiar, ordenar, candidatos_giro, propio, clave, corpus, mejor_forma, diccionario_tildes, poner_tildes, frecuencias_nombre, orden_sin_coma, rotar, fijar_frecuencias, unificar, tokens_cmp
 
 DATA = '/home/claude/site/data'
 LOCAL = 'local'
@@ -45,6 +47,27 @@ EXTINGUIDOS = {
 SIN_PARTIDO = {'Otros', 'No adscrito', 'Coalición electoral', 'Comisión gestora', 'No consta'}   # no dicen qué lista era
 
 
+def _sig(s):
+    import unicodedata
+    s = unicodedata.normalize('NFD', str(s).upper())
+    return re.sub(r'[^A-Z0-9]', '', ''.join(c for c in s if unicodedata.category(c) != 'Mn'))
+
+
+def candidatura(sig, MUN, ine, mandato):
+    """Mandato en curso: la candidatura de esas municipales con las mismas siglas (sin puntos, espacios ni guiones),
+    primero en el municipio y, si no, en la provincia si solo hay una. Devuelve la fila de MUN['c'] o None."""
+    k = _sig(sig)
+    if not k: return None
+    m = MUN['m'].get(ine); rec = m and m['e'].get(str(mandato))
+    if rec and rec[6]:
+        hits = sorted((r for r in rec[6] if _sig(MUN['c'][r[0]][0]) == k), key=lambda r: -r[2])
+        # las siglas largas están cortadas a 50 caracteres en los resultados: vale si son el principio de la etiqueta
+        hits = hits or sorted((r for r in rec[6] if len(MUN['c'][r[0]][0]) >= 48 and k.startswith(_sig(MUN['c'][r[0]][0]))), key=lambda r: -r[2])
+        if hits: return MUN['c'][hits[0][0]]
+    hits = [c for c in MUN['c'] if _sig(c[0]) == k]
+    return hits[0] if len({(c[0], c[3]) for c in hits}) == 1 else None
+
+
 def etiqueta(l):
     l = ' '.join(l.split())
     return LISTAS.get(l, (l, LOCAL))
@@ -65,13 +88,15 @@ def mas_votada(lab, fam, rec, cands, sigla=None):
     return None
 
 
-def main(casados, salida):
-    fr = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'listas_resueltas.json')
-    global RES
-    RES = json.load(open(fr)) if os.path.exists(fr) else {}
-    A = json.load(open(casados))
-    for x in A:
-        if not x['ine'] and x['ine6'][:5] in EXTINGUIDOS: x['ine'] = x['ine6'][:5]
+# erratas de un registro que la unificación de grafías extendió a otros mandatos de la misma persona
+CORREGIR_NOMBRE = {
+    '08015|Xabier García Albiol': 'Xavier García Albiol',     # Badalona: «Xavier» en los registros de 2011 y 2023; «Xabier» solo en el de 2019
+}
+
+
+def nombrar(A, salida=None):
+    """Pone en cada fila x['_f'], el nombre como se muestra (pasos 1 a 3b). Los diccionarios de nombres (palabras, tildes,
+    nombres de pila) salen de las mismas filas A."""
     C = corpus(x['nombre'] for x in A)
     # 1) limpiar y ordenar nombres
     for x in A:
@@ -144,7 +169,42 @@ def main(casados, salida):
             if x['ine'] == ine and x.get('_f') in cambio: x['_f'] = cambio[x['_f']]; igualados += 1
     for x in A:
         if x['ine'] and not x.get('_f'): x['_f'] = ''          # sin nombre en el fichero
-    json.dump([[x['m'], x['ine'], x['_orig'], x.get('_f')] for x in A if x.get('_orig')], open(os.path.join(salida, '..', 'girados.json'), 'w'), ensure_ascii=False)
+    if salida: json.dump([[x['m'], x['ine'], x['_orig'], x.get('_f')] for x in A if x.get('_orig')], open(os.path.join(salida, '..', 'girados.json'), 'w'), ensure_ascii=False)
+
+
+def main(casados, salida):
+    fr = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'listas_resueltas.json')
+    global RES
+    RES = json.load(open(fr)) if os.path.exists(fr) else {}
+    # por clave de persona (sin tildes ni mayúsculas): así una grafía nueva del mismo nombre no pierde su lista resuelta
+    RES = {k.rsplit('|', 1)[0] + '|' + clave(k.rsplit('|', 1)[1]): v for k, v in RES.items()}
+    RES_IM = collections.defaultdict(list)          # y por municipio y mandato, para otras grafías de la misma persona
+    for k, v in RES.items():
+        i, m_, n_ = k.split('|', 2); RES_IM[(i, m_)].append((n_, v))
+    A = json.load(open(casados))
+    for x in A:
+        if not x['ine'] and x['ine6'][:5] in EXTINGUIDOS: x['ine'] = x['ine6'][:5]
+    # El mandato en curso (filas de leer_actual.py, con 'cand') no cambia los nombres de los mandatos cerrados: estos se
+    # calculan solos, como antes. Sus alcaldes se nombran con todo junto y, si ya fueron alcaldes del municipio en un mandato
+    # anterior (misma persona), con el nombre que ya se muestra para entonces: una sola grafía por persona en la tabla.
+    resumen_nombres = collections.Counter()
+    ACT = {x['m'] for x in A if 'cand' in x}
+    VIEJAS = [x for x in A if x['m'] not in ACT]
+    nombrar(VIEJAS, salida)
+    if ACT:
+        T = [{k: v for k, v in x.items() if not k.startswith('_')} for x in A]
+        nombrar(T)
+        previas = collections.defaultdict(list)
+        for x in VIEJAS:
+            if x.get('_f'): previas[x['ine']].append((x['m'], x['_f']))
+        for x, t in zip(A, T):
+            if x['m'] not in ACT: continue
+            f = t.get('_f', '')
+            ant = sorted((m, f0) for m, f0 in previas[x['ine']] if f and (clave(f0) == clave(f) or misma_persona(f0, f)))
+            x['_f'] = ant[-1][1] if ant else f
+            if ant and ant[-1][1] != f: resumen_nombres['nombre de un mandato anterior'] += 1
+    for x in A:
+        if x.get('_f') and f"{x['ine']}|{x['_f']}" in CORREGIR_NOMBRE: x['_f'] = CORREGIR_NOMBRE[f"{x['ine']}|{x['_f']}"]
     # 4) por provincia
     P = collections.defaultdict(lambda: collections.defaultdict(list))
     for x in A:
@@ -161,15 +221,25 @@ def main(casados, salida):
             for x in xs:
                 lab, fam = etiqueta(x['lista'])
                 sigla = None
+                if x.get('cand'):        # mandato en curso (leer_actual.py): la lista es la candidatura exacta de esas municipales
+                    c = candidatura(x['lista'], MUN, ine, x['m'])
+                    if c:
+                        lab, fam, sigla = c[0], c[3], c[0]; resumen['candidatura casada'] += 1
+                        if len(c[0]) >= 48 and len(x['lista']) > len(c[0]): lab = x['lista']     # sigla cortada en los resultados: la etiqueta entera
+                    elif (lab, fam) == (x['lista'], LOCAL): fam = familia(x['lista'], x['lista'], ine[:2]); resumen['candidatura sin casar'] += 1
                 if lab in ('Coalición electoral', 'Otros'):      # su lista según las candidaturas oficiales (resolver_listas.py)
-                    v = RES.get(f"{ine}|{x['m']}|{x['_f']}")
+                    v = RES.get(f"{ine}|{x['m']}|{clave(x['_f'])}")
+                    if not v:
+                        otras = [w for n_, w in RES_IM.get((ine, str(x['m'])), []) if misma_persona(n_, clave(x['_f']))]
+                        v = otras[0] if len(otras) == 1 else None
                     if v and v[1]: lab, fam, sigla = v[0], v[1], v[0]; resumen['listas resueltas'] += 1
+                if (lab, fam) == ('CD', 'pp') and x['m'] > 1979: fam = LOCAL   # «CD» solo es Coalición Democrática (PP) en 1979
                 if (lab, fam) not in idx: idx[(lab, fam)] = len(labs); labs.append([lab, fam])
                 m = MUN['m'].get(ine)
                 rec = m and m['e'].get(str(x['m']))
                 mv = mas_votada(lab, fam, rec, MUN['c'], sigla)
                 resumen['mv=' + str(mv)] += 1
-                filas.append([x['m'], x['_f'], idx[(lab, fam)], x['pos'], x['baja'], mv])
+                filas.append([x['m'], x['_f'] + (' (en funciones)' if x.get('func') and x['_f'] else ''), idx[(lab, fam)], x['pos'], x['baja'], mv])
             out[ine] = filas
         ext = collections.defaultdict(list)
         for viejo, (nom, nuevo, hasta, como) in EXTINGUIDOS.items():
@@ -178,7 +248,7 @@ def main(casados, salida):
         if ext: datos['x'] = dict(ext)
         json.dump(datos, open(f'{salida}/{prov}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
         resumen['municipios'] += len(out); resumen['filas'] += sum(len(v) for v in out.values())
-    print(dict(resumen), '| girados sin coma', girados, '| nombres completados', completados, '| filas igualadas', igualados, file=sys.stderr)
+    print(dict(resumen), dict(resumen_nombres), file=sys.stderr)
 
 
 if __name__ == '__main__':

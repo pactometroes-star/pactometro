@@ -58,6 +58,11 @@ def lista_y(xs):
     return xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' y ' + xs[-1] if xs else ''
 
 
+# Mandato en curso de los alcaldes: solo se sabe quién ocupa hoy la alcaldía (ficha de concejales del Ministerio a ALC_FECHA)
+ALC_EN_CURSO, ALC_FECHA = 2023, '2026-10-21'
+ALC_SOLO_HOY = ('Del mandato en curso el Ministerio solo publica por ahora quién ocupa hoy la alcaldía: si antes de esa toma de posesión '
+                'hubo otro alcalde o alcaldesa, todavía no figura aquí.')
+
 class Nombres:
     """nice() and niceSig() from the app, with the same word lists (read from the app source)."""
     def __init__(self, js):
@@ -306,7 +311,9 @@ class Generador:
         tabla_a = ('<div class="tablewrap"><table class="data alc-t"><caption class="vh">Alcaldes de ' + esc(nombre) + ' por mandato</caption>'
                    '<thead><tr><th scope="col">Mandato</th><th scope="col">Alcalde o alcaldesa</th><th scope="col">Lista</th><th scope="col">Toma de posesión</th>'
                    '<th scope="col">Cese</th><th scope="col">Lista más votada</th></tr></thead><tbody>' + ''.join(filas) + '</tbody></table></div>'
-                   '<p class="small muted">Fuente: Ministerio de Política Territorial, relación de alcaldes por mandato. Sin fecha de cese, el alcalde siguió hasta el final del mandato.</p>')
+                   '<p class="small muted">Fuente: Ministerio de Política Territorial: relación de alcaldes de cada mandato hasta el de 2019-2023 y, del mandato en curso, '
+                   f'ficha de concejales a {fc(ALC_FECHA)}. Sin fecha de cese, el alcalde siguió hasta el final del mandato (en el de {ALC_EN_CURSO}-{ALC_EN_CURSO + 4}, sigue en el cargo).'
+                   + (' ' + ALC_SOLO_HOY if any(r[0] == ALC_EN_CURSO and r[3] and r[3] > '2023-06-30' for r in fs) else '') + '</p>')
         ext = (A or {}).get('x', {}).get(ine, [])
         if ext:
             items = []
