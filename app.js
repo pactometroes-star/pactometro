@@ -1493,10 +1493,16 @@ async function viewMunicipio(ine, year){
 // más votada: 1 si la lista del alcalde fue la más votada en las elecciones de ese mandato, 0 si no, null si no se puede saber.
 const alcFilas = (A, ine) => (A && A.m && A.m[ine]) || [];
 const alcLista = (A, r) => { const [lab, fam] = (A.l && A.l[r[2]]) || ['', 'local']; return {lab, fam, color: famColor(fam)}; };
+// Mandato en curso: solo se sabe quién ocupa hoy la alcaldía (ficha de concejales del Ministerio a ALC_FECHA), no quién la tuvo antes
+const ALC_EN_CURSO = '2023', ALC_FECHA = '2026-10-21';
+const alcTarde = r => String(r[0]) === ALC_EN_CURSO && !!r[3] && r[3] > '2023-06-30';   // tomó posesión después de constituirse los ayuntamientos (17-6-2023)
+const ALC_SOLO_HOY = 'Del mandato en curso el Ministerio solo publica por ahora quién ocupa hoy la alcaldía: si antes de esa toma de posesión hubo otro alcalde o alcaldesa, todavía no figura aquí.';
 function alcMandatoHTML(A, ine, y){
   const fs = alcFilas(A, ine).filter(r => String(r[0]) === String(y)); if (!fs.length) return '';
-  return `<div class="alc-box"><h2 class="h3">Alcaldía del mandato ${y}-${+y + 4}</h2><ul class="e-electos e-sw">${fs.map(r => { const L = alcLista(A, r);
+  const enCurso = String(y) === ALC_EN_CURSO;
+  return `<div class="alc-box"><h2 class="h3">Alcaldía del mandato ${y}-${+y + 4}${enCurso ? ', en curso' : ''}</h2><ul class="e-electos e-sw">${fs.map(r => { const L = alcLista(A, r);
     return `<li><span class="sw" style="background:${L.color}"></span><b>${r[1] ? esc(r[1]) : 'Sin nombre en el registro'}</b> (${esc(L.lab)}), ${r[4] ? `del ${fechaCorta(r[3])} al ${fechaCorta(r[4])}` : r[3] ? `desde el ${fechaCorta(r[3])}` : ''}${r[5] === 0 ? '. <span class="muted">Su lista no fue la más votada</span>' : ''}</li>`; }).join('')}</ul>
+    ${enCurso ? `<p class="small muted">Datos del Ministerio de Política Territorial a ${fechaCorta(ALC_FECHA)}.${fs.some(alcTarde) ? ' ' + ALC_SOLO_HOY : ''}</p>` : ''}
     <p class="small"><a href="#sec-alcaldes">Todos los alcaldes desde 1979</a></p></div>`;
 }
 function alcTablaHTML(A, ine, nombre){
@@ -1510,7 +1516,7 @@ function alcTablaHTML(A, ine, nombre){
     ${grupos.map(g => g.f.map((r, i) => { const L = alcLista(A, r);
       return `<tr>${i === 0 ? `<th scope="row" rowspan="${g.f.length}">${g.y}-${g.y + 4}</th>` : ''}<td class="alc-n">${r[1] ? esc(r[1]) : '<span class="muted">Sin nombre en el registro</span>'}</td><td><span class="sw" style="background:${L.color}"></span>${esc(L.lab)}</td><td class="n">${r[3] ? fechaCorta(r[3]) : '—'}</td><td class="n">${r[4] ? fechaCorta(r[4]) : ''}</td><td>${mv(r[5])}</td></tr>`; }).join('')).join('')}
     </tbody></table></div>
-    <p class="small muted">Fuente: Ministerio de Política Territorial, relación de alcaldes por mandato. Sin fecha de cese, el alcalde siguió hasta el final del mandato.</p>${alcExtinguidosHTML(A, ine, nombre)}</div>`;
+    <p class="small muted">Fuente: Ministerio de Política Territorial: relación de alcaldes de cada mandato hasta el de 2019-2023 y, del mandato en curso, ficha de concejales a ${fechaCorta(ALC_FECHA)}. Sin fecha de cese, el alcalde siguió hasta el final del mandato (en el de ${ALC_EN_CURSO}-${+ALC_EN_CURSO + 4}, sigue en el cargo).${fs.some(alcTarde) ? ' ' + ALC_SOLO_HOY : ''}</p>${alcExtinguidosHTML(A, ine, nombre)}</div>`;
 }
 // Municipios que ya no existen y hoy forman parte de este (data/alc/PP.json, clave x): [código antiguo, nombre, fecha de extinción, cómo]
 function alcExtinguidosHTML(A, ine, nombre){
@@ -2798,7 +2804,7 @@ async function viewDirecto(){
 // (scripts/build_dist.py). Se dibuja aquí en SVG, sin bibliotecas.
 const PROV_CCAA = {"01": "14", "02": "07", "03": "17", "04": "01", "05": "08", "06": "10", "07": "04", "08": "09", "09": "08", "10": "10", "11": "01", "12": "17", "13": "07", "14": "01", "15": "11", "16": "07", "17": "09", "18": "01", "19": "07", "20": "14", "21": "01", "22": "02", "23": "01", "24": "08", "25": "09", "26": "16", "27": "11", "28": "12", "29": "01", "30": "15", "31": "13", "32": "11", "33": "03", "34": "08", "35": "05", "36": "11", "37": "08", "38": "05", "39": "06", "40": "08", "41": "01", "42": "08", "43": "09", "44": "02", "45": "07", "46": "17", "47": "08", "48": "14", "49": "08", "50": "02", "51": "18", "52": "19"};   // provincia → comunidad (códigos del Ministerio); lo pone build_dist.py
 const MUNICIPALES = ['2023', '2019', '2015', '2011', '2007', '2003', '1999', '1995', '1991', '1987', '1983', '1979'];
-const ALC_MANDATOS = ['2019', '2015', '2011', '2007', '2003', '1999', '1995', '1991', '1987', '1983', '1979'];   // mandatos con alcaldes en data/mapa/alc-AAAA.json (falta 2023-2027)
+const ALC_MANDATOS = ['2023', '2019', '2015', '2011', '2007', '2003', '1999', '1995', '1991', '1987', '1983', '1979'];   // mandatos con alcaldes en data/mapa/alc-AAAA.json (2023: el alcalde de hoy)
 const AUTONOMICAS_CORTE = ['2023', '2019', '2015', '2011', '2007', '2003', '1999', '1995', '1991', '1987', '1983'];
 const PROV_ISLAS = ['07', '35', '38'];                                    // un consell o un cabildo por isla
 const PROV_JJGG = {'01': 'araba', '48': 'bizkaia', '20': 'gipuzkoa'};
@@ -2977,7 +2983,7 @@ async function mapaAyuntamientos(k){
     if (w){ const c = W.c[w[0]] || ['', 'local'], f = w[3] || 0;   // f: 1 concejo abierto, 2 empate en concejales
       Object.assign(r, {sig: niceSig(c[0]), fam: c[1] || 'local', esc: w[1], total: w[2], abierto: !!(f & 1), empate: !!(f & 2), may: !!(f & 1) || w[1] > w[2] / 2}); }
     else r.nota = ix ? `Sin resultados en las municipales de ${k}` : 'Territorio compartido por varios municipios';
-    // color: partido del alcalde que salió elegido tras esas elecciones (Ministerio de Política Territorial)
+    // color: partido del alcalde que salió elegido tras esas elecciones (Ministerio de Política Territorial); en el mandato en curso, el de hoy
     const al = AL && own(AL.m, id);
     if (al){ const [li, nom, pos, inf] = al[0]; let [lab, fam] = AL.l[li] || ['', 'local'];
       // el registro solo dice «Coalición electoral» u «Otros» y una lista tuvo mayoría absoluta: su color (de ella sale el alcalde)
@@ -2990,11 +2996,13 @@ async function mapaAyuntamientos(k){
   });
   const m = {nivel: 'ayuntamientos', el: k, opciones: MUNICIPALES.map(y => [y, ALC_MANDATOS.includes(y) ? `Alcaldes ${y}-${+y + 4}` : `Municipales de ${y} (alcaldes pendientes)`]), etiqueta: `Elecciones municipales de ${k}`, corto: `municipales de ${k}`, geo, regiones,
     unidad: 'concejales', irA: 'Provincia', leyenda: 'Candidatura con más concejales en cada municipio', lugares: 'municipios'};
-  if (AL) Object.assign(m, {gobierno: true, leyenda: 'Partido del alcalde en cada municipio', etiqueta: `Alcaldes tras las municipales de ${k}`, corto: `alcaldes del mandato ${k}-${+k + 4}`});
+  const enCurso = k === ALC_EN_CURSO;
+  if (AL) Object.assign(m, {gobierno: true, leyenda: 'Partido del alcalde en cada municipio', etiqueta: enCurso ? `Alcaldes a ${fechaCorta(ALC_FECHA)} (mandato ${k}-${+k + 4})` : `Alcaldes tras las municipales de ${k}`, corto: `alcaldes del mandato ${k}-${+k + 4}`});
   const conDatos = regiones.filter(r => r.fam).length;
   m.resumen = () => `<span class="eyebrow">${miles(conDatos)} municipios ${AL ? 'con alcalde en los datos' : 'con resultados'}</span><h2 id="mapa-panel-t" tabindex="-1">${AL ? `Alcaldes del mandato ${k}-${+k + 4}` : `Municipales de ${k}`}</h2>
     <p class="small">${esc(mapaFraseCuentas(m, 'concejales'))}</p>
-    <p class="small">${AL ? 'El color es el del partido del alcalde que salió elegido tras las elecciones, gane o no su lista; si cambió durante el mandato, la ficha lo dice. Cuando el registro solo dice «Coalición electoral» u «Otros», se pone la lista con la que se presentó el alcalde (su nombre en las candidaturas oficiales) o, si no aparece, la única lista con concejales o la que tuvo mayoría absoluta; si no se puede saber, va en gris, como los independientes. Fuentes: Ministerio de Política Territorial y Ministerio del Interior.'
+    <p class="small">${AL && enCurso ? `El color es el del partido de quien ocupa hoy la alcaldía (datos del Ministerio de Política Territorial a ${fechaCorta(ALC_FECHA)}), gane o no su lista; la ficha dice desde cuándo. Del mandato en curso solo se sabe por ahora quién es el alcalde actual: si antes hubo otro, todavía no figura. Fuentes: Ministerio de Política Territorial y Ministerio del Interior.`
+      : AL ? 'El color es el del partido del alcalde que salió elegido tras las elecciones, gane o no su lista; si cambió durante el mandato, la ficha lo dice. Cuando el registro solo dice «Coalición electoral» u «Otros», se pone la lista con la que se presentó el alcalde (su nombre en las candidaturas oficiales) o, si no aparece, la única lista con concejales o la que tuvo mayoría absoluta; si no se puede saber, va en gris, como los independientes. Fuentes: Ministerio de Política Territorial y Ministerio del Interior.'
       : `Los alcaldes del mandato ${k}-${+k + 4} aún no están en pactómetro.es: aquí el color es el de la candidatura con más concejales, que no siempre gobierna. Elige un año anterior para ver el partido de cada alcalde.`} Amplía el mapa y pulsa tu municipio, o elígelo en las listas de arriba.</p>
     <div class="mapa-acts"><a class="btn" href="#ayuntamientos">Buscar un municipio</a></div>`;
   m.enlace = r => r.ix ? `#mun-${r.id}${r.fam && String(r.ix[3]) !== k ? '.' + k : ''}` : '';
