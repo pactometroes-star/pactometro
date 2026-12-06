@@ -51,6 +51,14 @@ LOGOS = {
     'ahi': {'src': 'ahi.png', 'borrar': (250, 78, 500, 214)},                  # el símbolo, sin el nombre de la derecha
     'celanova-decide': {'src': 'celanova-decide.png'},
     'compostela-aberta': {'src': 'compostela-aberta.jpg', 'mascara': no_blanco, 'margen': .04},   # JPG con fondo blanco: se recorta al bocadillo
+    # Andalucía (6-XII-2026)
+    'por-andalucia': {'src': 'por-andalucia.png'},                                 # entero: los arcos y el nombre
+    'ciudadanos': {'src': 'ciudadanos.png', 'caja': (0, 0, 998, 826)},             # el bocadillo, sin «Ciudadanos» debajo
+    'iu-andalucia': {'src': 'iu-andalucia.png'},                                   # IU Andalucía: el bocadillo con el sol
+    'partido-andalucista': {'src': 'partido-andalucista.png', 'caja': (0, 0, 330, 322)},   # la mano y «PA», sin «andalucistas»
+    'andalucia-por-si': {'src': 'andalucia-por-si.jpg', 'caja': (139, 67, 353, 249), 'fondo': True},   # la «a» sobre su verde, sin el nombre
+    'ucd': {'src': 'ucd.png', 'caja': (0, 0, 330, 204)},                           # el círculo, sin el nombre
+    'alianza-popular': {'src': 'alianza-popular.png', 'caja': (0, 0, 1280, 553)},  # «ap», sin «Alianza Popular» debajo
 }
 
 

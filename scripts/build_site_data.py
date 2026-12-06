@@ -523,6 +523,8 @@ for f in sorted(glob.glob(os.path.join(WORK, 'autonomicas', '*.csv'))):
 for r in rows_all:
     rid = REG[r['region']]
     lab, nom = LABEL_ES.get(r['party'], (r['party'].replace('–', '-'), r['party'].replace('–', '-')))
+    # misma etiqueta, otro partido según la comunidad: «PCA–PCE» es el Partido Comunista de Asturias o el de Andalucía
+    if r['party'] == 'PCA–PCE' and rid == 'andalucia': nom = 'Partido Comunista de Andalucía'
     fam = FAM_OVERRIDE.get(r['party']) or P.familia(r['party'], nom)
     col = P.color(fam, lab)
     el = auton.setdefault(rid, {}).setdefault(r['date'], [])

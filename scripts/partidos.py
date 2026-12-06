@@ -100,13 +100,17 @@ def familia(siglas, nombre='', prov=None):
         return 'psoe'
     if _tok(s, 'VOX'):
         return 'vox'
-    # «CD» solo es del PP si es Coalición Democrática (1979): Celanova Decide, Centro Democrático Andaluz… son otras
-    if _tok(s, 'PP') or s.startswith('PP-') or s.startswith('PP+') or _tok(s, 'AP', 'AP-PDP', 'AP-PL', 'AP-PDP-UL', 'AP-PDP-PL', 'PDP') or (s == 'CD' and not n) \
+    # «CD» solo es del PP si es Coalición Democrática (1979): Celanova Decide, Centro Democrático Andaluz… son otras.
+    # Lo mismo «AP», «CS» y «PA»: si hay nombre, tiene que ser el del partido (Agrupación La Plana, Cambiar Sabiñánigo, Por Alanís…)
+    nr = n if n and re.sub(r'[^A-Z0-9]', '', n) != re.sub(r'[^A-Z0-9]', '', s) else ''      # el nombre, si no es repetir las siglas
+    ap_nombre = not nr or re.search(r'ALIANZA POP|ALINZA POP|COALICION POPULAR|DEMOCRATA POPULAR|DEMOC\.? ?POPULAR|PARTIDO POPULAR', nr)
+    if _tok(s, 'PP') or s.startswith('PP-') or s.startswith('PP+') or (_tok(s, 'AP', 'AP-PDP', 'AP-PL', 'AP-PDP-UL', 'AP-PDP-PL') and ap_nombre) or _tok(s, 'PDP') \
+            or (s == 'CD' and not n) \
             or 'PARTIDO POPULAR' in n or 'ALIANZA POPULAR' in n or 'COALICION POPULAR' in n or 'COALICION DEMOCRATICA' in n:
         if not s.startswith('PPMAJO'):
             return 'pp'
-    if s in ('CS', "C'S", 'CS-', "C'S-") or s.startswith("C'S") or s.startswith('CS ') or 'CIUDADANOS-PARTIDO DE LA CIUDADANIA' in n \
-            or 'CIUTADANS-PARTIT DE LA CIUTADANIA' in n or 'CIUDADANOS - PARTIDO DE LA CIUDADANIA' in n:
+    if (s in ('CS', "C'S", 'CS-', "C'S-") or s.startswith("C'S") or s.startswith('CS ')) and (not nr or 'CIUDADAN' in nr or 'CIUTADAN' in nr) \
+            or 'CIUDADANOS-PARTIDO DE LA CIUDADANIA' in n or 'CIUTADANS-PARTIT DE LA CIUTADANIA' in n or 'CIUDADANOS - PARTIDO DE LA CIUDADANIA' in n:
         return 'cs'
     if 'UPYD' in s or 'UNION PROGRESO Y DEMOCRACIA' in n:
         return 'upyd'
@@ -177,7 +181,7 @@ def familia(siglas, nombre='', prov=None):
         return 'cha'
     if 'EXISTE' in s or 'TERUEL EXISTE' in n or 'ARAGON EXISTE' in n:
         return 'texiste'
-    if s in ('PA', 'PSA-PA', 'PA-PAP') or 'PARTIDO ANDALUCISTA' in n or 'SOCIALISTA DE ANDALUCIA' in n:
+    if s in ('PA', 'PSA-PA', 'PA-PAP') and (not nr or 'ANDALU' in nr) or 'PARTIDO ANDALUCISTA' in n or 'SOCIALISTA DE ANDALUCIA' in n:
         return 'pa'
     if s == 'AA' or 'ADELANTE ANDALUCIA' in sn:
         return 'aa'

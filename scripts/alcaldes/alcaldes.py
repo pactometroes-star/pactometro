@@ -234,9 +234,14 @@ def main(casados, salida):
                         v = otras[0] if len(otras) == 1 else None
                     if v and v[1]: lab, fam, sigla = v[0], v[1], v[0]; resumen['listas resueltas'] += 1
                 if (lab, fam) == ('CD', 'pp') and x['m'] > 1979: fam = LOCAL   # «CD» solo es Coalición Democrática (PP) en 1979
-                if (lab, fam) not in idx: idx[(lab, fam)] = len(labs); labs.append([lab, fam])
                 m = MUN['m'].get(ine)
                 rec = m and m['e'].get(str(x['m']))
+                # «AP», «CS» o «PA» de una lista local (Agrupación La Plana, Por Alanís…): la familia de la candidatura de ese
+                # municipio con esas siglas, si todas son de otra (mun/*.json, corregido con scripts/corrige_familias.py)
+                if not x.get('cand') and fam in ('pp', 'cs', 'pa') and rec and isinstance(rec[6], list):
+                    fs_ = {MUN['c'][r_[0]][3] for r_ in rec[6] if _sig(MUN['c'][r_[0]][0]) == _sig(lab)}
+                    if len(fs_) == 1 and fam not in fs_: fam = fs_.pop(); resumen['familia de la candidatura'] += 1
+                if (lab, fam) not in idx: idx[(lab, fam)] = len(labs); labs.append([lab, fam])
                 mv = mas_votada(lab, fam, rec, MUN['c'], sigla)
                 resumen['mv=' + str(mv)] += 1
                 filas.append([x['m'], x['_f'] + (' (en funciones)' if x.get('func') and x['_f'] else ''), idx[(lab, fam)], x['pos'], x['baja'], mv])
