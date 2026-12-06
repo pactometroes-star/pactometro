@@ -100,7 +100,8 @@ def familia(siglas, nombre='', prov=None):
         return 'psoe'
     if _tok(s, 'VOX'):
         return 'vox'
-    if _tok(s, 'PP') or s.startswith('PP-') or s.startswith('PP+') or _tok(s, 'AP', 'AP-PDP', 'AP-PL', 'AP-PDP-UL', 'AP-PDP-PL', 'CD', 'PDP') \
+    # «CD» solo es del PP si es Coalición Democrática (1979): Celanova Decide, Centro Democrático Andaluz… son otras
+    if _tok(s, 'PP') or s.startswith('PP-') or s.startswith('PP+') or _tok(s, 'AP', 'AP-PDP', 'AP-PL', 'AP-PDP-UL', 'AP-PDP-PL', 'PDP') or (s == 'CD' and not n) \
             or 'PARTIDO POPULAR' in n or 'ALIANZA POPULAR' in n or 'COALICION POPULAR' in n or 'COALICION DEMOCRATICA' in n:
         if not s.startswith('PPMAJO'):
             return 'pp'

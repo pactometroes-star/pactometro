@@ -1089,6 +1089,9 @@ const LOGO_REGLAS = [
   // Nueva Canarias y sus listas con ese nombre, también con partidos locales; no las coaliciones con CC, Podemos, IU, Sumar, CCN o el PSOE
   ['nueva-canarias', (p, n) => p.fam === 'nc' && !/COALICI[OÓ]N CANARIA|PODEMOS|(^|[^A-Z])IU([^A-Z]|$)|SUMAR|CENTRO CANARIO|PSOE/.test(n)
     && (/NUEVA\s?CANA/.test(n) || MAYUS(p.sig) === 'NCA' || !n && /(^|[^A-Z])NCA?([^A-Z]|$)/.test(MAYUS(p.sig)) && MAYUS(p.sig) !== 'NC')],   // sin nombre (mapa de alcaldes): «NC» a secas es Nuevo Castril
+  // listas locales con logo: por el nombre, que sus siglas («CD», «CA») las usan muchas otras
+  ['celanova-decide', (p, n) => /CELANOVA DECIDE/.test(n)],
+  ['compostela-aberta', (p, n) => /COMPOSTELA ABERTA/.test(n) || MAYUS(p.sig) === 'COMPOSTELA ABERTA'],
   // CUP: la Candidatura d'Unitat Popular y sus listas con ese nombre (también CUP-Poble Actiu en el País Valencià); no las «Unidad Popular» de otros sitios
   ['cup', (p, n) => p.fam === 'cup' && !/VERDS|EUIA|ICV|PODEM|COMUNS|ESQUERRA REPUBLICANA|UNIDAD|UNIDÁ|UNITARIA|INDEPENDIENTE|COALICI[OÓ]N/.test(n)
     && (/CANDIDATURA D.{0,2}UNITAT POPULAR|(^|[^A-Z])C\.?U\.?P\.?([^A-Z]|$)/.test(n) || /(^|[^A-Z])CUP([^A-Z]|$)/.test(MAYUS(p.sig)))],

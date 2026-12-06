@@ -23,6 +23,7 @@ saturado = lambda r, g, b, a: a > 40 and max(r, g, b) - min(r, g, b) > 70
 rojo = lambda r, g, b, a: a > 40 and r > 140 and g < 100 and b < 100
 no_amarillo = lambda r, g, b, a: abs(r - 255) + abs(g - 191) + abs(b - 65) > 90
 no_amarillo_do = lambda r, g, b, a: abs(r - 255) + abs(g - 206) + abs(b - 0) > 120
+no_blanco = lambda r, g, b, a: a > 40 and r + g + b < 720
 
 LOGOS = {
     'pp': {'src': 'pp.png'},
@@ -48,6 +49,8 @@ LOGOS = {
     'nueva-canarias': {'src': 'nueva-canarias.png'},
     'asg': {'src': 'asg.webp'},                                                # la G reducida (el completo está en asg-completo.png)
     'ahi': {'src': 'ahi.png', 'borrar': (250, 78, 500, 214)},                  # el símbolo, sin el nombre de la derecha
+    'celanova-decide': {'src': 'celanova-decide.png'},
+    'compostela-aberta': {'src': 'compostela-aberta.jpg', 'mascara': no_blanco, 'margen': .04},   # JPG con fondo blanco: se recorta al bocadillo
 }
 
 
